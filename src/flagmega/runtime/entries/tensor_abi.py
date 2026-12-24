@@ -170,9 +170,19 @@ def _resolve_runtime_device(torch, device: str) -> str:
 
 def _device_core_count(torch, device: str) -> int:
     properties = device_namespace(torch, device).get_device_properties(device)
+    kind = str(device).partition(":")[0]
     # The launch recipe's capacity uses the target topology's Cube core count.
-    if str(device).partition(":")[0] == "npu":
+    if kind == "npu":
         return int(properties.cube_core_num)
+    if kind == "gcu":
+        # FlagMega models one GCU SIP as its "sm" unit; torch.gcu reports the
+        # cluster count as multi_processor_count and SIPs per cluster as
+        # max_threads_per_multi_processor.
+        count = int(getattr(properties, "sip_count", 0) or 0)
+        if count <= 0:
+            count = int(properties.multi_processor_count) * int(
+                getattr(properties, "max_threads_per_multi_processor", 1) or 1)
+        return count
     return int(properties.multi_processor_count)
 
 

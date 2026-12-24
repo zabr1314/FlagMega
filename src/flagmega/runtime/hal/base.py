@@ -21,6 +21,9 @@ class DeviceProperties:
     max_shared_memory_bytes: int
     max_threads_per_sm: int
     max_blocks_per_sm: int
+    # Warp-group granularity required for joint DAG residency. NVIDIA requires
+    # complete four-warp groups; platforms without warp groups admit any count.
+    joint_warpgroup_warps: int = 4
 
 
 class DeviceHal(Protocol):
@@ -50,6 +53,9 @@ class DeviceHal(Protocol):
     def verify_triton_program_resources(self, spec: Mapping, instance: Any, context: Any) -> None: ...
     def compilation_knobs(self, target: str) -> Any: ...
     def verify_joint_dag_device(self, device: Any, target: str) -> DeviceProperties: ...
+    def configure_joint_shared_carveout(
+        self, prepared: Any, required_bytes: int, physical_capacity: int,
+    ) -> int | None: ...
 
 
 class BaseDeviceHal:
@@ -151,3 +157,11 @@ class BaseDeviceHal:
 
     def verify_joint_dag_device(self, device, target):
         raise RuntimeContractError(f"Concurrent kernel programs require a supported NVIDIA target, got {target!r}.")
+
+    def configure_joint_shared_carveout(self, prepared, required_bytes, physical_capacity):
+        """Request a device cache preference covering the joint DAG frontier.
+
+        Returns the configured shared-memory carveout percentage, or None when
+        the platform exposes no equivalent driver setting.
+        """
+        return None

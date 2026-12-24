@@ -35,6 +35,11 @@ class NvidiaDeviceHal(BaseDeviceHal):
             raise RuntimeContractError(f"Concurrent kernel programs require an {architecture} device.")
         return props
 
+    def configure_joint_shared_carveout(self, prepared, required_bytes, physical_capacity):
+        from flagmega.runtime.hal.nvidia.function_config import configure_joint_shared_carveout
+
+        return configure_joint_shared_carveout(prepared, required_bytes, physical_capacity)
+
     def build_resource_contract(self, codegen, target, *, capability_snapshot=None,
                                 requires_grid_wide_sync=False, device=None, diagnostic_resources=None):
         if diagnostic_resources is not None and target != "nvidia-sm90":

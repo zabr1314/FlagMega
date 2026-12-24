@@ -77,7 +77,10 @@ class FttPackingPolicy:
 
     def propose(self, module: IRModule, target) -> IRModule:
         capability = getattr(target, "capability", None)
-        prefer_logical_matmul = (capability is not None and capability.supports(("wmma", )))
+        prefer_logical_matmul = (
+            capability is not None
+            and (capability.supports(("wmma",)) or capability.supports(("gcu_gemm",)))
+        )
         points = self.candidate_points(module, prefer_logical_matmul=prefer_logical_matmul, target=target)
         return target.add_default_selections(
             module,

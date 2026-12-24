@@ -6,22 +6,24 @@ import importlib
 
 from flagmega.errors import RuntimeContractError
 
-ACCELERATOR_TYPES = {"cuda", "npu"}
+ACCELERATOR_TYPES = {"cuda", "npu", "gcu"}
 
 
 def device_namespace(torch, device):
     """Return the accelerator API, or None for a host device."""
-    # torch.device("npu") requires the extension to register its device type.
+    # torch.device("npu"/"gcu") requires the extension to register its device type.
     kind = getattr(device, "type", None)
     if kind is None:
         kind = "cuda" if device is None else str(device).partition(":")[0]
     if kind == "npu" and not hasattr(torch, "npu"):
         importlib.import_module("torch_npu")
+    if kind == "gcu" and not hasattr(torch, "gcu"):
+        importlib.import_module("torch_gcu")
     return getattr(torch, kind) if kind in ACCELERATOR_TYPES else None
 
 
 def stream_pointer(stream):
-    for name in ("cuda_stream", "npu_stream"):
+    for name in ("cuda_stream", "npu_stream", "gcu_stream"):
         if hasattr(stream, name):
             return getattr(stream, name)
     return stream
@@ -56,7 +58,8 @@ def torch_stream(namespace, device, stream):
 
 def device_graph_cls(torch, device):
     namespace = device_namespace(torch, device)
-    name = "NPUGraph" if str(device).partition(":")[0] == "npu" else "CUDAGraph"
+    kind = str(device).partition(":")[0]
+    name = {"npu": "NPUGraph", "gcu": "GCUGraph"}.get(kind, "CUDAGraph")
     return getattr(namespace, name, None)
 
 

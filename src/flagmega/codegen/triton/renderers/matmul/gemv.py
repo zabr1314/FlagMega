@@ -79,6 +79,15 @@ def _dense_matmul_mma_call(raw) -> dict[str, object]:
     )
     block_k = max(16, _bounded_vector_tile(raw["parameters"]["block_k"], local_k, name="mma K tile"))
     tile_n = max(16, _bounded_vector_tile(raw["parameters"]["tile_n"], local_n, name="mma N tile"))
+    tile_m = raw["parameters"].get("tile_m")
+    if tile_m is None:
+        block_m = min(64, max(16, 1 << (local_m - 1).bit_length()))
+        local_m_padded = 1 << (local_m - 1).bit_length()
+    else:
+        if (isinstance(tile_m, bool) or not isinstance(tile_m, int)
+                or tile_m <= 0 or tile_m & (tile_m - 1) or tile_m % 8):
+            raise CodegenError("DenseMatMul mma tile_m must be a power-of-two multiple of 8.")
+        block_m = local_m_padded = tile_m
     return {
         "source": _pointer(source),
         "weight": weight_pointer,
@@ -89,8 +98,8 @@ def _dense_matmul_mma_call(raw) -> dict[str, object]:
         # token rows, or a standalone matmul's M=3/M=17) need not be. Round the M
         # tile up to the next power of two; m_mask (< m_active_extent) drops the
         # padding rows on load and store, so results are unaffected.
-        "local_m_padded": 1 << (local_m - 1).bit_length(),
-        "block_m": min(64, max(16, 1 << (local_m - 1).bit_length())),
+        "local_m_padded": local_m_padded,
+        "block_m": block_m,
         "local_k_capacity": local_k,
         "local_n_capacity": local_n,
         "tile_n": tile_n,

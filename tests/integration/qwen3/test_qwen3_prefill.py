@@ -23,6 +23,33 @@ from flagmega.passes.core.shape_bucket import refine_shape_bucket
 from tests.integration.qwen3.helpers import full_checkpoint, full_checkpoint_wmma
 
 AMD_TARGETS = ("amd-gfx1100", "amd-gfx1201")
+ENFLAME_TARGET = "enflame-gcu400"
+
+
+def _tir_default(target_name, rows):
+    from flagmega import ir as fm
+
+    builder = fm.IRBuilder(dialect="high_level", stage="imported")
+    value = builder.var("value", fm.tensor_type("bfloat16", (rows, 2048)), id="value")
+    weight = builder.weight(
+        "weight",
+        fm.tensor_type("bfloat16", (2048, 2048)),
+        source="memory",
+        key="weight",
+        id="weight",
+    )
+    projection = builder.call(
+        "math.matmul",
+        (value, weight),
+        fm.tensor_type("bfloat16", (rows, 2048)),
+        id="projection",
+        attrs={"transpose_a": False, "transpose_b": True},
+    )
+    builder.function("main", (value, ), (projection, ))
+    module = Compiler(CompileOptions(target=target_name)).compile(builder.build(entry="main"),
+                                                                  stop_after="propose-tir").module
+    point = next(p for p in module.selection_points if p.id.startswith("tir.projection"))
+    return point.default_candidate
 
 
 def test_one_decoder_refines_token_and_logits_rows_independently():
@@ -49,33 +76,16 @@ def test_m_gt_1_matmul_auto_selects_wmma(target_name):
     # tir.dense_matmul.mma on a WMMA-capable target, while M==1 stays the packed
     # gemv. Prefill's lm_head is M=1 (last-token), so this WMMA path is what the
     # per-token layer GEMMs take, not the lm_head.
-    from flagmega import ir as fm
+    assert _tir_default(target_name, 128) == "tir.dense_matmul.mma"
+    assert _tir_default(target_name, 1) != "tir.dense_matmul.mma"
 
-    def tir_default(rows):
-        builder = fm.IRBuilder(dialect="high_level", stage="imported")
-        value = builder.var("value", fm.tensor_type("bfloat16", (rows, 2048)), id="value")
-        weight = builder.weight(
-            "weight",
-            fm.tensor_type("bfloat16", (2048, 2048)),
-            source="memory",
-            key="weight",
-            id="weight",
-        )
-        projection = builder.call(
-            "math.matmul",
-            (value, weight),
-            fm.tensor_type("bfloat16", (rows, 2048)),
-            id="projection",
-            attrs={"transpose_a": False, "transpose_b": True},
-        )
-        builder.function("main", (value, ), (projection, ))
-        module = Compiler(CompileOptions(target=target_name)).compile(builder.build(entry="main"),
-                                                                      stop_after="propose-tir").module
-        point = next(p for p in module.selection_points if p.id.startswith("tir.projection"))
-        return point.default_candidate
 
-    assert tir_default(128) == "tir.dense_matmul.mma"
-    assert tir_default(1) != "tir.dense_matmul.mma"
+def test_enflame_m_gt_1_matmul_selects_gcu_gemm():
+    # GCU400 exposes its SIMD GMM instruction through the logical mma path
+    # when M>1; the M=1 decode case stays on the GEMV path instead of padding
+    # a single row to the 32-row GEMM tile.
+    assert _tir_default(ENFLAME_TARGET, 128) == "tir.dense_matmul.gcu_mma"
+    assert _tir_default(ENFLAME_TARGET, 1) != "tir.dense_matmul.gcu_mma"
 
 
 # The short prompt checks basic lowering. A ragged prompt on both targets
@@ -107,3 +117,21 @@ def test_prefill_token_sharded_materialized_norm_stats():
     )
     compiled = Compiler(CompileOptions(target="amd-gfx1201")).compile(module)
     assert describe_tir_package(compiled.module)
+
+
+@pytest.mark.parametrize("num_tokens", [3, 17, 33])
+def test_prefill_full_lowering_completes_on_enflame(num_tokens):
+    # N=3 is below the packing selector's 16-row logical-matmul threshold, so
+    # the projections stay on packed GEMV. N=17/33 select the GCU400 GMM path
+    # (tile_m=32) and exercise masked/padded tiles.
+    module = import_model(
+        full_checkpoint_wmma(num_hidden_layers=2),
+        buckets=[("prefill", num_tokens, num_tokens)], max_num_seqs=1,
+    )
+    compiled = Compiler(CompileOptions(target=ENFLAME_TARGET)).compile(module)
+    assert describe_tir_package(compiled.module)
+    selected = {selection.candidate_id for selection in compiled.module.selections}
+    if num_tokens < 16:
+        assert "tir.dense_matmul.gcu_mma" not in selected
+    else:
+        assert "tir.dense_matmul.gcu_mma" in selected
