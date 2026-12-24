@@ -48,7 +48,19 @@ def non_consumable_parameters(module) -> dict[str, frozenset[str]]:
                 for formal, actual in zip(callee.parameters, node.inputs, strict=True):
                     _bind_origins(parameters[formal], origins[actual], substitutions)
                 origin = _substitute(returned, substitutions, node.id)
-                calls.append((index, node.id, callee, node.inputs))
+                calls.append((index, node.id, callee, callee.parameters, node.inputs))
+            elif node.op == "control.for" and str(node.attrs.get("callee", "")) in summaries:
+                callee = module.function_map[str(node.attrs["callee"])]
+                formals = callee.parameters[1:]
+                carried = int(node.attrs["iter_count"])
+                # Loop-invariant captures are read on every trip, so the body
+                # must never overwrite them in place.
+                protected[callee.name].update(
+                    formal for formal in formals[carried:]
+                    if not isinstance(logical_type(module.node_map[formal].type), RefType)
+                )
+                origin = _new_origins(node.id, node.type)
+                calls.append((index, node.id, callee, formals, node.inputs[3:]))
             else:
                 origin = _new_origins(node.id, node.type)
             origins[node.id] = origin
@@ -93,8 +105,8 @@ def _propagate_non_consumable_formals(uses, protected, module, ancestors, progra
             unavailable = set(readonly)
             for parameter in protected[name]:
                 unavailable.update(_roots(parameters[parameter]))
-            for index, call_id, callee, arguments in calls:
-                for formal, actual in zip(callee.parameters, arguments, strict=True):
+            for index, call_id, callee, formals, arguments in calls:
+                for formal, actual in zip(formals, arguments, strict=True):
                     if isinstance(logical_type(module.node_map[formal].type), RefType):
                         continue
                     roots = _roots(origins[actual])

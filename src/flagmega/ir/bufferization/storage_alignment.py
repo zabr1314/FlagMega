@@ -127,12 +127,19 @@ def _propagate(module, requirements):
             }:
                 for source, target in _view_leaf_pairs(module, node):
                     changed |= _unify(requirements, source, target)
-            if node.op not in {"builtin.call", "tir.call"}:
+            if node.op not in {"builtin.call", "tir.call", "control.for"}:
                 continue
             callee = module.function_map.get(str(node.attrs.get("callee", "")))
             if callee is None:
                 continue
-            for formal_id, actual_id in zip(callee.parameters, node.inputs, strict=True):
+            formals, actuals = callee.parameters, node.inputs
+            if node.op == "control.for":
+                formals, actuals = formals[1:], actuals[3:]
+                carried = int(node.attrs["iter_count"])
+                for formal_id, output_id in zip(formals[:carried], callee.outputs, strict=True):
+                    for formal, output in _value_leaf_pairs(module, formal_id, output_id):
+                        changed |= _unify(requirements, formal, output)
+            for formal_id, actual_id in zip(formals, actuals, strict=True):
                 for formal, actual in _value_leaf_pairs(module, formal_id, actual_id):
                     changed |= _unify(requirements, formal, actual)
             # A call result is the storage the callee returned, leaf for leaf.

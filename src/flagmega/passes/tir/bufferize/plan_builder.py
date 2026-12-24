@@ -1249,8 +1249,10 @@ class BufferPlanner(AliasSolver, ArenaAllocator, BufferLiveness):
                     prefix=buffer_id,
                     field=field,
                     role="loop_result",
+                    alignment=self.descriptors[yielded].alignment,
                     distributed_storage_kind=self.descriptors[yielded].distributed_storage_kind,
                     distributed_backing_type=self.descriptors[yielded].distributed_backing_type,
+                    owner_stride_bytes=self.descriptors[yielded].owner_stride_bytes,
                 )
                 public_ids.append(public)
                 loop_carries.append(LoopCarryBinding(formal, initial, current, staging, yielded, public))
@@ -1342,6 +1344,7 @@ class BufferPlanner(AliasSolver, ArenaAllocator, BufferLiveness):
                             prefix=f"{node.id}.carry{argument_index}.{leaf_index}.{role}",
                             role="loop_carry",
                             memory_space=self.workspace_space,
+                            alignment=descriptor.alignment,
                             distributed_storage_kind=descriptor.distributed_storage_kind,
                             distributed_backing_type=descriptor.distributed_backing_type,
                             owner_stride_bytes=descriptor.owner_stride_bytes,
@@ -1500,8 +1503,10 @@ class BufferPlanner(AliasSolver, ArenaAllocator, BufferLiveness):
                         else None
                     ),
                     memory_space=(None if result_view is not None else self._temporary_memory_space(node)),
+                    alignment=(self.descriptors[formal_result].alignment if alias is None else None),
                     distributed_storage_kind=(self.descriptors[formal_result].distributed_storage_kind),
                     distributed_backing_type=(self.descriptors[formal_result].distributed_backing_type),
+                    owner_stride_bytes=(self.descriptors[formal_result].owner_stride_bytes if alias is None else None),
                 )
             ids.extend(planned)
             if len(planned) != 1:

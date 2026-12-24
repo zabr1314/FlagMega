@@ -190,7 +190,9 @@ def _node_accesses(module, plan, function_name, node, bindings):
                         descriptor.mem_span.start.fixed_value if descriptor.mem_span.start.is_fixed else 0
                     ),
                     descriptor.mem_span.buffer.affine.start_stride,
-                    descriptor.mem_span.buffer.affine.size_base,
+                    access_bytes
+                    if descriptor.mem_span.buffer.affine.size_stride == 0 and descriptor.mem_span.start.is_fixed
+                    else descriptor.mem_span.buffer.affine.size_base,
                     descriptor.mem_span.buffer.affine.size_stride,
                 )
             ),
@@ -289,7 +291,11 @@ def _affine_ranges_may_overlap(
         lhs_before = lo + lc <= ro and lk + la <= rk
         rhs_before = ro + rc <= lo and rk + ra <= lk
         return not (lhs_before or rhs_before)
-    return lhs_offset < rhs_offset + rhs_nbytes and rhs_offset < lhs_offset + lhs_nbytes
+    lhs_lo = min(lhs_offset, lhs[1]) if lhs is not None else lhs_offset
+    lhs_hi = lhs_offset + lhs_nbytes
+    rhs_lo = min(rhs_offset, rhs[1]) if rhs is not None else rhs_offset
+    rhs_hi = rhs_offset + rhs_nbytes
+    return lhs_lo < rhs_hi and rhs_lo < lhs_hi
 
 
 def _conflicts(previous: _Access, current: _Access) -> bool:

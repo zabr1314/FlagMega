@@ -97,6 +97,21 @@ class CallAccessResolver:
                         space.sharing_scope.value != "block",
                         space.sharing_scope,
                         descriptor.component_stride_bytes,
+                        (
+                            None
+                            if span.buffer.affine is None
+                            else (
+                                span.buffer.affine.symbol,
+                                span.buffer.affine.start_base + (
+                                    span.start.fixed_value if span.start.is_fixed else 0
+                                ),
+                                span.buffer.affine.start_stride,
+                                hi - lo
+                                if span.buffer.affine.size_stride == 0 and span.start.is_fixed
+                                else span.buffer.affine.size_base,
+                                span.buffer.affine.size_stride,
+                            )
+                        ),
                     )
                 )
         return tuple(result)
@@ -148,7 +163,9 @@ class CallAccessResolver:
                                         actual.mem_span.start.fixed_value if actual.mem_span.start.is_fixed else 0
                                     ) + (access.offset - start),
                                     actual.mem_span.buffer.affine.start_stride,
-                                    actual.mem_span.buffer.affine.size_base,
+                                    access.nbytes
+                                    if actual.mem_span.buffer.affine.size_stride == 0 and actual.mem_span.start.is_fixed
+                                    else actual.mem_span.buffer.affine.size_base,
                                     actual.mem_span.buffer.affine.size_stride,
                                 )
                             ),
@@ -179,18 +196,29 @@ class CallAccessResolver:
                     continue
                 raise IRVerificationError(f"Call {node.id!r} has no binding for accessed pool {space!r}.")
             translated_affine = None
-            if (
-                pool.affine is not None
-                and access.affine_span is not None
-                and pool.affine.symbol == access.affine_span[0]
-            ):
-                translated_affine = (
-                    pool.affine.symbol,
-                    pool.affine.start_base + access.affine_span[1],
-                    pool.affine.start_stride + access.affine_span[2],
-                    access.affine_span[3],
-                    access.affine_span[4],
-                )
+            translated_offset = pool.offset + access.offset
+            translated_nbytes = access.nbytes
+            if pool.affine is not None and access.affine_span is not None:
+                if pool.affine.symbol == access.affine_span[0]:
+                    translated_affine = (
+                        pool.affine.symbol,
+                        pool.affine.start_base + access.affine_span[1],
+                        pool.affine.start_stride + access.affine_span[2],
+                        access.affine_span[3],
+                        access.affine_span[4],
+                    )
+                else:
+                    # Distinct affine symbols cannot collapse into one affine
+                    # interval; conservatively widen to the callee's frame.
+                    translated_affine = (
+                        pool.affine.symbol,
+                        pool.affine.start_base,
+                        pool.affine.start_stride,
+                        pool.affine.size_base,
+                        pool.affine.size_stride,
+                    )
+                    translated_offset = pool.offset
+                    translated_nbytes = pool.scope_bytes
             elif pool.affine is not None:
                 translated_affine = (
                     pool.affine.symbol,
@@ -199,9 +227,24 @@ class CallAccessResolver:
                     access.nbytes,
                     0,
                 )
+            elif access.affine_span is not None:
+                # Static caller frame hosting an affine callee access: cover
+                # every symbol value in [0, upper_bound] conservatively.
+                lo = min(access.offset, access.affine_span[1])
+                hi = access.offset + access.nbytes
+                translated_offset = pool.offset + lo
+                translated_nbytes = hi - lo
             result.append(
-                replace(access, node=node.id, storage=space, physical_id=f"{space}:@{function_name}",
-                        offset=pool.offset + access.offset, affine_span=translated_affine))
+                replace(
+                    access,
+                    node=node.id,
+                    storage=space,
+                    physical_id=f"{space}:@{function_name}",
+                    offset=translated_offset,
+                    nbytes=translated_nbytes,
+                    affine_span=translated_affine,
+                )
+            )
         return tuple(result)
 
     def _summary(self, function_name):

@@ -53,7 +53,8 @@ def materialize_memory_synchronization(
         body_calls = {
             statement.call_id
             for statement in function.body.fields
-            if isinstance(statement, (PrimFunctionCall, KernelInvoke))
+            if isinstance(statement, (PrimFunctionCall, KernelInvoke, For))
+            and statement.call_id is not None
         } if function.name in repeated else frozenset()
         for statement in function.body.fields:
             if not isinstance(statement, (PrimFunctionCall, KernelInvoke, For)):

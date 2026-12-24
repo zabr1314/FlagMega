@@ -10,7 +10,7 @@ from flagmega.ir.bufferization import (
     MemorySharingScope,
 )
 from flagmega.ir.bufferization.leaves import buffer_leaves
-from flagmega.ir.core.model import DistributedType, IRModule, IRType, TensorType, TupleType, logical_type
+from flagmega.ir.core.model import DistributedType, IRModule, IRType, RefType, TensorType, TupleType, logical_type
 from flagmega.ir.types.distributed_storage import DistributedBufferStorageKind
 from flagmega.ir.types.distributed_type import SBPSplit, is_fully_sharded_across_placement
 from flagmega.passes.tir.bufferize.analysis.graph import function_nodes
@@ -57,6 +57,15 @@ class BufferLiveness:
         )
 
 
+def _reusable_call_arguments(node, function_names):
+    callee = str(node.attrs.get("callee", ""))
+    if node.op == "control.for" and callee in function_names:
+        return node.inputs[3:]
+    if node.op == "builtin.call" or (node.op == "tir.call" and callee in function_names):
+        return node.inputs
+    return ()
+
+
 def _function_argument_leaf_requirements(nodes, node_map, function_names):
     """Trace reusable-call ABI storage requirements to allocating producers.
 
@@ -69,13 +78,10 @@ def _function_argument_leaf_requirements(nodes, node_map, function_names):
 
     pending: list[tuple[str, frozenset[int]]] = []
     for node in nodes:
-        is_call = node.op == "builtin.call" or (
-            node.op == "tir.call"
-            and str(node.attrs.get("callee", "")) in function_names
-        )
-        if not is_call:
-            continue
-        for input_id in node.inputs:
+        for input_id in _reusable_call_arguments(node, function_names):
+            kind = logical_type(node_map[input_id].type)
+            if isinstance(kind, RefType) and kind.name == "parameter_bank":
+                continue
             leaf_count = len(_leaf_types("argument", node_map[input_id].type))
             pending.append((input_id, frozenset(range(leaf_count))))
 
@@ -193,7 +199,7 @@ def _metadata_only_structural_values(module, nodes, function):
                 ).add(input_id)
             continue
         if node.op == "builtin.call" or (
-            node.op == "tir.call"
+            node.op in {"tir.call", "control.for"}
             and str(node.attrs.get("callee", "")) in function_names
         ):
             physical_roots.update(node.inputs)
