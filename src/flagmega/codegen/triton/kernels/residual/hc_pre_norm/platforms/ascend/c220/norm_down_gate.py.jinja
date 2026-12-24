@@ -11,5 +11,6 @@ def {{ call.symbol }}({{ call.signature }}):
         {{ call.head }}, {{ call.gates | default(call.head) }}, tl.program_id(0),
         4, 2048, 256, {{ call.rows }}, {{ call.epsilon }}, {{ call.weight_bias }},
         {{ call.down_scale }}, {{ call.has_residual }}, {{ call.legacy_layout }}, {{ call.f16_codes }},
+        {{ call.vector_cores }},
     )
 {% endfor %}

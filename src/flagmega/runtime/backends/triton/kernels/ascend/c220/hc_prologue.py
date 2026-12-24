@@ -111,26 +111,34 @@ def norm_down_gate(streams, residual, affine, weight, updated, norm, head, gates
                    COUNT: tl.constexpr, WIDTH: tl.constexpr,
                    RANK: tl.constexpr, ROWS: tl.constexpr, EPS: tl.constexpr, BIAS: tl.constexpr,
                    SCALE: tl.constexpr, RESIDUAL: tl.constexpr,
-                   LEGACY: tl.constexpr = True, F16_CODES: tl.constexpr = False):
+                   LEGACY: tl.constexpr = True, F16_CODES: tl.constexpr = False,
+                   CORES: tl.constexpr = 48):
     PACKED: tl.constexpr = COUNT * WIDTH
-    NORM_START: tl.constexpr = 40
-    if pid >= NORM_START:
+    NORM_PIECES: tl.constexpr = 2 if triton.cdiv(ROWS, 8) + COUNT * 2 <= CORES else 1
+    NORM_START: tl.constexpr = CORES - COUNT * NORM_PIECES
+    if (pid >= NORM_START) & (pid < CORES):
         task = pid - NORM_START
-        stream = task // 2
-        piece = task % 2
+        stream = task if NORM_PIECES == 1 else task // NORM_PIECES
         cols = tl.arange(0, WIDTH)
         offsets = stream * WIDTH + cols
         value = tl.load(streams + offsets)
         if RESIDUAL:
             value += tl.load(residual + offsets)
         inverse = tl.rsqrt(tl.sum(value * value, 0) * (1.0 / WIDTH) + EPS)
-        piece_start = piece * (WIDTH // 2)
-        tile = al.extract_slice(value, (piece_start,), (WIDTH // 2,), (1,))
-        out = stream * WIDTH + piece_start + tl.arange(0, WIDTH // 2)
-        affine_part = tl.load(affine + out).to(tl.float32) + BIAS
-        tl.store(norm + out, (tile * inverse) * affine_part)
-        if RESIDUAL:
-            tl.store(updated + out, tile)
+        if NORM_PIECES == 2:
+            piece = task % NORM_PIECES
+            piece_start = piece * (WIDTH // 2)
+            tile = al.extract_slice(value, (piece_start,), (WIDTH // 2,), (1,))
+            out = stream * WIDTH + piece_start + tl.arange(0, WIDTH // 2)
+            affine_part = tl.load(affine + out).to(tl.float32) + BIAS
+            tl.store(norm + out, (tile * inverse) * affine_part)
+            if RESIDUAL:
+                tl.store(updated + out, tile)
+        else:
+            affine_part = tl.load(affine + offsets).to(tl.float32) + BIAS
+            tl.store(norm + offsets, (value * inverse) * affine_part)
+            if RESIDUAL:
+                tl.store(updated + offsets, value)
 
     elif pid < triton.cdiv(ROWS, 8):
         stream = tl.arange(0, COUNT)

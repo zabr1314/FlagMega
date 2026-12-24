@@ -14,6 +14,25 @@ from flagmega.codegen.triton.renderers.common import (
     dense_token_abi,
 )
 from flagmega.errors import CodegenError
+from flagmega.ir.schemas.launch_recipe import TaskLaunchRecipe
+
+
+def _cofused_vector_cores(raw, *, min_cores: int, legacy_only_48: bool = False) -> int:
+    params = raw["parameters"]
+    cores = params.get("vector_cores")
+    if type(cores) is not int or cores < min_cores:
+        raise CodegenError(f"HC cofusion requires integer vector_cores >= {min_cores}, got {cores!r}.")
+    if legacy_only_48 and cores != 48:
+        raise CodegenError(f"Legacy HC up-collapse layout requires exactly 48 vector cores, got {cores}.")
+    mapping = params.get("task_mapping")
+    if not isinstance(mapping, Mapping):
+        raise CodegenError("HC cofusion requires a task_mapping launch recipe.")
+    task_count = TaskLaunchRecipe.from_data(mapping).work_size
+    if cores != task_count:
+        raise CodegenError(
+            f"HC cofusion vector_cores ({cores}) must match task_mapping launch count ({task_count})."
+        )
+    return cores
 
 
 def _is_dynamic_task(raw):
@@ -153,7 +172,9 @@ def _hc_pre_norm_call(raw):
         if name in ("streams", "residual") and dense_row_abi(binding["abi"], "float32") != (1, packed):
             raise CodegenError("HC normalization requires dense input streams.")
         fields[name] = _pointer(binding)
+    vector_cores = _cofused_vector_cores(raw, min_cores=(rows + 7) // 8 + 4)
     return {**raw["semantic_attrs"], **fields, "rows": rows, "has_residual": residual,
+            "vector_cores": vector_cores,
             "legacy_layout": layout == "legacy", "f16_codes": block_bytes == 34}
 
 
@@ -171,8 +192,9 @@ def _hc_pre_collapse_call(raw):
         if dense_row_abi(binding["abi"], dtype) != shape:
             raise CodegenError("HC up projection and collapse require dense packed rows.")
         fields[name] = _pointer(binding)
+    vector_cores = _cofused_vector_cores(raw, min_cores=1, legacy_only_48=layout == "legacy")
     return {**raw["semantic_attrs"], **fields, "tile": raw["parameters"]["elements_per_program"],
-            "vector_cores": raw["parameters"].get("vector_cores", 48), "legacy_layout": layout == "legacy",
+            "vector_cores": vector_cores, "legacy_layout": layout == "legacy",
             "f16_codes": block_bytes == 34}
 
 

@@ -139,3 +139,31 @@ def test_ascend_packs_each_caller_of_an_outlined_routed_bank(part):
                       module.node_map[operand].op == "builtin.const_asset")
         assert len(banks) == len(bank_names)
         assert all(bank.metadata["planar_q4_0"] is True for bank in banks)
+
+
+@pytest.mark.parametrize(
+    "topology, part, expected_impl, expected_schedule, expected_splits, expected_groups",
+    [
+        ("ascend-910c-24aic", "gate_up", "tir.routed_bank_gate_up.q4_0_planar_buffered_split_k", "split_k", 3, 1),
+        ("ascend-910c-24aic", "down", "tir.routed_bank_down.q4_0_planar_buffered_per_route", "per_route", 1, 8),
+        ("ascend-910b-20aic", "gate_up", "tir.routed_bank_gate_up.q4_0_planar_buffered_split_k", "split_k", 5, 1),
+        ("ascend-910b-20aic", "down", "tir.routed_bank_down.q4_0_planar_buffered_per_route", "per_route", 1, 8),
+    ],
+)
+def test_ascend_routed_bank_selects_scheduled_planar_kernels_across_910_topologies(
+    topology, part, expected_impl, expected_schedule, expected_splits, expected_groups,
+):
+    shape = GRAPH["PRIMARY"][part == "down"]
+    source = GRAPH["build_graph"](part, shape, checkpoint_weights=True)
+    compiler = Compiler(CompileOptions(target="ascend-910", topology=topology, codegen_backend="triton"))
+    module = compiler.compile(source).module
+    ir.verify_module(module, expected_stage="bufferized_tir", expected_dialect="bufferized_tir")
+    dispatch, = (
+        dispatch for node in module.nodes
+        if (dispatch := kernel_dispatch_for_call(module, node)) is not None
+        and dispatch.semantic_op == f"nn.routed_bank_{part}"
+    )
+    assert dispatch.microkernel.implementation == expected_impl
+    assert dispatch.microkernel.parameters["routed_schedule"] == expected_schedule
+    assert dispatch.microkernel.parameters["routed_k_splits"] == expected_splits
+    assert dispatch.microkernel.parameters["routed_route_groups"] == expected_groups

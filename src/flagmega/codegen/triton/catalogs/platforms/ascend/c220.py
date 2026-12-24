@@ -80,7 +80,7 @@ def _scheduled_routed_bank(implementation, tile_n, blk_blocks, stages, schedule,
 def ascend_triton_implementation_model(capability, *, weighted_route_cores):
     model = portable_triton_implementation_model()
     split_n_gemv = _ascend_split_n_fp32_gemv_implementations()
-    use_weighted_routes = capability.vector_core_num == weighted_route_cores
+    use_weighted_routes = capability.vector_core_num >= weighted_route_cores
     buffered_routed = (
         _routed_bank_implementation("routed_bank_gate_up", 8, 32, planar=True, buffered=True,
                                     hoist_x=True, num_stages=2),
@@ -142,7 +142,7 @@ def ascend_triton_implementation_model(capability, *, weighted_route_cores):
                              facts={"internal_grid_barriers": 0, "launch_geometry": {"num_warps": (4,)}}),
         *(TritonImplementation(
             f"tir.{variant}.c220", family, variant,
-            {"elements_per_program": 16, "vector_cores": capability.vector_core_num,
+            {"elements_per_program": 16,
              "ascend_num_stages": 1, "ascend_multibuffer": variant == "norm_down_gate"},
             facts={"internal_grid_barriers": 0, "launch_geometry": {"num_warps": (4,)}},
         ) for family, variant in (("hc_pre_norm", "norm_down_gate"), ("hc_pre_collapse", "up_collapse"))),

@@ -39,6 +39,9 @@ class Ascend910Target(PyFttTarget):
     def with_topology(self, topology: DeviceTopologyProfile | str) -> "Ascend910Target":
         return _reconfigure_topology_target(self, topology)
 
+    def _supports_hc_pre_cofusion(self, module):
+        return (self.capability.vector_core_num or 0) >= 37 and super()._supports_hc_pre_cofusion(module)
+
     def _ordinary_domains(self, module):
         mesh = ExecutionMesh.fixed((1,), axes=("b",)).to_data()
         nodes = tuple(

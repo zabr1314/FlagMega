@@ -40,6 +40,34 @@ class HcPreCandidateProvider:
             ))
         return _proposal(tuple(candidates)) if candidates else None
 
+    def _propose_cofused(self, node, context):
+        from flagmega.ir.schemas.execution_mesh import ExecutionMesh, effective_execution_mesh
+        from flagmega.ir.schemas.launch_recipe import TaskLaunchRecipe
+
+        family, variant = self._cofused[node.op]
+        cores = getattr(context.target.capability, "vector_core_num", 0)
+        if effective_execution_mesh(context.module, node) != ExecutionMesh.dynamic():
+            return None
+        if node.op == "nn.hc_norm_down_gate":
+            rows = tensor_of(context.module.node_map[node.inputs[3]].type).shape[0].fixed_value
+            if cores < (rows + 7) // 8 + 4:
+                return None
+        elif node.attrs.get("weight_layout", "legacy") == "legacy":
+            if cores != 48:
+                return None
+        elif cores < 1:
+            return None
+        recipe = TaskLaunchRecipe(cores, 1, "ordinary")
+        candidates = tuple(
+            context.configure_implementation(
+                impl,
+                semantic_parameters={"task_mapping": recipe.to_data(), "vector_cores": cores},
+            )
+            for impl in context.implementations(family)
+            if impl.variant == variant
+        )
+        return _proposal(candidates) if candidates else None
+
     def propose(self, node, context):
         from flagmega.ir.schemas.execution_mesh import ExecutionMesh, effective_execution_mesh
         from flagmega.ir.schemas.launch_recipe import TaskLaunchRecipe
@@ -48,17 +76,7 @@ class HcPreCandidateProvider:
             return self._propose_hc8_up_collapse(node, context)
 
         if node.op in self._cofused:
-            family, variant = self._cofused[node.op]
-            cores = getattr(context.target.capability, "vector_core_num", 0)
-            if cores != 48 or effective_execution_mesh(context.module, node) != ExecutionMesh.dynamic():
-                return None
-            recipe = TaskLaunchRecipe(cores, 1, "ordinary")
-            candidates = tuple(
-                context.configure_implementation(impl, semantic_parameters={"task_mapping": recipe.to_data()})
-                for impl in context.implementations(family)
-                if impl.variant == variant
-            )
-            return _proposal(candidates) if candidates else None
+            return self._propose_cofused(node, context)
 
         tokens = None
         if effective_execution_mesh(context.module, node) == ExecutionMesh.dynamic():

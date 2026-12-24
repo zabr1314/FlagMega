@@ -20,6 +20,7 @@ from flagmega.passes.distributed.materialize.realization import SameChipParamete
 from flagmega.targets.ascend.capability import Ascend910Capability
 from flagmega.targets.core.selection import CapabilitySelectionPolicy
 from flagmega.targets.core.topology import (
+    ASCEND_910B_20AIC,
     ASCEND_910C_24AIC,
     cost_model_from_topology,
     default_cooperative_placement,
@@ -85,7 +86,7 @@ def _ascend_f16_projection_parameters(value_type, result_type, cores):
 
 
 def ascend_triton_implementation_model(capability: Ascend910Capability):
-    return default_tir_backend().catalog("ascend", capability, weighted_route_cores=2 * ASCEND_910C_24AIC.sm_count)
+    return default_tir_backend().catalog("ascend", capability, weighted_route_cores=2 * ASCEND_910B_20AIC.sm_count)
 
 
 class Ascend910Machine:

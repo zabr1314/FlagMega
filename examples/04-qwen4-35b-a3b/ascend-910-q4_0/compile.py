@@ -31,7 +31,7 @@ def main():
     args = parser.parse_args()
 
     target = ("--target", "ascend-910", "--topology", args.topology, "--codegen-backend", "triton")
-    model = ("--model", args.checkpoint, "--full-model", "--mode", "decode-1")
+    model = ("--model", args.checkpoint, "--full-model")
     cache = []
     if args.rdata_cache_dir is not None:
         cache.extend(("--rdata-cache-dir", args.rdata_cache_dir))
