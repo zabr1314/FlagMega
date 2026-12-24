@@ -1,0 +1,112 @@
+{
+  "artifact": {
+    "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/artifacts/g001_mtp_suite/verify_t6",
+    "sha256": "878ce56f257b13f1ec341c306a2a6fbb304e1d4561036c9165cd29907695e6bc"
+  },
+  "clock": {
+    "resolution_ns": 500,
+    "source": "CUDA events on NVIDIA GeForce RTX 5060 Ti"
+  },
+  "created_at": "2026-12-09T09:35:42.975517Z",
+  "device": {
+    "model": "NVIDIA GeForce RTX 5060 Ti"
+  },
+  "invocation": "loop-g001-step-1",
+  "kernel": "iq4_q8_lm_head_m6",
+  "panels": [
+    {
+      "invocation": "loop-g001-step-1",
+      "label": "iq4_q8_lm_head_m6",
+      "lanes": [
+        {
+          "id": "flagmega_main_program_1_norm_apply_q8",
+          "intervals": [
+            {
+              "end_ns": 9277,
+              "evidence": "inflight_envelope",
+              "id": "i0001",
+              "kind": "unknown",
+              "label": "launch 1",
+              "start_ns": 0
+            }
+          ],
+          "kind": "hardware",
+          "label": "flagmega_main_program_1_norm_apply_q8",
+          "scope": "launch to completion on the device timeline",
+          "status": "captured"
+        },
+        {
+          "id": "flagmega_main_program_25",
+          "intervals": [
+            {
+              "end_ns": 1702636,
+              "evidence": "inflight_envelope",
+              "id": "i0002",
+              "kind": "unknown",
+              "label": "launch 1",
+              "start_ns": 37597
+            }
+          ],
+          "kind": "hardware",
+          "label": "flagmega_main_program_25",
+          "scope": "launch to completion on the device timeline",
+          "status": "captured"
+        },
+        {
+          "id": "flagmega_main_program_26_partials",
+          "intervals": [
+            {
+              "end_ns": 1710449,
+              "evidence": "inflight_envelope",
+              "id": "i0003",
+              "kind": "unknown",
+              "label": "launch 1",
+              "start_ns": 1703613
+            }
+          ],
+          "kind": "hardware",
+          "label": "flagmega_main_program_26_partials",
+          "scope": "launch to completion on the device timeline",
+          "status": "captured"
+        },
+        {
+          "id": "flagmega_main_program_26_finalize",
+          "intervals": [
+            {
+              "end_ns": 1714843,
+              "evidence": "inflight_envelope",
+              "id": "i0004",
+              "kind": "unknown",
+              "label": "launch 1",
+              "start_ns": 1710937
+            }
+          ],
+          "kind": "hardware",
+          "label": "flagmega_main_program_26_finalize",
+          "scope": "launch to completion on the device timeline",
+          "status": "captured"
+        }
+      ],
+      "scope": "one decode step, device timeline",
+      "timebase": {
+        "alignment": "validated_common",
+        "resolution_ns": 500,
+        "source": "CUDA events on NVIDIA GeForce RTX 5060 Ti"
+      }
+    }
+  ],
+  "programs": [
+    "flagmega_main_program_1_norm_apply_q8",
+    "flagmega_main_program_25",
+    "flagmega_main_program_26_partials",
+    "flagmega_main_program_26_finalize"
+  ],
+  "schema": "flagmega.kernel-trace/v1",
+  "schema_version": 1,
+  "synthetic": false,
+  "title": "Kernel iq4_q8_lm_head_m6: program lifetimes over one decode step",
+  "window_ns": [
+    0,
+    1714843
+  ]
+}

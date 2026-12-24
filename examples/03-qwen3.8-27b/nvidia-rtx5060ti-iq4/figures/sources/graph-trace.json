@@ -1,0 +1,5296 @@
+{
+  "chart_role": "full_model_timeline",
+  "cohort": "qwen3.8-27b-iq4-rtx5060ti-triton-tle-mtp1-5: NVIDIA GeForce RTX 5060 Ti, decode batch 1; batch-1 greedy speculative MTP decode sweep over mtp=1..5 (k in {1,2,3,4,5} built-in blk.64 NextN draft tokens/step, batched T=k+1 in {2,3,4,5,6} target verification rows/step) generating 128 output tokens after 32-token shared prompt prefill (127 timed host-visible tokens, including draft proposals, batched target verify, greedy prefix acceptance, state commit, draft KV sync, and host readback, excluding load/JIT/CUDA-graph capture/warmup/prefill); per-k physical DRAM weight bandwidth utilization BW_util(k)(%) = 100 * (14298102272 + k * 901145248) / ((step_ms(k) * 1e-3) * 448e9) on RTX 5060 Ti 16GB (448 GB/s GDDR7 peak); primary run value = min_{k in 1..5} BW_util(k) (so >=90.0% proves ALL mtp=1..5 reach >=90.0% physical DRAM BW), runs_ms = mean_{k in 1..5} (elapsed_ms(k) / 127) (harmonic-mean tok/s across mtp=1..5), and candidate gate additionally requires FlagMega tok/s(k) > llama.cpp tok/s(k) for every k in 1..5",
+  "invocation": "loop-g003-step-1",
+  "kind": "timeline",
+  "metric": "Decode throughput",
+  "provenance": [
+    {
+      "path": "../snapshots/state-63caad41b350.json",
+      "sha256": "63caad41b350033f26753d3aac8dfe7f8e7d4e7ebb549847f96aee985374e18c"
+    },
+    {
+      "path": "../data/graph-trace.json",
+      "sha256": "63b25de61613fb14d6338f7120bd22b2a16e359e46a56dd343458707987e73eb"
+    }
+  ],
+  "rows": [
+    {
+      "intervals": [
+        {
+          "end_ns": 83496,
+          "evidence": "observed_activity",
+          "id": "i0001",
+          "kind": "tensor",
+          "start_ns": 0
+        }
+      ],
+      "label": "flagmega_main_program_0 (1 launch)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 197754,
+          "evidence": "observed_activity",
+          "id": "i0002",
+          "kind": "tensor",
+          "start_ns": 154785
+        },
+        {
+          "end_ns": 1242676,
+          "evidence": "observed_activity",
+          "id": "i0003",
+          "kind": "tensor",
+          "start_ns": 1227539
+        },
+        {
+          "end_ns": 2238770,
+          "evidence": "observed_activity",
+          "id": "i0004",
+          "kind": "tensor",
+          "start_ns": 2225098
+        },
+        {
+          "end_ns": 4276367,
+          "evidence": "observed_activity",
+          "id": "i0005",
+          "kind": "tensor",
+          "start_ns": 4273438
+        },
+        {
+          "end_ns": 5250488,
+          "evidence": "observed_activity",
+          "id": "i0006",
+          "kind": "tensor",
+          "start_ns": 5238281
+        },
+        {
+          "end_ns": 6231445,
+          "evidence": "observed_activity",
+          "id": "i0007",
+          "kind": "tensor",
+          "start_ns": 6222656
+        },
+        {
+          "end_ns": 8229981,
+          "evidence": "observed_activity",
+          "id": "i0008",
+          "kind": "tensor",
+          "start_ns": 8227051
+        },
+        {
+          "end_ns": 9215332,
+          "evidence": "observed_activity",
+          "id": "i0009",
+          "kind": "tensor",
+          "start_ns": 9201172
+        },
+        {
+          "end_ns": 10200195,
+          "evidence": "observed_activity",
+          "id": "i0010",
+          "kind": "tensor",
+          "start_ns": 10190430
+        },
+        {
+          "end_ns": 12188965,
+          "evidence": "observed_activity",
+          "id": "i0011",
+          "kind": "tensor",
+          "start_ns": 12185547
+        },
+        {
+          "end_ns": 13153320,
+          "evidence": "observed_activity",
+          "id": "i0012",
+          "kind": "tensor",
+          "start_ns": 13145996
+        },
+        {
+          "end_ns": 14130371,
+          "evidence": "observed_activity",
+          "id": "i0013",
+          "kind": "tensor",
+          "start_ns": 14119629
+        },
+        {
+          "end_ns": 16126465,
+          "evidence": "observed_activity",
+          "id": "i0014",
+          "kind": "tensor",
+          "start_ns": 16122559
+        },
+        {
+          "end_ns": 17082520,
+          "evidence": "observed_activity",
+          "id": "i0015",
+          "kind": "tensor",
+          "start_ns": 17076172
+        },
+        {
+          "end_ns": 18058594,
+          "evidence": "observed_activity",
+          "id": "i0016",
+          "kind": "tensor",
+          "start_ns": 18050781
+        },
+        {
+          "end_ns": 20065430,
+          "evidence": "observed_activity",
+          "id": "i0017",
+          "kind": "tensor",
+          "start_ns": 20062012
+        },
+        {
+          "end_ns": 21034180,
+          "evidence": "observed_activity",
+          "id": "i0018",
+          "kind": "tensor",
+          "start_ns": 21024414
+        },
+        {
+          "end_ns": 22011719,
+          "evidence": "observed_activity",
+          "id": "i0019",
+          "kind": "tensor",
+          "start_ns": 21996094
+        },
+        {
+          "end_ns": 24057129,
+          "evidence": "observed_activity",
+          "id": "i0020",
+          "kind": "tensor",
+          "start_ns": 24053711
+        },
+        {
+          "end_ns": 25033203,
+          "evidence": "observed_activity",
+          "id": "i0021",
+          "kind": "tensor",
+          "start_ns": 25024414
+        },
+        {
+          "end_ns": 26004395,
+          "evidence": "observed_activity",
+          "id": "i0022",
+          "kind": "tensor",
+          "start_ns": 25994141
+        },
+        {
+          "end_ns": 27999512,
+          "evidence": "observed_activity",
+          "id": "i0023",
+          "kind": "tensor",
+          "start_ns": 27996094
+        },
+        {
+          "end_ns": 28963867,
+          "evidence": "observed_activity",
+          "id": "i0024",
+          "kind": "tensor",
+          "start_ns": 28954590
+        },
+        {
+          "end_ns": 29986816,
+          "evidence": "observed_activity",
+          "id": "i0025",
+          "kind": "tensor",
+          "start_ns": 29972168
+        },
+        {
+          "end_ns": 31971680,
+          "evidence": "observed_activity",
+          "id": "i0026",
+          "kind": "tensor",
+          "start_ns": 31967773
+        },
+        {
+          "end_ns": 32941406,
+          "evidence": "observed_activity",
+          "id": "i0027",
+          "kind": "tensor",
+          "start_ns": 32927246
+        },
+        {
+          "end_ns": 33915527,
+          "evidence": "observed_activity",
+          "id": "i0028",
+          "kind": "tensor",
+          "start_ns": 33906250
+        },
+        {
+          "end_ns": 35929199,
+          "evidence": "observed_activity",
+          "id": "i0029",
+          "kind": "tensor",
+          "start_ns": 35925781
+        },
+        {
+          "end_ns": 36919922,
+          "evidence": "observed_activity",
+          "id": "i0030",
+          "kind": "tensor",
+          "start_ns": 36888184
+        },
+        {
+          "end_ns": 37935547,
+          "evidence": "observed_activity",
+          "id": "i0031",
+          "kind": "tensor",
+          "start_ns": 37917481
+        },
+        {
+          "end_ns": 39938477,
+          "evidence": "observed_activity",
+          "id": "i0032",
+          "kind": "tensor",
+          "start_ns": 39934570
+        },
+        {
+          "end_ns": 40913086,
+          "evidence": "observed_activity",
+          "id": "i0033",
+          "kind": "tensor",
+          "start_ns": 40899414
+        },
+        {
+          "end_ns": 41900391,
+          "evidence": "observed_activity",
+          "id": "i0034",
+          "kind": "tensor",
+          "start_ns": 41889648
+        },
+        {
+          "end_ns": 43893066,
+          "evidence": "observed_activity",
+          "id": "i0035",
+          "kind": "tensor",
+          "start_ns": 43889648
+        },
+        {
+          "end_ns": 44859375,
+          "evidence": "observed_activity",
+          "id": "i0036",
+          "kind": "tensor",
+          "start_ns": 44840820
+        },
+        {
+          "end_ns": 45829102,
+          "evidence": "observed_activity",
+          "id": "i0037",
+          "kind": "tensor",
+          "start_ns": 45811523
+        },
+        {
+          "end_ns": 47813965,
+          "evidence": "observed_activity",
+          "id": "i0038",
+          "kind": "tensor",
+          "start_ns": 47810059
+        },
+        {
+          "end_ns": 48784180,
+          "evidence": "observed_activity",
+          "id": "i0039",
+          "kind": "tensor",
+          "start_ns": 48763672
+        },
+        {
+          "end_ns": 49754395,
+          "evidence": "observed_activity",
+          "id": "i0040",
+          "kind": "tensor",
+          "start_ns": 49734375
+        },
+        {
+          "end_ns": 51751953,
+          "evidence": "observed_activity",
+          "id": "i0041",
+          "kind": "tensor",
+          "start_ns": 51745605
+        },
+        {
+          "end_ns": 52753418,
+          "evidence": "observed_activity",
+          "id": "i0042",
+          "kind": "tensor",
+          "start_ns": 52723633
+        },
+        {
+          "end_ns": 53769043,
+          "evidence": "observed_activity",
+          "id": "i0043",
+          "kind": "tensor",
+          "start_ns": 53748535
+        },
+        {
+          "end_ns": 55756348,
+          "evidence": "observed_activity",
+          "id": "i0044",
+          "kind": "tensor",
+          "start_ns": 55753418
+        },
+        {
+          "end_ns": 56729492,
+          "evidence": "observed_activity",
+          "id": "i0045",
+          "kind": "tensor",
+          "start_ns": 56709961
+        },
+        {
+          "end_ns": 57700195,
+          "evidence": "observed_activity",
+          "id": "i0046",
+          "kind": "tensor",
+          "start_ns": 57684570
+        },
+        {
+          "end_ns": 59734863,
+          "evidence": "observed_activity",
+          "id": "i0047",
+          "kind": "tensor",
+          "start_ns": 59708008
+        },
+        {
+          "end_ns": 60726563,
+          "evidence": "observed_activity",
+          "id": "i0048",
+          "kind": "tensor",
+          "start_ns": 60697266
+        },
+        {
+          "end_ns": 61697266,
+          "evidence": "observed_activity",
+          "id": "i0049",
+          "kind": "tensor",
+          "start_ns": 61680176
+        }
+      ],
+      "label": "flagmega_main_program_1_norm_apply_q8_decode_linear_0 (48 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 354492,
+          "evidence": "observed_activity",
+          "id": "i0050",
+          "kind": "tensor",
+          "start_ns": 260254
+        },
+        {
+          "end_ns": 1388672,
+          "evidence": "observed_activity",
+          "id": "i0051",
+          "kind": "tensor",
+          "start_ns": 1297852
+        },
+        {
+          "end_ns": 2386231,
+          "evidence": "observed_activity",
+          "id": "i0052",
+          "kind": "tensor",
+          "start_ns": 2295410
+        },
+        {
+          "end_ns": 4418945,
+          "evidence": "observed_activity",
+          "id": "i0053",
+          "kind": "tensor",
+          "start_ns": 4327637
+        },
+        {
+          "end_ns": 5395996,
+          "evidence": "observed_activity",
+          "id": "i0054",
+          "kind": "tensor",
+          "start_ns": 5305176
+        },
+        {
+          "end_ns": 6377930,
+          "evidence": "observed_activity",
+          "id": "i0055",
+          "kind": "tensor",
+          "start_ns": 6286621
+        },
+        {
+          "end_ns": 8373535,
+          "evidence": "observed_activity",
+          "id": "i0056",
+          "kind": "tensor",
+          "start_ns": 8282715
+        },
+        {
+          "end_ns": 9360840,
+          "evidence": "observed_activity",
+          "id": "i0057",
+          "kind": "tensor",
+          "start_ns": 9270508
+        },
+        {
+          "end_ns": 10344727,
+          "evidence": "observed_activity",
+          "id": "i0058",
+          "kind": "tensor",
+          "start_ns": 10254395
+        },
+        {
+          "end_ns": 12323242,
+          "evidence": "observed_activity",
+          "id": "i0059",
+          "kind": "tensor",
+          "start_ns": 12234375
+        },
+        {
+          "end_ns": 13298828,
+          "evidence": "observed_activity",
+          "id": "i0060",
+          "kind": "tensor",
+          "start_ns": 13208008
+        },
+        {
+          "end_ns": 14274902,
+          "evidence": "observed_activity",
+          "id": "i0061",
+          "kind": "tensor",
+          "start_ns": 14185059
+        },
+        {
+          "end_ns": 16261231,
+          "evidence": "observed_activity",
+          "id": "i0062",
+          "kind": "tensor",
+          "start_ns": 16171387
+        },
+        {
+          "end_ns": 17228027,
+          "evidence": "observed_activity",
+          "id": "i0063",
+          "kind": "tensor",
+          "start_ns": 17137207
+        },
+        {
+          "end_ns": 18203125,
+          "evidence": "observed_activity",
+          "id": "i0064",
+          "kind": "tensor",
+          "start_ns": 18113281
+        },
+        {
+          "end_ns": 20201660,
+          "evidence": "observed_activity",
+          "id": "i0065",
+          "kind": "tensor",
+          "start_ns": 20112305
+        },
+        {
+          "end_ns": 21178711,
+          "evidence": "observed_activity",
+          "id": "i0066",
+          "kind": "tensor",
+          "start_ns": 21088867
+        },
+        {
+          "end_ns": 22155762,
+          "evidence": "observed_activity",
+          "id": "i0067",
+          "kind": "tensor",
+          "start_ns": 22066406
+        },
+        {
+          "end_ns": 24202637,
+          "evidence": "observed_activity",
+          "id": "i0068",
+          "kind": "tensor",
+          "start_ns": 24111816
+        },
+        {
+          "end_ns": 25177246,
+          "evidence": "observed_activity",
+          "id": "i0069",
+          "kind": "tensor",
+          "start_ns": 25088867
+        },
+        {
+          "end_ns": 26149414,
+          "evidence": "observed_activity",
+          "id": "i0070",
+          "kind": "tensor",
+          "start_ns": 26058594
+        },
+        {
+          "end_ns": 28134766,
+          "evidence": "observed_activity",
+          "id": "i0071",
+          "kind": "tensor",
+          "start_ns": 28045410
+        },
+        {
+          "end_ns": 29108398,
+          "evidence": "observed_activity",
+          "id": "i0072",
+          "kind": "tensor",
+          "start_ns": 29018555
+        },
+        {
+          "end_ns": 30132813,
+          "evidence": "observed_activity",
+          "id": "i0073",
+          "kind": "tensor",
+          "start_ns": 30041992
+        },
+        {
+          "end_ns": 32107910,
+          "evidence": "observed_activity",
+          "id": "i0074",
+          "kind": "tensor",
+          "start_ns": 32017578
+        },
+        {
+          "end_ns": 33086914,
+          "evidence": "observed_activity",
+          "id": "i0075",
+          "kind": "tensor",
+          "start_ns": 32996094
+        },
+        {
+          "end_ns": 34070801,
+          "evidence": "observed_activity",
+          "id": "i0076",
+          "kind": "tensor",
+          "start_ns": 33971191
+        },
+        {
+          "end_ns": 36068848,
+          "evidence": "observed_activity",
+          "id": "i0077",
+          "kind": "tensor",
+          "start_ns": 35978516
+        },
+        {
+          "end_ns": 37088379,
+          "evidence": "observed_activity",
+          "id": "i0078",
+          "kind": "tensor",
+          "start_ns": 36994629
+        },
+        {
+          "end_ns": 38082031,
+          "evidence": "observed_activity",
+          "id": "i0079",
+          "kind": "tensor",
+          "start_ns": 37991211
+        },
+        {
+          "end_ns": 40074707,
+          "evidence": "observed_activity",
+          "id": "i0080",
+          "kind": "tensor",
+          "start_ns": 39983887
+        },
+        {
+          "end_ns": 41059570,
+          "evidence": "observed_activity",
+          "id": "i0081",
+          "kind": "tensor",
+          "start_ns": 40967773
+        },
+        {
+          "end_ns": 42045898,
+          "evidence": "observed_activity",
+          "id": "i0082",
+          "kind": "tensor",
+          "start_ns": 41955078
+        },
+        {
+          "end_ns": 44032227,
+          "evidence": "observed_activity",
+          "id": "i0083",
+          "kind": "tensor",
+          "start_ns": 43942383
+        },
+        {
+          "end_ns": 45005371,
+          "evidence": "observed_activity",
+          "id": "i0084",
+          "kind": "tensor",
+          "start_ns": 44914063
+        },
+        {
+          "end_ns": 45975098,
+          "evidence": "observed_activity",
+          "id": "i0085",
+          "kind": "tensor",
+          "start_ns": 45884277
+        },
+        {
+          "end_ns": 47957520,
+          "evidence": "observed_activity",
+          "id": "i0086",
+          "kind": "tensor",
+          "start_ns": 47867188
+        },
+        {
+          "end_ns": 48930176,
+          "evidence": "observed_activity",
+          "id": "i0087",
+          "kind": "tensor",
+          "start_ns": 48839355
+        },
+        {
+          "end_ns": 49900879,
+          "evidence": "observed_activity",
+          "id": "i0088",
+          "kind": "tensor",
+          "start_ns": 49809570
+        },
+        {
+          "end_ns": 51897461,
+          "evidence": "observed_activity",
+          "id": "i0089",
+          "kind": "tensor",
+          "start_ns": 51808105
+        },
+        {
+          "end_ns": 52897949,
+          "evidence": "observed_activity",
+          "id": "i0090",
+          "kind": "tensor",
+          "start_ns": 52808105
+        },
+        {
+          "end_ns": 53915039,
+          "evidence": "observed_activity",
+          "id": "i0091",
+          "kind": "tensor",
+          "start_ns": 53824219
+        },
+        {
+          "end_ns": 55902344,
+          "evidence": "observed_activity",
+          "id": "i0092",
+          "kind": "tensor",
+          "start_ns": 55812012
+        },
+        {
+          "end_ns": 56874512,
+          "evidence": "observed_activity",
+          "id": "i0093",
+          "kind": "tensor",
+          "start_ns": 56784180
+        },
+        {
+          "end_ns": 57845215,
+          "evidence": "observed_activity",
+          "id": "i0094",
+          "kind": "tensor",
+          "start_ns": 57754883
+        },
+        {
+          "end_ns": 59881836,
+          "evidence": "observed_activity",
+          "id": "i0095",
+          "kind": "tensor",
+          "start_ns": 59790527
+        },
+        {
+          "end_ns": 60871094,
+          "evidence": "observed_activity",
+          "id": "i0096",
+          "kind": "tensor",
+          "start_ns": 60781250
+        },
+        {
+          "end_ns": 61843750,
+          "evidence": "observed_activity",
+          "id": "i0097",
+          "kind": "tensor",
+          "start_ns": 61752441
+        }
+      ],
+      "label": "flagmega_main_program_2 (48 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 432617,
+          "evidence": "observed_activity",
+          "id": "i0098",
+          "kind": "tensor",
+          "start_ns": 366211
+        },
+        {
+          "end_ns": 1450195,
+          "evidence": "observed_activity",
+          "id": "i0099",
+          "kind": "tensor",
+          "start_ns": 1390137
+        },
+        {
+          "end_ns": 2447754,
+          "evidence": "observed_activity",
+          "id": "i0100",
+          "kind": "tensor",
+          "start_ns": 2387695
+        },
+        {
+          "end_ns": 4479492,
+          "evidence": "observed_activity",
+          "id": "i0101",
+          "kind": "tensor",
+          "start_ns": 4420410
+        },
+        {
+          "end_ns": 5458008,
+          "evidence": "observed_activity",
+          "id": "i0102",
+          "kind": "tensor",
+          "start_ns": 5397461
+        },
+        {
+          "end_ns": 6439453,
+          "evidence": "observed_activity",
+          "id": "i0103",
+          "kind": "tensor",
+          "start_ns": 6379395
+        },
+        {
+          "end_ns": 8437012,
+          "evidence": "observed_activity",
+          "id": "i0104",
+          "kind": "tensor",
+          "start_ns": 8375000
+        },
+        {
+          "end_ns": 9422363,
+          "evidence": "observed_activity",
+          "id": "i0105",
+          "kind": "tensor",
+          "start_ns": 9362305
+        },
+        {
+          "end_ns": 10405273,
+          "evidence": "observed_activity",
+          "id": "i0106",
+          "kind": "tensor",
+          "start_ns": 10346191
+        },
+        {
+          "end_ns": 12385742,
+          "evidence": "observed_activity",
+          "id": "i0107",
+          "kind": "tensor",
+          "start_ns": 12324707
+        },
+        {
+          "end_ns": 13359375,
+          "evidence": "observed_activity",
+          "id": "i0108",
+          "kind": "tensor",
+          "start_ns": 13300293
+        },
+        {
+          "end_ns": 14336426,
+          "evidence": "observed_activity",
+          "id": "i0109",
+          "kind": "tensor",
+          "start_ns": 14275879
+        },
+        {
+          "end_ns": 16321777,
+          "evidence": "observed_activity",
+          "id": "i0110",
+          "kind": "tensor",
+          "start_ns": 16262695
+        },
+        {
+          "end_ns": 17288574,
+          "evidence": "observed_activity",
+          "id": "i0111",
+          "kind": "tensor",
+          "start_ns": 17229492
+        },
+        {
+          "end_ns": 18265625,
+          "evidence": "observed_activity",
+          "id": "i0112",
+          "kind": "tensor",
+          "start_ns": 18204102
+        },
+        {
+          "end_ns": 20264160,
+          "evidence": "observed_activity",
+          "id": "i0113",
+          "kind": "tensor",
+          "start_ns": 20203125
+        },
+        {
+          "end_ns": 21238281,
+          "evidence": "observed_activity",
+          "id": "i0114",
+          "kind": "tensor",
+          "start_ns": 21180176
+        },
+        {
+          "end_ns": 22220215,
+          "evidence": "observed_activity",
+          "id": "i0115",
+          "kind": "tensor",
+          "start_ns": 22156738
+        },
+        {
+          "end_ns": 24265137,
+          "evidence": "observed_activity",
+          "id": "i0116",
+          "kind": "tensor",
+          "start_ns": 24204102
+        },
+        {
+          "end_ns": 25237793,
+          "evidence": "observed_activity",
+          "id": "i0117",
+          "kind": "tensor",
+          "start_ns": 25178711
+        },
+        {
+          "end_ns": 26209473,
+          "evidence": "observed_activity",
+          "id": "i0118",
+          "kind": "tensor",
+          "start_ns": 26150879
+        },
+        {
+          "end_ns": 28197266,
+          "evidence": "observed_activity",
+          "id": "i0119",
+          "kind": "tensor",
+          "start_ns": 28135742
+        },
+        {
+          "end_ns": 29169922,
+          "evidence": "observed_activity",
+          "id": "i0120",
+          "kind": "tensor",
+          "start_ns": 29109863
+        },
+        {
+          "end_ns": 30192871,
+          "evidence": "observed_activity",
+          "id": "i0121",
+          "kind": "tensor",
+          "start_ns": 30133789
+        },
+        {
+          "end_ns": 32170410,
+          "evidence": "observed_activity",
+          "id": "i0122",
+          "kind": "tensor",
+          "start_ns": 32109375
+        },
+        {
+          "end_ns": 33146973,
+          "evidence": "observed_activity",
+          "id": "i0123",
+          "kind": "tensor",
+          "start_ns": 33087891
+        },
+        {
+          "end_ns": 34132324,
+          "evidence": "observed_activity",
+          "id": "i0124",
+          "kind": "tensor",
+          "start_ns": 34072266
+        },
+        {
+          "end_ns": 36129883,
+          "evidence": "observed_activity",
+          "id": "i0125",
+          "kind": "tensor",
+          "start_ns": 36069824
+        },
+        {
+          "end_ns": 37153320,
+          "evidence": "observed_activity",
+          "id": "i0126",
+          "kind": "tensor",
+          "start_ns": 37089844
+        },
+        {
+          "end_ns": 38143066,
+          "evidence": "observed_activity",
+          "id": "i0127",
+          "kind": "tensor",
+          "start_ns": 38083496
+        },
+        {
+          "end_ns": 40134766,
+          "evidence": "observed_activity",
+          "id": "i0128",
+          "kind": "tensor",
+          "start_ns": 40076172
+        },
+        {
+          "end_ns": 41119141,
+          "evidence": "observed_activity",
+          "id": "i0129",
+          "kind": "tensor",
+          "start_ns": 41061035
+        },
+        {
+          "end_ns": 42108398,
+          "evidence": "observed_activity",
+          "id": "i0130",
+          "kind": "tensor",
+          "start_ns": 42047363
+        },
+        {
+          "end_ns": 44093750,
+          "evidence": "observed_activity",
+          "id": "i0131",
+          "kind": "tensor",
+          "start_ns": 44033691
+        },
+        {
+          "end_ns": 45065430,
+          "evidence": "observed_activity",
+          "id": "i0132",
+          "kind": "tensor",
+          "start_ns": 45006348
+        },
+        {
+          "end_ns": 46035156,
+          "evidence": "observed_activity",
+          "id": "i0133",
+          "kind": "tensor",
+          "start_ns": 45976074
+        },
+        {
+          "end_ns": 48018555,
+          "evidence": "observed_activity",
+          "id": "i0134",
+          "kind": "tensor",
+          "start_ns": 47958984
+        },
+        {
+          "end_ns": 48991699,
+          "evidence": "observed_activity",
+          "id": "i0135",
+          "kind": "tensor",
+          "start_ns": 48931152
+        },
+        {
+          "end_ns": 49963379,
+          "evidence": "observed_activity",
+          "id": "i0136",
+          "kind": "tensor",
+          "start_ns": 49902344
+        },
+        {
+          "end_ns": 51959961,
+          "evidence": "observed_activity",
+          "id": "i0137",
+          "kind": "tensor",
+          "start_ns": 51898926
+        },
+        {
+          "end_ns": 52959473,
+          "evidence": "observed_activity",
+          "id": "i0138",
+          "kind": "tensor",
+          "start_ns": 52899414
+        },
+        {
+          "end_ns": 53976563,
+          "evidence": "observed_activity",
+          "id": "i0139",
+          "kind": "tensor",
+          "start_ns": 53916016
+        },
+        {
+          "end_ns": 55964844,
+          "evidence": "observed_activity",
+          "id": "i0140",
+          "kind": "tensor",
+          "start_ns": 55903809
+        },
+        {
+          "end_ns": 56935547,
+          "evidence": "observed_activity",
+          "id": "i0141",
+          "kind": "tensor",
+          "start_ns": 56875488
+        },
+        {
+          "end_ns": 57906250,
+          "evidence": "observed_activity",
+          "id": "i0142",
+          "kind": "tensor",
+          "start_ns": 57847168
+        },
+        {
+          "end_ns": 59942383,
+          "evidence": "observed_activity",
+          "id": "i0143",
+          "kind": "tensor",
+          "start_ns": 59882813
+        },
+        {
+          "end_ns": 60932617,
+          "evidence": "observed_activity",
+          "id": "i0144",
+          "kind": "tensor",
+          "start_ns": 60872070
+        },
+        {
+          "end_ns": 61905273,
+          "evidence": "observed_activity",
+          "id": "i0145",
+          "kind": "tensor",
+          "start_ns": 61845215
+        }
+      ],
+      "label": "flagmega_main_program_3 (48 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 509277,
+          "evidence": "observed_activity",
+          "id": "i0146",
+          "kind": "tensor",
+          "start_ns": 461914
+        },
+        {
+          "end_ns": 1516113,
+          "evidence": "observed_activity",
+          "id": "i0147",
+          "kind": "tensor",
+          "start_ns": 1475586
+        },
+        {
+          "end_ns": 2514160,
+          "evidence": "observed_activity",
+          "id": "i0148",
+          "kind": "tensor",
+          "start_ns": 2473633
+        },
+        {
+          "end_ns": 4544434,
+          "evidence": "observed_activity",
+          "id": "i0149",
+          "kind": "tensor",
+          "start_ns": 4510254
+        },
+        {
+          "end_ns": 5522461,
+          "evidence": "observed_activity",
+          "id": "i0150",
+          "kind": "tensor",
+          "start_ns": 5481934
+        },
+        {
+          "end_ns": 6501953,
+          "evidence": "observed_activity",
+          "id": "i0151",
+          "kind": "tensor",
+          "start_ns": 6463379
+        },
+        {
+          "end_ns": 8500000,
+          "evidence": "observed_activity",
+          "id": "i0152",
+          "kind": "tensor",
+          "start_ns": 8460938
+        },
+        {
+          "end_ns": 9479004,
+          "evidence": "observed_activity",
+          "id": "i0153",
+          "kind": "tensor",
+          "start_ns": 9446289
+        },
+        {
+          "end_ns": 10460938,
+          "evidence": "observed_activity",
+          "id": "i0154",
+          "kind": "tensor",
+          "start_ns": 10428711
+        },
+        {
+          "end_ns": 12442871,
+          "evidence": "observed_activity",
+          "id": "i0155",
+          "kind": "tensor",
+          "start_ns": 12410645
+        },
+        {
+          "end_ns": 13416504,
+          "evidence": "observed_activity",
+          "id": "i0156",
+          "kind": "tensor",
+          "start_ns": 13383789
+        },
+        {
+          "end_ns": 14393066,
+          "evidence": "observed_activity",
+          "id": "i0157",
+          "kind": "tensor",
+          "start_ns": 14360352
+        },
+        {
+          "end_ns": 16377930,
+          "evidence": "observed_activity",
+          "id": "i0158",
+          "kind": "tensor",
+          "start_ns": 16345703
+        },
+        {
+          "end_ns": 17344727,
+          "evidence": "observed_activity",
+          "id": "i0159",
+          "kind": "tensor",
+          "start_ns": 17312988
+        },
+        {
+          "end_ns": 18320801,
+          "evidence": "observed_activity",
+          "id": "i0160",
+          "kind": "tensor",
+          "start_ns": 18288574
+        },
+        {
+          "end_ns": 20321777,
+          "evidence": "observed_activity",
+          "id": "i0161",
+          "kind": "tensor",
+          "start_ns": 20289063
+        },
+        {
+          "end_ns": 21296387,
+          "evidence": "observed_activity",
+          "id": "i0162",
+          "kind": "tensor",
+          "start_ns": 21264160
+        },
+        {
+          "end_ns": 22277832,
+          "evidence": "observed_activity",
+          "id": "i0163",
+          "kind": "tensor",
+          "start_ns": 22245605
+        },
+        {
+          "end_ns": 24321289,
+          "evidence": "observed_activity",
+          "id": "i0164",
+          "kind": "tensor",
+          "start_ns": 24289551
+        },
+        {
+          "end_ns": 25296387,
+          "evidence": "observed_activity",
+          "id": "i0165",
+          "kind": "tensor",
+          "start_ns": 25263672
+        },
+        {
+          "end_ns": 26267090,
+          "evidence": "observed_activity",
+          "id": "i0166",
+          "kind": "tensor",
+          "start_ns": 26234375
+        },
+        {
+          "end_ns": 28255371,
+          "evidence": "observed_activity",
+          "id": "i0167",
+          "kind": "tensor",
+          "start_ns": 28222656
+        },
+        {
+          "end_ns": 29225586,
+          "evidence": "observed_activity",
+          "id": "i0168",
+          "kind": "tensor",
+          "start_ns": 29192871
+        },
+        {
+          "end_ns": 30249512,
+          "evidence": "observed_activity",
+          "id": "i0169",
+          "kind": "tensor",
+          "start_ns": 30217285
+        },
+        {
+          "end_ns": 32227539,
+          "evidence": "observed_activity",
+          "id": "i0170",
+          "kind": "tensor",
+          "start_ns": 32195313
+        },
+        {
+          "end_ns": 33204102,
+          "evidence": "observed_activity",
+          "id": "i0171",
+          "kind": "tensor",
+          "start_ns": 33171875
+        },
+        {
+          "end_ns": 34189941,
+          "evidence": "observed_activity",
+          "id": "i0172",
+          "kind": "tensor",
+          "start_ns": 34156738
+        },
+        {
+          "end_ns": 36188477,
+          "evidence": "observed_activity",
+          "id": "i0173",
+          "kind": "tensor",
+          "start_ns": 36155762
+        },
+        {
+          "end_ns": 37211426,
+          "evidence": "observed_activity",
+          "id": "i0174",
+          "kind": "tensor",
+          "start_ns": 37178711
+        },
+        {
+          "end_ns": 38202148,
+          "evidence": "observed_activity",
+          "id": "i0175",
+          "kind": "tensor",
+          "start_ns": 38168945
+        },
+        {
+          "end_ns": 40193848,
+          "evidence": "observed_activity",
+          "id": "i0176",
+          "kind": "tensor",
+          "start_ns": 40161621
+        },
+        {
+          "end_ns": 41178711,
+          "evidence": "observed_activity",
+          "id": "i0177",
+          "kind": "tensor",
+          "start_ns": 41145508
+        },
+        {
+          "end_ns": 42163574,
+          "evidence": "observed_activity",
+          "id": "i0178",
+          "kind": "tensor",
+          "start_ns": 42131836
+        },
+        {
+          "end_ns": 44148926,
+          "evidence": "observed_activity",
+          "id": "i0179",
+          "kind": "tensor",
+          "start_ns": 44118164
+        },
+        {
+          "end_ns": 45121094,
+          "evidence": "observed_activity",
+          "id": "i0180",
+          "kind": "tensor",
+          "start_ns": 45088867
+        },
+        {
+          "end_ns": 46093750,
+          "evidence": "observed_activity",
+          "id": "i0181",
+          "kind": "tensor",
+          "start_ns": 46061035
+        },
+        {
+          "end_ns": 48075195,
+          "evidence": "observed_activity",
+          "id": "i0182",
+          "kind": "tensor",
+          "start_ns": 48043457
+        },
+        {
+          "end_ns": 49046387,
+          "evidence": "observed_activity",
+          "id": "i0183",
+          "kind": "tensor",
+          "start_ns": 49014648
+        },
+        {
+          "end_ns": 50019531,
+          "evidence": "observed_activity",
+          "id": "i0184",
+          "kind": "tensor",
+          "start_ns": 49986816
+        },
+        {
+          "end_ns": 52027344,
+          "evidence": "observed_activity",
+          "id": "i0185",
+          "kind": "tensor",
+          "start_ns": 51986328
+        },
+        {
+          "end_ns": 53015625,
+          "evidence": "observed_activity",
+          "id": "i0186",
+          "kind": "tensor",
+          "start_ns": 52983887
+        },
+        {
+          "end_ns": 54037598,
+          "evidence": "observed_activity",
+          "id": "i0187",
+          "kind": "tensor",
+          "start_ns": 54001465
+        },
+        {
+          "end_ns": 56020996,
+          "evidence": "observed_activity",
+          "id": "i0188",
+          "kind": "tensor",
+          "start_ns": 55988770
+        },
+        {
+          "end_ns": 56993652,
+          "evidence": "observed_activity",
+          "id": "i0189",
+          "kind": "tensor",
+          "start_ns": 56960449
+        },
+        {
+          "end_ns": 57962402,
+          "evidence": "observed_activity",
+          "id": "i0190",
+          "kind": "tensor",
+          "start_ns": 57929199
+        },
+        {
+          "end_ns": 60001465,
+          "evidence": "observed_activity",
+          "id": "i0191",
+          "kind": "tensor",
+          "start_ns": 59968750
+        },
+        {
+          "end_ns": 60988770,
+          "evidence": "observed_activity",
+          "id": "i0192",
+          "kind": "tensor",
+          "start_ns": 60956543
+        },
+        {
+          "end_ns": 61961914,
+          "evidence": "observed_activity",
+          "id": "i0193",
+          "kind": "tensor",
+          "start_ns": 61928711
+        }
+      ],
+      "label": "flagmega_main_program_6_prep_fused (48 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 613770,
+          "evidence": "observed_activity",
+          "id": "i0194",
+          "kind": "tensor",
+          "start_ns": 570801
+        },
+        {
+          "end_ns": 1621582,
+          "evidence": "observed_activity",
+          "id": "i0195",
+          "kind": "tensor",
+          "start_ns": 1581055
+        },
+        {
+          "end_ns": 2612305,
+          "evidence": "observed_activity",
+          "id": "i0196",
+          "kind": "tensor",
+          "start_ns": 2571777
+        },
+        {
+          "end_ns": 4642090,
+          "evidence": "observed_activity",
+          "id": "i0197",
+          "kind": "tensor",
+          "start_ns": 4601074
+        },
+        {
+          "end_ns": 5621094,
+          "evidence": "observed_activity",
+          "id": "i0198",
+          "kind": "tensor",
+          "start_ns": 5580078
+        },
+        {
+          "end_ns": 6601074,
+          "evidence": "observed_activity",
+          "id": "i0199",
+          "kind": "tensor",
+          "start_ns": 6559082
+        },
+        {
+          "end_ns": 8601074,
+          "evidence": "observed_activity",
+          "id": "i0200",
+          "kind": "tensor",
+          "start_ns": 8558105
+        },
+        {
+          "end_ns": 9588867,
+          "evidence": "observed_activity",
+          "id": "i0201",
+          "kind": "tensor",
+          "start_ns": 9541016
+        },
+        {
+          "end_ns": 10565918,
+          "evidence": "observed_activity",
+          "id": "i0202",
+          "kind": "tensor",
+          "start_ns": 10523438
+        },
+        {
+          "end_ns": 12546387,
+          "evidence": "observed_activity",
+          "id": "i0203",
+          "kind": "tensor",
+          "start_ns": 12504883
+        },
+        {
+          "end_ns": 13513184,
+          "evidence": "observed_activity",
+          "id": "i0204",
+          "kind": "tensor",
+          "start_ns": 13471191
+        },
+        {
+          "end_ns": 14488770,
+          "evidence": "observed_activity",
+          "id": "i0205",
+          "kind": "tensor",
+          "start_ns": 14448242
+        },
+        {
+          "end_ns": 16473633,
+          "evidence": "observed_activity",
+          "id": "i0206",
+          "kind": "tensor",
+          "start_ns": 16432617
+        },
+        {
+          "end_ns": 17439941,
+          "evidence": "observed_activity",
+          "id": "i0207",
+          "kind": "tensor",
+          "start_ns": 17399902
+        },
+        {
+          "end_ns": 18416992,
+          "evidence": "observed_activity",
+          "id": "i0208",
+          "kind": "tensor",
+          "start_ns": 18376465
+        },
+        {
+          "end_ns": 20416992,
+          "evidence": "observed_activity",
+          "id": "i0209",
+          "kind": "tensor",
+          "start_ns": 20376465
+        },
+        {
+          "end_ns": 21390625,
+          "evidence": "observed_activity",
+          "id": "i0210",
+          "kind": "tensor",
+          "start_ns": 21350586
+        },
+        {
+          "end_ns": 22382813,
+          "evidence": "observed_activity",
+          "id": "i0211",
+          "kind": "tensor",
+          "start_ns": 22342773
+        },
+        {
+          "end_ns": 24416504,
+          "evidence": "observed_activity",
+          "id": "i0212",
+          "kind": "tensor",
+          "start_ns": 24375977
+        },
+        {
+          "end_ns": 25390625,
+          "evidence": "observed_activity",
+          "id": "i0213",
+          "kind": "tensor",
+          "start_ns": 25350586
+        },
+        {
+          "end_ns": 26364258,
+          "evidence": "observed_activity",
+          "id": "i0214",
+          "kind": "tensor",
+          "start_ns": 26322754
+        },
+        {
+          "end_ns": 28351563,
+          "evidence": "observed_activity",
+          "id": "i0215",
+          "kind": "tensor",
+          "start_ns": 28311035
+        },
+        {
+          "end_ns": 29321289,
+          "evidence": "observed_activity",
+          "id": "i0216",
+          "kind": "tensor",
+          "start_ns": 29281250
+        },
+        {
+          "end_ns": 30344727,
+          "evidence": "observed_activity",
+          "id": "i0217",
+          "kind": "tensor",
+          "start_ns": 30304688
+        },
+        {
+          "end_ns": 32323731,
+          "evidence": "observed_activity",
+          "id": "i0218",
+          "kind": "tensor",
+          "start_ns": 32282227
+        },
+        {
+          "end_ns": 33300781,
+          "evidence": "observed_activity",
+          "id": "i0219",
+          "kind": "tensor",
+          "start_ns": 33259277
+        },
+        {
+          "end_ns": 34287109,
+          "evidence": "observed_activity",
+          "id": "i0220",
+          "kind": "tensor",
+          "start_ns": 34246094
+        },
+        {
+          "end_ns": 36283691,
+          "evidence": "observed_activity",
+          "id": "i0221",
+          "kind": "tensor",
+          "start_ns": 36243652
+        },
+        {
+          "end_ns": 37307617,
+          "evidence": "observed_activity",
+          "id": "i0222",
+          "kind": "tensor",
+          "start_ns": 37267090
+        },
+        {
+          "end_ns": 38297852,
+          "evidence": "observed_activity",
+          "id": "i0223",
+          "kind": "tensor",
+          "start_ns": 38257324
+        },
+        {
+          "end_ns": 40289551,
+          "evidence": "observed_activity",
+          "id": "i0224",
+          "kind": "tensor",
+          "start_ns": 40248535
+        },
+        {
+          "end_ns": 41275879,
+          "evidence": "observed_activity",
+          "id": "i0225",
+          "kind": "tensor",
+          "start_ns": 41233398
+        },
+        {
+          "end_ns": 42259766,
+          "evidence": "observed_activity",
+          "id": "i0226",
+          "kind": "tensor",
+          "start_ns": 42219238
+        },
+        {
+          "end_ns": 44245117,
+          "evidence": "observed_activity",
+          "id": "i0227",
+          "kind": "tensor",
+          "start_ns": 44204102
+        },
+        {
+          "end_ns": 45215820,
+          "evidence": "observed_activity",
+          "id": "i0228",
+          "kind": "tensor",
+          "start_ns": 45174805
+        },
+        {
+          "end_ns": 46188965,
+          "evidence": "observed_activity",
+          "id": "i0229",
+          "kind": "tensor",
+          "start_ns": 46148926
+        },
+        {
+          "end_ns": 48171387,
+          "evidence": "observed_activity",
+          "id": "i0230",
+          "kind": "tensor",
+          "start_ns": 48130859
+        },
+        {
+          "end_ns": 49141113,
+          "evidence": "observed_activity",
+          "id": "i0231",
+          "kind": "tensor",
+          "start_ns": 49101074
+        },
+        {
+          "end_ns": 50114746,
+          "evidence": "observed_activity",
+          "id": "i0232",
+          "kind": "tensor",
+          "start_ns": 50074219
+        },
+        {
+          "end_ns": 52126953,
+          "evidence": "observed_activity",
+          "id": "i0233",
+          "kind": "tensor",
+          "start_ns": 52085938
+        },
+        {
+          "end_ns": 53140625,
+          "evidence": "observed_activity",
+          "id": "i0234",
+          "kind": "tensor",
+          "start_ns": 53092773
+        },
+        {
+          "end_ns": 54132813,
+          "evidence": "observed_activity",
+          "id": "i0235",
+          "kind": "tensor",
+          "start_ns": 54092285
+        },
+        {
+          "end_ns": 56115723,
+          "evidence": "observed_activity",
+          "id": "i0236",
+          "kind": "tensor",
+          "start_ns": 56075195
+        },
+        {
+          "end_ns": 57089355,
+          "evidence": "observed_activity",
+          "id": "i0237",
+          "kind": "tensor",
+          "start_ns": 57048340
+        },
+        {
+          "end_ns": 58060059,
+          "evidence": "observed_activity",
+          "id": "i0238",
+          "kind": "tensor",
+          "start_ns": 58018555
+        },
+        {
+          "end_ns": 60097656,
+          "evidence": "observed_activity",
+          "id": "i0239",
+          "kind": "tensor",
+          "start_ns": 60057129
+        },
+        {
+          "end_ns": 61083984,
+          "evidence": "observed_activity",
+          "id": "i0240",
+          "kind": "tensor",
+          "start_ns": 61043945
+        },
+        {
+          "end_ns": 62057617,
+          "evidence": "observed_activity",
+          "id": "i0241",
+          "kind": "tensor",
+          "start_ns": 62017578
+        }
+      ],
+      "label": "flagmega_main_program_6_core_fused (48 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 733398,
+          "evidence": "observed_activity",
+          "id": "i0242",
+          "kind": "tensor",
+          "start_ns": 665039
+        },
+        {
+          "end_ns": 1739258,
+          "evidence": "observed_activity",
+          "id": "i0243",
+          "kind": "tensor",
+          "start_ns": 1671875
+        },
+        {
+          "end_ns": 2727051,
+          "evidence": "observed_activity",
+          "id": "i0244",
+          "kind": "tensor",
+          "start_ns": 2660645
+        },
+        {
+          "end_ns": 4754883,
+          "evidence": "observed_activity",
+          "id": "i0245",
+          "kind": "tensor",
+          "start_ns": 4689453
+        },
+        {
+          "end_ns": 5735840,
+          "evidence": "observed_activity",
+          "id": "i0246",
+          "kind": "tensor",
+          "start_ns": 5668945
+        },
+        {
+          "end_ns": 6714844,
+          "evidence": "observed_activity",
+          "id": "i0247",
+          "kind": "tensor",
+          "start_ns": 6647949
+        },
+        {
+          "end_ns": 8715820,
+          "evidence": "observed_activity",
+          "id": "i0248",
+          "kind": "tensor",
+          "start_ns": 8649902
+        },
+        {
+          "end_ns": 9702637,
+          "evidence": "observed_activity",
+          "id": "i0249",
+          "kind": "tensor",
+          "start_ns": 9636719
+        },
+        {
+          "end_ns": 10679688,
+          "evidence": "observed_activity",
+          "id": "i0250",
+          "kind": "tensor",
+          "start_ns": 10613770
+        },
+        {
+          "end_ns": 12662109,
+          "evidence": "observed_activity",
+          "id": "i0251",
+          "kind": "tensor",
+          "start_ns": 12595215
+        },
+        {
+          "end_ns": 13636719,
+          "evidence": "observed_activity",
+          "id": "i0252",
+          "kind": "tensor",
+          "start_ns": 13569824
+        },
+        {
+          "end_ns": 14611816,
+          "evidence": "observed_activity",
+          "id": "i0253",
+          "kind": "tensor",
+          "start_ns": 14544434
+        },
+        {
+          "end_ns": 16596191,
+          "evidence": "observed_activity",
+          "id": "i0254",
+          "kind": "tensor",
+          "start_ns": 16527832
+        },
+        {
+          "end_ns": 17561035,
+          "evidence": "observed_activity",
+          "id": "i0255",
+          "kind": "tensor",
+          "start_ns": 17487793
+        },
+        {
+          "end_ns": 18529785,
+          "evidence": "observed_activity",
+          "id": "i0256",
+          "kind": "tensor",
+          "start_ns": 18463867
+        },
+        {
+          "end_ns": 20530273,
+          "evidence": "observed_activity",
+          "id": "i0257",
+          "kind": "tensor",
+          "start_ns": 20464844
+        },
+        {
+          "end_ns": 21503418,
+          "evidence": "observed_activity",
+          "id": "i0258",
+          "kind": "tensor",
+          "start_ns": 21437988
+        },
+        {
+          "end_ns": 22496582,
+          "evidence": "observed_activity",
+          "id": "i0259",
+          "kind": "tensor",
+          "start_ns": 22431152
+        },
+        {
+          "end_ns": 24529297,
+          "evidence": "observed_activity",
+          "id": "i0260",
+          "kind": "tensor",
+          "start_ns": 24463379
+        },
+        {
+          "end_ns": 25502930,
+          "evidence": "observed_activity",
+          "id": "i0261",
+          "kind": "tensor",
+          "start_ns": 25437012
+        },
+        {
+          "end_ns": 26479004,
+          "evidence": "observed_activity",
+          "id": "i0262",
+          "kind": "tensor",
+          "start_ns": 26412109
+        },
+        {
+          "end_ns": 28464355,
+          "evidence": "observed_activity",
+          "id": "i0263",
+          "kind": "tensor",
+          "start_ns": 28398438
+        },
+        {
+          "end_ns": 29435059,
+          "evidence": "observed_activity",
+          "id": "i0264",
+          "kind": "tensor",
+          "start_ns": 29367676
+        },
+        {
+          "end_ns": 30458984,
+          "evidence": "observed_activity",
+          "id": "i0265",
+          "kind": "tensor",
+          "start_ns": 30392578
+        },
+        {
+          "end_ns": 32435547,
+          "evidence": "observed_activity",
+          "id": "i0266",
+          "kind": "tensor",
+          "start_ns": 32370117
+        },
+        {
+          "end_ns": 33415527,
+          "evidence": "observed_activity",
+          "id": "i0267",
+          "kind": "tensor",
+          "start_ns": 33348633
+        },
+        {
+          "end_ns": 34399414,
+          "evidence": "observed_activity",
+          "id": "i0268",
+          "kind": "tensor",
+          "start_ns": 34333984
+        },
+        {
+          "end_ns": 36397461,
+          "evidence": "observed_activity",
+          "id": "i0269",
+          "kind": "tensor",
+          "start_ns": 36332031
+        },
+        {
+          "end_ns": 37422363,
+          "evidence": "observed_activity",
+          "id": "i0270",
+          "kind": "tensor",
+          "start_ns": 37356445
+        },
+        {
+          "end_ns": 38412598,
+          "evidence": "observed_activity",
+          "id": "i0271",
+          "kind": "tensor",
+          "start_ns": 38345703
+        },
+        {
+          "end_ns": 40403320,
+          "evidence": "observed_activity",
+          "id": "i0272",
+          "kind": "tensor",
+          "start_ns": 40336426
+        },
+        {
+          "end_ns": 41389160,
+          "evidence": "observed_activity",
+          "id": "i0273",
+          "kind": "tensor",
+          "start_ns": 41322754
+        },
+        {
+          "end_ns": 42375488,
+          "evidence": "observed_activity",
+          "id": "i0274",
+          "kind": "tensor",
+          "start_ns": 42307617
+        },
+        {
+          "end_ns": 44357910,
+          "evidence": "observed_activity",
+          "id": "i0275",
+          "kind": "tensor",
+          "start_ns": 44291992
+        },
+        {
+          "end_ns": 45330566,
+          "evidence": "observed_activity",
+          "id": "i0276",
+          "kind": "tensor",
+          "start_ns": 45262695
+        },
+        {
+          "end_ns": 46301270,
+          "evidence": "observed_activity",
+          "id": "i0277",
+          "kind": "tensor",
+          "start_ns": 46235840
+        },
+        {
+          "end_ns": 48282715,
+          "evidence": "observed_activity",
+          "id": "i0278",
+          "kind": "tensor",
+          "start_ns": 48217285
+        },
+        {
+          "end_ns": 49256836,
+          "evidence": "observed_activity",
+          "id": "i0279",
+          "kind": "tensor",
+          "start_ns": 49188477
+        },
+        {
+          "end_ns": 50232422,
+          "evidence": "observed_activity",
+          "id": "i0280",
+          "kind": "tensor",
+          "start_ns": 50161133
+        },
+        {
+          "end_ns": 52241699,
+          "evidence": "observed_activity",
+          "id": "i0281",
+          "kind": "tensor",
+          "start_ns": 52174316
+        },
+        {
+          "end_ns": 53264648,
+          "evidence": "observed_activity",
+          "id": "i0282",
+          "kind": "tensor",
+          "start_ns": 53197266
+        },
+        {
+          "end_ns": 54244629,
+          "evidence": "observed_activity",
+          "id": "i0283",
+          "kind": "tensor",
+          "start_ns": 54179688
+        },
+        {
+          "end_ns": 56229004,
+          "evidence": "observed_activity",
+          "id": "i0284",
+          "kind": "tensor",
+          "start_ns": 56163574
+        },
+        {
+          "end_ns": 57204102,
+          "evidence": "observed_activity",
+          "id": "i0285",
+          "kind": "tensor",
+          "start_ns": 57136231
+        },
+        {
+          "end_ns": 58170898,
+          "evidence": "observed_activity",
+          "id": "i0286",
+          "kind": "tensor",
+          "start_ns": 58105469
+        },
+        {
+          "end_ns": 60213379,
+          "evidence": "observed_activity",
+          "id": "i0287",
+          "kind": "tensor",
+          "start_ns": 60145996
+        },
+        {
+          "end_ns": 61198731,
+          "evidence": "observed_activity",
+          "id": "i0288",
+          "kind": "tensor",
+          "start_ns": 61131836
+        },
+        {
+          "end_ns": 62170410,
+          "evidence": "observed_activity",
+          "id": "i0289",
+          "kind": "tensor",
+          "start_ns": 62104981
+        }
+      ],
+      "label": "flagmega_main_program_5 (48 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 791016,
+          "evidence": "observed_activity",
+          "id": "i0290",
+          "kind": "tensor",
+          "start_ns": 756348
+        },
+        {
+          "end_ns": 1796387,
+          "evidence": "observed_activity",
+          "id": "i0291",
+          "kind": "tensor",
+          "start_ns": 1762695
+        },
+        {
+          "end_ns": 2783691,
+          "evidence": "observed_activity",
+          "id": "i0292",
+          "kind": "tensor",
+          "start_ns": 2750000
+        },
+        {
+          "end_ns": 4811035,
+          "evidence": "observed_activity",
+          "id": "i0293",
+          "kind": "tensor",
+          "start_ns": 4777832
+        },
+        {
+          "end_ns": 5790527,
+          "evidence": "observed_activity",
+          "id": "i0294",
+          "kind": "tensor",
+          "start_ns": 5757324
+        },
+        {
+          "end_ns": 6769043,
+          "evidence": "observed_activity",
+          "id": "i0295",
+          "kind": "tensor",
+          "start_ns": 6736816
+        },
+        {
+          "end_ns": 8772461,
+          "evidence": "observed_activity",
+          "id": "i0296",
+          "kind": "tensor",
+          "start_ns": 8739258
+        },
+        {
+          "end_ns": 9758301,
+          "evidence": "observed_activity",
+          "id": "i0297",
+          "kind": "tensor",
+          "start_ns": 9725586
+        },
+        {
+          "end_ns": 10734863,
+          "evidence": "observed_activity",
+          "id": "i0298",
+          "kind": "tensor",
+          "start_ns": 10702148
+        },
+        {
+          "end_ns": 12716309,
+          "evidence": "observed_activity",
+          "id": "i0299",
+          "kind": "tensor",
+          "start_ns": 12683594
+        },
+        {
+          "end_ns": 13690430,
+          "evidence": "observed_activity",
+          "id": "i0300",
+          "kind": "tensor",
+          "start_ns": 13657715
+        },
+        {
+          "end_ns": 14666992,
+          "evidence": "observed_activity",
+          "id": "i0301",
+          "kind": "tensor",
+          "start_ns": 14633789
+        },
+        {
+          "end_ns": 16648926,
+          "evidence": "observed_activity",
+          "id": "i0302",
+          "kind": "tensor",
+          "start_ns": 16616699
+        },
+        {
+          "end_ns": 17618164,
+          "evidence": "observed_activity",
+          "id": "i0303",
+          "kind": "tensor",
+          "start_ns": 17585449
+        },
+        {
+          "end_ns": 18595703,
+          "evidence": "observed_activity",
+          "id": "i0304",
+          "kind": "tensor",
+          "start_ns": 18562012
+        },
+        {
+          "end_ns": 20593750,
+          "evidence": "observed_activity",
+          "id": "i0305",
+          "kind": "tensor",
+          "start_ns": 20561523
+        },
+        {
+          "end_ns": 21569336,
+          "evidence": "observed_activity",
+          "id": "i0306",
+          "kind": "tensor",
+          "start_ns": 21535645
+        },
+        {
+          "end_ns": 22565918,
+          "evidence": "observed_activity",
+          "id": "i0307",
+          "kind": "tensor",
+          "start_ns": 22531250
+        },
+        {
+          "end_ns": 24594238,
+          "evidence": "observed_activity",
+          "id": "i0308",
+          "kind": "tensor",
+          "start_ns": 24560547
+        },
+        {
+          "end_ns": 25566406,
+          "evidence": "observed_activity",
+          "id": "i0309",
+          "kind": "tensor",
+          "start_ns": 25533691
+        },
+        {
+          "end_ns": 26540527,
+          "evidence": "observed_activity",
+          "id": "i0310",
+          "kind": "tensor",
+          "start_ns": 26507324
+        },
+        {
+          "end_ns": 28524902,
+          "evidence": "observed_activity",
+          "id": "i0311",
+          "kind": "tensor",
+          "start_ns": 28485352
+        },
+        {
+          "end_ns": 29541016,
+          "evidence": "observed_activity",
+          "id": "i0312",
+          "kind": "tensor",
+          "start_ns": 29455566
+        },
+        {
+          "end_ns": 30519531,
+          "evidence": "observed_activity",
+          "id": "i0313",
+          "kind": "tensor",
+          "start_ns": 30479492
+        },
+        {
+          "end_ns": 32490723,
+          "evidence": "observed_activity",
+          "id": "i0314",
+          "kind": "tensor",
+          "start_ns": 32458496
+        },
+        {
+          "end_ns": 33469238,
+          "evidence": "observed_activity",
+          "id": "i0315",
+          "kind": "tensor",
+          "start_ns": 33437012
+        },
+        {
+          "end_ns": 34455566,
+          "evidence": "observed_activity",
+          "id": "i0316",
+          "kind": "tensor",
+          "start_ns": 34422363
+        },
+        {
+          "end_ns": 36452148,
+          "evidence": "observed_activity",
+          "id": "i0317",
+          "kind": "tensor",
+          "start_ns": 36419922
+        },
+        {
+          "end_ns": 37478027,
+          "evidence": "observed_activity",
+          "id": "i0318",
+          "kind": "tensor",
+          "start_ns": 37444824
+        },
+        {
+          "end_ns": 38467285,
+          "evidence": "observed_activity",
+          "id": "i0319",
+          "kind": "tensor",
+          "start_ns": 38434082
+        },
+        {
+          "end_ns": 40459473,
+          "evidence": "observed_activity",
+          "id": "i0320",
+          "kind": "tensor",
+          "start_ns": 40426270
+        },
+        {
+          "end_ns": 41451172,
+          "evidence": "observed_activity",
+          "id": "i0321",
+          "kind": "tensor",
+          "start_ns": 41417969
+        },
+        {
+          "end_ns": 42429199,
+          "evidence": "observed_activity",
+          "id": "i0322",
+          "kind": "tensor",
+          "start_ns": 42396484
+        },
+        {
+          "end_ns": 44412109,
+          "evidence": "observed_activity",
+          "id": "i0323",
+          "kind": "tensor",
+          "start_ns": 44379883
+        },
+        {
+          "end_ns": 45383301,
+          "evidence": "observed_activity",
+          "id": "i0324",
+          "kind": "tensor",
+          "start_ns": 45350586
+        },
+        {
+          "end_ns": 46356445,
+          "evidence": "observed_activity",
+          "id": "i0325",
+          "kind": "tensor",
+          "start_ns": 46323731
+        },
+        {
+          "end_ns": 48336914,
+          "evidence": "observed_activity",
+          "id": "i0326",
+          "kind": "tensor",
+          "start_ns": 48305176
+        },
+        {
+          "end_ns": 49307617,
+          "evidence": "observed_activity",
+          "id": "i0327",
+          "kind": "tensor",
+          "start_ns": 49275391
+        },
+        {
+          "end_ns": 50285156,
+          "evidence": "observed_activity",
+          "id": "i0328",
+          "kind": "tensor",
+          "start_ns": 50252930
+        },
+        {
+          "end_ns": 52294434,
+          "evidence": "observed_activity",
+          "id": "i0329",
+          "kind": "tensor",
+          "start_ns": 52261719
+        },
+        {
+          "end_ns": 53320313,
+          "evidence": "observed_activity",
+          "id": "i0330",
+          "kind": "tensor",
+          "start_ns": 53287598
+        },
+        {
+          "end_ns": 54298340,
+          "evidence": "observed_activity",
+          "id": "i0331",
+          "kind": "tensor",
+          "start_ns": 54267090
+        },
+        {
+          "end_ns": 56283203,
+          "evidence": "observed_activity",
+          "id": "i0332",
+          "kind": "tensor",
+          "start_ns": 56251465
+        },
+        {
+          "end_ns": 57256348,
+          "evidence": "observed_activity",
+          "id": "i0333",
+          "kind": "tensor",
+          "start_ns": 57224121
+        },
+        {
+          "end_ns": 58226074,
+          "evidence": "observed_activity",
+          "id": "i0334",
+          "kind": "tensor",
+          "start_ns": 58193359
+        },
+        {
+          "end_ns": 60267578,
+          "evidence": "observed_activity",
+          "id": "i0335",
+          "kind": "tensor",
+          "start_ns": 60234375
+        },
+        {
+          "end_ns": 61251465,
+          "evidence": "observed_activity",
+          "id": "i0336",
+          "kind": "tensor",
+          "start_ns": 61218750
+        },
+        {
+          "end_ns": 62224609,
+          "evidence": "observed_activity",
+          "id": "i0337",
+          "kind": "tensor",
+          "start_ns": 62192383
+        }
+      ],
+      "label": "flagmega_main_program_9_add_rms_norm_q8 (48 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 1098145,
+          "evidence": "observed_activity",
+          "id": "i0338",
+          "kind": "tensor",
+          "start_ns": 848633
+        },
+        {
+          "end_ns": 2097656,
+          "evidence": "observed_activity",
+          "id": "i0339",
+          "kind": "tensor",
+          "start_ns": 1852051
+        },
+        {
+          "end_ns": 3086914,
+          "evidence": "observed_activity",
+          "id": "i0340",
+          "kind": "tensor",
+          "start_ns": 2839844
+        },
+        {
+          "end_ns": 5109863,
+          "evidence": "observed_activity",
+          "id": "i0341",
+          "kind": "tensor",
+          "start_ns": 4865723
+        },
+        {
+          "end_ns": 6093262,
+          "evidence": "observed_activity",
+          "id": "i0342",
+          "kind": "tensor",
+          "start_ns": 5845703
+        },
+        {
+          "end_ns": 7070801,
+          "evidence": "observed_activity",
+          "id": "i0343",
+          "kind": "tensor",
+          "start_ns": 6824707
+        },
+        {
+          "end_ns": 9071777,
+          "evidence": "observed_activity",
+          "id": "i0344",
+          "kind": "tensor",
+          "start_ns": 8827148
+        },
+        {
+          "end_ns": 10060059,
+          "evidence": "observed_activity",
+          "id": "i0345",
+          "kind": "tensor",
+          "start_ns": 9814453
+        },
+        {
+          "end_ns": 11035156,
+          "evidence": "observed_activity",
+          "id": "i0346",
+          "kind": "tensor",
+          "start_ns": 10789551
+        },
+        {
+          "end_ns": 13016602,
+          "evidence": "observed_activity",
+          "id": "i0347",
+          "kind": "tensor",
+          "start_ns": 12771484
+        },
+        {
+          "end_ns": 13991211,
+          "evidence": "observed_activity",
+          "id": "i0348",
+          "kind": "tensor",
+          "start_ns": 13745605
+        },
+        {
+          "end_ns": 14967285,
+          "evidence": "observed_activity",
+          "id": "i0349",
+          "kind": "tensor",
+          "start_ns": 14722168
+        },
+        {
+          "end_ns": 16948731,
+          "evidence": "observed_activity",
+          "id": "i0350",
+          "kind": "tensor",
+          "start_ns": 16703125
+        },
+        {
+          "end_ns": 17921387,
+          "evidence": "observed_activity",
+          "id": "i0351",
+          "kind": "tensor",
+          "start_ns": 17675781
+        },
+        {
+          "end_ns": 18895996,
+          "evidence": "observed_activity",
+          "id": "i0352",
+          "kind": "tensor",
+          "start_ns": 18650879
+        },
+        {
+          "end_ns": 20895020,
+          "evidence": "observed_activity",
+          "id": "i0353",
+          "kind": "tensor",
+          "start_ns": 20649902
+        },
+        {
+          "end_ns": 21868652,
+          "evidence": "observed_activity",
+          "id": "i0354",
+          "kind": "tensor",
+          "start_ns": 21624023
+        },
+        {
+          "end_ns": 22876465,
+          "evidence": "observed_activity",
+          "id": "i0355",
+          "kind": "tensor",
+          "start_ns": 22631348
+        },
+        {
+          "end_ns": 24896973,
+          "evidence": "observed_activity",
+          "id": "i0356",
+          "kind": "tensor",
+          "start_ns": 24648438
+        },
+        {
+          "end_ns": 25865723,
+          "evidence": "observed_activity",
+          "id": "i0357",
+          "kind": "tensor",
+          "start_ns": 25621582
+        },
+        {
+          "end_ns": 26842285,
+          "evidence": "observed_activity",
+          "id": "i0358",
+          "kind": "tensor",
+          "start_ns": 26597168
+        },
+        {
+          "end_ns": 28827148,
+          "evidence": "observed_activity",
+          "id": "i0359",
+          "kind": "tensor",
+          "start_ns": 28581543
+        },
+        {
+          "end_ns": 29844727,
+          "evidence": "observed_activity",
+          "id": "i0360",
+          "kind": "tensor",
+          "start_ns": 29599121
+        },
+        {
+          "end_ns": 30821777,
+          "evidence": "observed_activity",
+          "id": "i0361",
+          "kind": "tensor",
+          "start_ns": 30575684
+        },
+        {
+          "end_ns": 32800293,
+          "evidence": "observed_activity",
+          "id": "i0362",
+          "kind": "tensor",
+          "start_ns": 32554199
+        },
+        {
+          "end_ns": 33778809,
+          "evidence": "observed_activity",
+          "id": "i0363",
+          "kind": "tensor",
+          "start_ns": 33533203
+        },
+        {
+          "end_ns": 34765137,
+          "evidence": "observed_activity",
+          "id": "i0364",
+          "kind": "tensor",
+          "start_ns": 34519043
+        },
+        {
+          "end_ns": 36760742,
+          "evidence": "observed_activity",
+          "id": "i0365",
+          "kind": "tensor",
+          "start_ns": 36514648
+        },
+        {
+          "end_ns": 37790039,
+          "evidence": "observed_activity",
+          "id": "i0366",
+          "kind": "tensor",
+          "start_ns": 37543457
+        },
+        {
+          "end_ns": 38779297,
+          "evidence": "observed_activity",
+          "id": "i0367",
+          "kind": "tensor",
+          "start_ns": 38530273
+        },
+        {
+          "end_ns": 40771973,
+          "evidence": "observed_activity",
+          "id": "i0368",
+          "kind": "tensor",
+          "start_ns": 40523926
+        },
+        {
+          "end_ns": 41761231,
+          "evidence": "observed_activity",
+          "id": "i0369",
+          "kind": "tensor",
+          "start_ns": 41514160
+        },
+        {
+          "end_ns": 42737793,
+          "evidence": "observed_activity",
+          "id": "i0370",
+          "kind": "tensor",
+          "start_ns": 42484863
+        },
+        {
+          "end_ns": 44713379,
+          "evidence": "observed_activity",
+          "id": "i0371",
+          "kind": "tensor",
+          "start_ns": 44467285
+        },
+        {
+          "end_ns": 45684082,
+          "evidence": "observed_activity",
+          "id": "i0372",
+          "kind": "tensor",
+          "start_ns": 45437988
+        },
+        {
+          "end_ns": 46657715,
+          "evidence": "observed_activity",
+          "id": "i0373",
+          "kind": "tensor",
+          "start_ns": 46411621
+        },
+        {
+          "end_ns": 48636231,
+          "evidence": "observed_activity",
+          "id": "i0374",
+          "kind": "tensor",
+          "start_ns": 48391602
+        },
+        {
+          "end_ns": 49606934,
+          "evidence": "observed_activity",
+          "id": "i0375",
+          "kind": "tensor",
+          "start_ns": 49362793
+        },
+        {
+          "end_ns": 50584961,
+          "evidence": "observed_activity",
+          "id": "i0376",
+          "kind": "tensor",
+          "start_ns": 50340332
+        },
+        {
+          "end_ns": 52596191,
+          "evidence": "observed_activity",
+          "id": "i0377",
+          "kind": "tensor",
+          "start_ns": 52350586
+        },
+        {
+          "end_ns": 53621094,
+          "evidence": "observed_activity",
+          "id": "i0378",
+          "kind": "tensor",
+          "start_ns": 53376465
+        },
+        {
+          "end_ns": 54600098,
+          "evidence": "observed_activity",
+          "id": "i0379",
+          "kind": "tensor",
+          "start_ns": 54354981
+        },
+        {
+          "end_ns": 56582520,
+          "evidence": "observed_activity",
+          "id": "i0380",
+          "kind": "tensor",
+          "start_ns": 56337891
+        },
+        {
+          "end_ns": 57557129,
+          "evidence": "observed_activity",
+          "id": "i0381",
+          "kind": "tensor",
+          "start_ns": 57311035
+        },
+        {
+          "end_ns": 58527832,
+          "evidence": "observed_activity",
+          "id": "i0382",
+          "kind": "tensor",
+          "start_ns": 58281738
+        },
+        {
+          "end_ns": 60567871,
+          "evidence": "observed_activity",
+          "id": "i0383",
+          "kind": "tensor",
+          "start_ns": 60323242
+        },
+        {
+          "end_ns": 61552734,
+          "evidence": "observed_activity",
+          "id": "i0384",
+          "kind": "tensor",
+          "start_ns": 61307129
+        },
+        {
+          "end_ns": 62523926,
+          "evidence": "observed_activity",
+          "id": "i0385",
+          "kind": "tensor",
+          "start_ns": 62279297
+        }
+      ],
+      "label": "flagmega_main_program_7 (48 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 1104004,
+          "evidence": "observed_activity",
+          "id": "i0386",
+          "kind": "tensor",
+          "start_ns": 1099609
+        },
+        {
+          "end_ns": 2103516,
+          "evidence": "observed_activity",
+          "id": "i0387",
+          "kind": "tensor",
+          "start_ns": 2099121
+        },
+        {
+          "end_ns": 3092773,
+          "evidence": "observed_activity",
+          "id": "i0388",
+          "kind": "tensor",
+          "start_ns": 3088379
+        },
+        {
+          "end_ns": 5116211,
+          "evidence": "observed_activity",
+          "id": "i0389",
+          "kind": "tensor",
+          "start_ns": 5111328
+        },
+        {
+          "end_ns": 6099121,
+          "evidence": "observed_activity",
+          "id": "i0390",
+          "kind": "tensor",
+          "start_ns": 6094727
+        },
+        {
+          "end_ns": 7077148,
+          "evidence": "observed_activity",
+          "id": "i0391",
+          "kind": "tensor",
+          "start_ns": 7072754
+        },
+        {
+          "end_ns": 9078125,
+          "evidence": "observed_activity",
+          "id": "i0392",
+          "kind": "tensor",
+          "start_ns": 9073731
+        },
+        {
+          "end_ns": 10066406,
+          "evidence": "observed_activity",
+          "id": "i0393",
+          "kind": "tensor",
+          "start_ns": 10061523
+        },
+        {
+          "end_ns": 11041016,
+          "evidence": "observed_activity",
+          "id": "i0394",
+          "kind": "tensor",
+          "start_ns": 11036621
+        },
+        {
+          "end_ns": 13022461,
+          "evidence": "observed_activity",
+          "id": "i0395",
+          "kind": "tensor",
+          "start_ns": 13018066
+        },
+        {
+          "end_ns": 13997559,
+          "evidence": "observed_activity",
+          "id": "i0396",
+          "kind": "tensor",
+          "start_ns": 13992676
+        },
+        {
+          "end_ns": 14973145,
+          "evidence": "observed_activity",
+          "id": "i0397",
+          "kind": "tensor",
+          "start_ns": 14968750
+        },
+        {
+          "end_ns": 16954590,
+          "evidence": "observed_activity",
+          "id": "i0398",
+          "kind": "tensor",
+          "start_ns": 16950195
+        },
+        {
+          "end_ns": 17927246,
+          "evidence": "observed_activity",
+          "id": "i0399",
+          "kind": "tensor",
+          "start_ns": 17922852
+        },
+        {
+          "end_ns": 18902344,
+          "evidence": "observed_activity",
+          "id": "i0400",
+          "kind": "tensor",
+          "start_ns": 18897949
+        },
+        {
+          "end_ns": 20901367,
+          "evidence": "observed_activity",
+          "id": "i0401",
+          "kind": "tensor",
+          "start_ns": 20896484
+        },
+        {
+          "end_ns": 21875000,
+          "evidence": "observed_activity",
+          "id": "i0402",
+          "kind": "tensor",
+          "start_ns": 21870605
+        },
+        {
+          "end_ns": 22882813,
+          "evidence": "observed_activity",
+          "id": "i0403",
+          "kind": "tensor",
+          "start_ns": 22877930
+        },
+        {
+          "end_ns": 24902832,
+          "evidence": "observed_activity",
+          "id": "i0404",
+          "kind": "tensor",
+          "start_ns": 24898438
+        },
+        {
+          "end_ns": 25871582,
+          "evidence": "observed_activity",
+          "id": "i0405",
+          "kind": "tensor",
+          "start_ns": 25867188
+        },
+        {
+          "end_ns": 26848633,
+          "evidence": "observed_activity",
+          "id": "i0406",
+          "kind": "tensor",
+          "start_ns": 26844238
+        },
+        {
+          "end_ns": 28833008,
+          "evidence": "observed_activity",
+          "id": "i0407",
+          "kind": "tensor",
+          "start_ns": 28828613
+        },
+        {
+          "end_ns": 29851074,
+          "evidence": "observed_activity",
+          "id": "i0408",
+          "kind": "tensor",
+          "start_ns": 29846191
+        },
+        {
+          "end_ns": 30827637,
+          "evidence": "observed_activity",
+          "id": "i0409",
+          "kind": "tensor",
+          "start_ns": 30823242
+        },
+        {
+          "end_ns": 32806152,
+          "evidence": "observed_activity",
+          "id": "i0410",
+          "kind": "tensor",
+          "start_ns": 32801758
+        },
+        {
+          "end_ns": 33785156,
+          "evidence": "observed_activity",
+          "id": "i0411",
+          "kind": "tensor",
+          "start_ns": 33780762
+        },
+        {
+          "end_ns": 34771484,
+          "evidence": "observed_activity",
+          "id": "i0412",
+          "kind": "tensor",
+          "start_ns": 34766602
+        },
+        {
+          "end_ns": 36767090,
+          "evidence": "observed_activity",
+          "id": "i0413",
+          "kind": "tensor",
+          "start_ns": 36762695
+        },
+        {
+          "end_ns": 37796387,
+          "evidence": "observed_activity",
+          "id": "i0414",
+          "kind": "tensor",
+          "start_ns": 37791504
+        },
+        {
+          "end_ns": 38785156,
+          "evidence": "observed_activity",
+          "id": "i0415",
+          "kind": "tensor",
+          "start_ns": 38780762
+        },
+        {
+          "end_ns": 40778320,
+          "evidence": "observed_activity",
+          "id": "i0416",
+          "kind": "tensor",
+          "start_ns": 40773438
+        },
+        {
+          "end_ns": 41767090,
+          "evidence": "observed_activity",
+          "id": "i0417",
+          "kind": "tensor",
+          "start_ns": 41762695
+        },
+        {
+          "end_ns": 42744141,
+          "evidence": "observed_activity",
+          "id": "i0418",
+          "kind": "tensor",
+          "start_ns": 42739746
+        },
+        {
+          "end_ns": 44719238,
+          "evidence": "observed_activity",
+          "id": "i0419",
+          "kind": "tensor",
+          "start_ns": 44715820
+        },
+        {
+          "end_ns": 45690430,
+          "evidence": "observed_activity",
+          "id": "i0420",
+          "kind": "tensor",
+          "start_ns": 45685547
+        },
+        {
+          "end_ns": 46664063,
+          "evidence": "observed_activity",
+          "id": "i0421",
+          "kind": "tensor",
+          "start_ns": 46659668
+        },
+        {
+          "end_ns": 48642578,
+          "evidence": "observed_activity",
+          "id": "i0422",
+          "kind": "tensor",
+          "start_ns": 48637695
+        },
+        {
+          "end_ns": 49613281,
+          "evidence": "observed_activity",
+          "id": "i0423",
+          "kind": "tensor",
+          "start_ns": 49608398
+        },
+        {
+          "end_ns": 50591309,
+          "evidence": "observed_activity",
+          "id": "i0424",
+          "kind": "tensor",
+          "start_ns": 50586426
+        },
+        {
+          "end_ns": 52602051,
+          "evidence": "observed_activity",
+          "id": "i0425",
+          "kind": "tensor",
+          "start_ns": 52597656
+        },
+        {
+          "end_ns": 53626953,
+          "evidence": "observed_activity",
+          "id": "i0426",
+          "kind": "tensor",
+          "start_ns": 53622559
+        },
+        {
+          "end_ns": 54605957,
+          "evidence": "observed_activity",
+          "id": "i0427",
+          "kind": "tensor",
+          "start_ns": 54601563
+        },
+        {
+          "end_ns": 56588379,
+          "evidence": "observed_activity",
+          "id": "i0428",
+          "kind": "tensor",
+          "start_ns": 56583984
+        },
+        {
+          "end_ns": 57563477,
+          "evidence": "observed_activity",
+          "id": "i0429",
+          "kind": "tensor",
+          "start_ns": 57559082
+        },
+        {
+          "end_ns": 58534180,
+          "evidence": "observed_activity",
+          "id": "i0430",
+          "kind": "tensor",
+          "start_ns": 58529785
+        },
+        {
+          "end_ns": 60574219,
+          "evidence": "observed_activity",
+          "id": "i0431",
+          "kind": "tensor",
+          "start_ns": 60569824
+        },
+        {
+          "end_ns": 61559082,
+          "evidence": "observed_activity",
+          "id": "i0432",
+          "kind": "tensor",
+          "start_ns": 61554688
+        },
+        {
+          "end_ns": 62529785,
+          "evidence": "observed_activity",
+          "id": "i0433",
+          "kind": "tensor",
+          "start_ns": 62525391
+        }
+      ],
+      "label": "flagmega_main_program_8 (48 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 1223145,
+          "evidence": "observed_activity",
+          "id": "i0434",
+          "kind": "tensor",
+          "start_ns": 1104492
+        },
+        {
+          "end_ns": 2220215,
+          "evidence": "observed_activity",
+          "id": "i0435",
+          "kind": "tensor",
+          "start_ns": 2104004
+        },
+        {
+          "end_ns": 3209473,
+          "evidence": "observed_activity",
+          "id": "i0436",
+          "kind": "tensor",
+          "start_ns": 3093262
+        },
+        {
+          "end_ns": 5232910,
+          "evidence": "observed_activity",
+          "id": "i0437",
+          "kind": "tensor",
+          "start_ns": 5116699
+        },
+        {
+          "end_ns": 6218262,
+          "evidence": "observed_activity",
+          "id": "i0438",
+          "kind": "tensor",
+          "start_ns": 6099609
+        },
+        {
+          "end_ns": 7193848,
+          "evidence": "observed_activity",
+          "id": "i0439",
+          "kind": "tensor",
+          "start_ns": 7077637
+        },
+        {
+          "end_ns": 9196777,
+          "evidence": "observed_activity",
+          "id": "i0440",
+          "kind": "tensor",
+          "start_ns": 9078613
+        },
+        {
+          "end_ns": 10185059,
+          "evidence": "observed_activity",
+          "id": "i0441",
+          "kind": "tensor",
+          "start_ns": 10066895
+        },
+        {
+          "end_ns": 11157715,
+          "evidence": "observed_activity",
+          "id": "i0442",
+          "kind": "tensor",
+          "start_ns": 11041504
+        },
+        {
+          "end_ns": 13141113,
+          "evidence": "observed_activity",
+          "id": "i0443",
+          "kind": "tensor",
+          "start_ns": 13022949
+        },
+        {
+          "end_ns": 14114258,
+          "evidence": "observed_activity",
+          "id": "i0444",
+          "kind": "tensor",
+          "start_ns": 13998047
+        },
+        {
+          "end_ns": 15089844,
+          "evidence": "observed_activity",
+          "id": "i0445",
+          "kind": "tensor",
+          "start_ns": 14973633
+        },
+        {
+          "end_ns": 17071289,
+          "evidence": "observed_activity",
+          "id": "i0446",
+          "kind": "tensor",
+          "start_ns": 16955078
+        },
+        {
+          "end_ns": 18044434,
+          "evidence": "observed_activity",
+          "id": "i0447",
+          "kind": "tensor",
+          "start_ns": 17927734
+        },
+        {
+          "end_ns": 19019043,
+          "evidence": "observed_activity",
+          "id": "i0448",
+          "kind": "tensor",
+          "start_ns": 18902832
+        },
+        {
+          "end_ns": 21020020,
+          "evidence": "observed_activity",
+          "id": "i0449",
+          "kind": "tensor",
+          "start_ns": 20901855
+        },
+        {
+          "end_ns": 21991699,
+          "evidence": "observed_activity",
+          "id": "i0450",
+          "kind": "tensor",
+          "start_ns": 21875488
+        },
+        {
+          "end_ns": 22999512,
+          "evidence": "observed_activity",
+          "id": "i0451",
+          "kind": "tensor",
+          "start_ns": 22883301
+        },
+        {
+          "end_ns": 25019531,
+          "evidence": "observed_activity",
+          "id": "i0452",
+          "kind": "tensor",
+          "start_ns": 24903320
+        },
+        {
+          "end_ns": 25988281,
+          "evidence": "observed_activity",
+          "id": "i0453",
+          "kind": "tensor",
+          "start_ns": 25872070
+        },
+        {
+          "end_ns": 26965332,
+          "evidence": "observed_activity",
+          "id": "i0454",
+          "kind": "tensor",
+          "start_ns": 26849121
+        },
+        {
+          "end_ns": 28949707,
+          "evidence": "observed_activity",
+          "id": "i0455",
+          "kind": "tensor",
+          "start_ns": 28833496
+        },
+        {
+          "end_ns": 29967773,
+          "evidence": "observed_activity",
+          "id": "i0456",
+          "kind": "tensor",
+          "start_ns": 29851563
+        },
+        {
+          "end_ns": 30944336,
+          "evidence": "observed_activity",
+          "id": "i0457",
+          "kind": "tensor",
+          "start_ns": 30828125
+        },
+        {
+          "end_ns": 32922852,
+          "evidence": "observed_activity",
+          "id": "i0458",
+          "kind": "tensor",
+          "start_ns": 32806641
+        },
+        {
+          "end_ns": 33901855,
+          "evidence": "observed_activity",
+          "id": "i0459",
+          "kind": "tensor",
+          "start_ns": 33785645
+        },
+        {
+          "end_ns": 34888184,
+          "evidence": "observed_activity",
+          "id": "i0460",
+          "kind": "tensor",
+          "start_ns": 34771973
+        },
+        {
+          "end_ns": 36883789,
+          "evidence": "observed_activity",
+          "id": "i0461",
+          "kind": "tensor",
+          "start_ns": 36767578
+        },
+        {
+          "end_ns": 37913086,
+          "evidence": "observed_activity",
+          "id": "i0462",
+          "kind": "tensor",
+          "start_ns": 37796875
+        },
+        {
+          "end_ns": 38901855,
+          "evidence": "observed_activity",
+          "id": "i0463",
+          "kind": "tensor",
+          "start_ns": 38785645
+        },
+        {
+          "end_ns": 40895020,
+          "evidence": "observed_activity",
+          "id": "i0464",
+          "kind": "tensor",
+          "start_ns": 40778320
+        },
+        {
+          "end_ns": 41883789,
+          "evidence": "observed_activity",
+          "id": "i0465",
+          "kind": "tensor",
+          "start_ns": 41767578
+        },
+        {
+          "end_ns": 42860840,
+          "evidence": "observed_activity",
+          "id": "i0466",
+          "kind": "tensor",
+          "start_ns": 42744629
+        },
+        {
+          "end_ns": 44836426,
+          "evidence": "observed_activity",
+          "id": "i0467",
+          "kind": "tensor",
+          "start_ns": 44719727
+        },
+        {
+          "end_ns": 45807129,
+          "evidence": "observed_activity",
+          "id": "i0468",
+          "kind": "tensor",
+          "start_ns": 45690430
+        },
+        {
+          "end_ns": 46780762,
+          "evidence": "observed_activity",
+          "id": "i0469",
+          "kind": "tensor",
+          "start_ns": 46664551
+        },
+        {
+          "end_ns": 48759277,
+          "evidence": "observed_activity",
+          "id": "i0470",
+          "kind": "tensor",
+          "start_ns": 48643066
+        },
+        {
+          "end_ns": 49729981,
+          "evidence": "observed_activity",
+          "id": "i0471",
+          "kind": "tensor",
+          "start_ns": 49613770
+        },
+        {
+          "end_ns": 50708008,
+          "evidence": "observed_activity",
+          "id": "i0472",
+          "kind": "tensor",
+          "start_ns": 50591309
+        },
+        {
+          "end_ns": 52718750,
+          "evidence": "observed_activity",
+          "id": "i0473",
+          "kind": "tensor",
+          "start_ns": 52602539
+        },
+        {
+          "end_ns": 53744141,
+          "evidence": "observed_activity",
+          "id": "i0474",
+          "kind": "tensor",
+          "start_ns": 53627441
+        },
+        {
+          "end_ns": 54722656,
+          "evidence": "observed_activity",
+          "id": "i0475",
+          "kind": "tensor",
+          "start_ns": 54606445
+        },
+        {
+          "end_ns": 56705566,
+          "evidence": "observed_activity",
+          "id": "i0476",
+          "kind": "tensor",
+          "start_ns": 56588867
+        },
+        {
+          "end_ns": 57680176,
+          "evidence": "observed_activity",
+          "id": "i0477",
+          "kind": "tensor",
+          "start_ns": 57563965
+        },
+        {
+          "end_ns": 58650879,
+          "evidence": "observed_activity",
+          "id": "i0478",
+          "kind": "tensor",
+          "start_ns": 58534668
+        },
+        {
+          "end_ns": 60692871,
+          "evidence": "observed_activity",
+          "id": "i0479",
+          "kind": "tensor",
+          "start_ns": 60574707
+        },
+        {
+          "end_ns": 61675781,
+          "evidence": "observed_activity",
+          "id": "i0480",
+          "kind": "tensor",
+          "start_ns": 61559570
+        },
+        {
+          "end_ns": 62646484,
+          "evidence": "observed_activity",
+          "id": "i0481",
+          "kind": "tensor",
+          "start_ns": 62530273
+        }
+      ],
+      "label": "flagmega_main_program_9 (48 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 1227051,
+          "evidence": "observed_activity",
+          "id": "i0482",
+          "kind": "tensor",
+          "start_ns": 1224609
+        },
+        {
+          "end_ns": 2224609,
+          "evidence": "observed_activity",
+          "id": "i0483",
+          "kind": "tensor",
+          "start_ns": 2221680
+        },
+        {
+          "end_ns": 3213867,
+          "evidence": "observed_activity",
+          "id": "i0484",
+          "kind": "tensor",
+          "start_ns": 3210938
+        },
+        {
+          "end_ns": 5236816,
+          "evidence": "observed_activity",
+          "id": "i0485",
+          "kind": "tensor",
+          "start_ns": 5234863
+        },
+        {
+          "end_ns": 6222168,
+          "evidence": "observed_activity",
+          "id": "i0486",
+          "kind": "tensor",
+          "start_ns": 6219727
+        },
+        {
+          "end_ns": 7198242,
+          "evidence": "observed_activity",
+          "id": "i0487",
+          "kind": "tensor",
+          "start_ns": 7195801
+        },
+        {
+          "end_ns": 9201172,
+          "evidence": "observed_activity",
+          "id": "i0488",
+          "kind": "tensor",
+          "start_ns": 9198242
+        },
+        {
+          "end_ns": 10189941,
+          "evidence": "observed_activity",
+          "id": "i0489",
+          "kind": "tensor",
+          "start_ns": 10186523
+        },
+        {
+          "end_ns": 11162109,
+          "evidence": "observed_activity",
+          "id": "i0490",
+          "kind": "tensor",
+          "start_ns": 11159180
+        },
+        {
+          "end_ns": 13145508,
+          "evidence": "observed_activity",
+          "id": "i0491",
+          "kind": "tensor",
+          "start_ns": 13143066
+        },
+        {
+          "end_ns": 14118164,
+          "evidence": "observed_activity",
+          "id": "i0492",
+          "kind": "tensor",
+          "start_ns": 14115723
+        },
+        {
+          "end_ns": 15094238,
+          "evidence": "observed_activity",
+          "id": "i0493",
+          "kind": "tensor",
+          "start_ns": 15091797
+        },
+        {
+          "end_ns": 17075684,
+          "evidence": "observed_activity",
+          "id": "i0494",
+          "kind": "tensor",
+          "start_ns": 17073242
+        },
+        {
+          "end_ns": 18050293,
+          "evidence": "observed_activity",
+          "id": "i0495",
+          "kind": "tensor",
+          "start_ns": 18046387
+        },
+        {
+          "end_ns": 19022949,
+          "evidence": "observed_activity",
+          "id": "i0496",
+          "kind": "tensor",
+          "start_ns": 19020508
+        },
+        {
+          "end_ns": 21023926,
+          "evidence": "observed_activity",
+          "id": "i0497",
+          "kind": "tensor",
+          "start_ns": 21021484
+        },
+        {
+          "end_ns": 21995605,
+          "evidence": "observed_activity",
+          "id": "i0498",
+          "kind": "tensor",
+          "start_ns": 21993164
+        },
+        {
+          "end_ns": 23003418,
+          "evidence": "observed_activity",
+          "id": "i0499",
+          "kind": "tensor",
+          "start_ns": 23000977
+        },
+        {
+          "end_ns": 25023926,
+          "evidence": "observed_activity",
+          "id": "i0500",
+          "kind": "tensor",
+          "start_ns": 25021484
+        },
+        {
+          "end_ns": 25992676,
+          "evidence": "observed_activity",
+          "id": "i0501",
+          "kind": "tensor",
+          "start_ns": 25989746
+        },
+        {
+          "end_ns": 26971680,
+          "evidence": "observed_activity",
+          "id": "i0502",
+          "kind": "tensor",
+          "start_ns": 26967285
+        },
+        {
+          "end_ns": 28954102,
+          "evidence": "observed_activity",
+          "id": "i0503",
+          "kind": "tensor",
+          "start_ns": 28951660
+        },
+        {
+          "end_ns": 29971680,
+          "evidence": "observed_activity",
+          "id": "i0504",
+          "kind": "tensor",
+          "start_ns": 29969238
+        },
+        {
+          "end_ns": 30948731,
+          "evidence": "observed_activity",
+          "id": "i0505",
+          "kind": "tensor",
+          "start_ns": 30946289
+        },
+        {
+          "end_ns": 32927246,
+          "evidence": "observed_activity",
+          "id": "i0506",
+          "kind": "tensor",
+          "start_ns": 32924316
+        },
+        {
+          "end_ns": 33905762,
+          "evidence": "observed_activity",
+          "id": "i0507",
+          "kind": "tensor",
+          "start_ns": 33903320
+        },
+        {
+          "end_ns": 34892090,
+          "evidence": "observed_activity",
+          "id": "i0508",
+          "kind": "tensor",
+          "start_ns": 34889648
+        },
+        {
+          "end_ns": 36887695,
+          "evidence": "observed_activity",
+          "id": "i0509",
+          "kind": "tensor",
+          "start_ns": 36885254
+        },
+        {
+          "end_ns": 37916992,
+          "evidence": "observed_activity",
+          "id": "i0510",
+          "kind": "tensor",
+          "start_ns": 37914551
+        },
+        {
+          "end_ns": 38906250,
+          "evidence": "observed_activity",
+          "id": "i0511",
+          "kind": "tensor",
+          "start_ns": 38903320
+        },
+        {
+          "end_ns": 40898926,
+          "evidence": "observed_activity",
+          "id": "i0512",
+          "kind": "tensor",
+          "start_ns": 40896484
+        },
+        {
+          "end_ns": 41888184,
+          "evidence": "observed_activity",
+          "id": "i0513",
+          "kind": "tensor",
+          "start_ns": 41885254
+        },
+        {
+          "end_ns": 42864746,
+          "evidence": "observed_activity",
+          "id": "i0514",
+          "kind": "tensor",
+          "start_ns": 42862305
+        },
+        {
+          "end_ns": 44840332,
+          "evidence": "observed_activity",
+          "id": "i0515",
+          "kind": "tensor",
+          "start_ns": 44837891
+        },
+        {
+          "end_ns": 45811035,
+          "evidence": "observed_activity",
+          "id": "i0516",
+          "kind": "tensor",
+          "start_ns": 45808105
+        },
+        {
+          "end_ns": 46784668,
+          "evidence": "observed_activity",
+          "id": "i0517",
+          "kind": "tensor",
+          "start_ns": 46782227
+        },
+        {
+          "end_ns": 48763184,
+          "evidence": "observed_activity",
+          "id": "i0518",
+          "kind": "tensor",
+          "start_ns": 48760742
+        },
+        {
+          "end_ns": 49733887,
+          "evidence": "observed_activity",
+          "id": "i0519",
+          "kind": "tensor",
+          "start_ns": 49731445
+        },
+        {
+          "end_ns": 50711914,
+          "evidence": "observed_activity",
+          "id": "i0520",
+          "kind": "tensor",
+          "start_ns": 50709473
+        },
+        {
+          "end_ns": 52723145,
+          "evidence": "observed_activity",
+          "id": "i0521",
+          "kind": "tensor",
+          "start_ns": 52720215
+        },
+        {
+          "end_ns": 53748047,
+          "evidence": "observed_activity",
+          "id": "i0522",
+          "kind": "tensor",
+          "start_ns": 53745605
+        },
+        {
+          "end_ns": 54727051,
+          "evidence": "observed_activity",
+          "id": "i0523",
+          "kind": "tensor",
+          "start_ns": 54724121
+        },
+        {
+          "end_ns": 56709473,
+          "evidence": "observed_activity",
+          "id": "i0524",
+          "kind": "tensor",
+          "start_ns": 56706543
+        },
+        {
+          "end_ns": 57684082,
+          "evidence": "observed_activity",
+          "id": "i0525",
+          "kind": "tensor",
+          "start_ns": 57681641
+        },
+        {
+          "end_ns": 58655273,
+          "evidence": "observed_activity",
+          "id": "i0526",
+          "kind": "tensor",
+          "start_ns": 58652344
+        },
+        {
+          "end_ns": 60696777,
+          "evidence": "observed_activity",
+          "id": "i0527",
+          "kind": "tensor",
+          "start_ns": 60694336
+        },
+        {
+          "end_ns": 61680176,
+          "evidence": "observed_activity",
+          "id": "i0528",
+          "kind": "tensor",
+          "start_ns": 61677246
+        },
+        {
+          "end_ns": 62650879,
+          "evidence": "observed_activity",
+          "id": "i0529",
+          "kind": "tensor",
+          "start_ns": 62647949
+        }
+      ],
+      "label": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0 (48 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 3228516,
+          "evidence": "observed_activity",
+          "id": "i0530",
+          "kind": "tensor",
+          "start_ns": 3213867
+        },
+        {
+          "end_ns": 7205078,
+          "evidence": "observed_activity",
+          "id": "i0531",
+          "kind": "tensor",
+          "start_ns": 7198731
+        },
+        {
+          "end_ns": 11167481,
+          "evidence": "observed_activity",
+          "id": "i0532",
+          "kind": "tensor",
+          "start_ns": 11162598
+        },
+        {
+          "end_ns": 15102539,
+          "evidence": "observed_activity",
+          "id": "i0533",
+          "kind": "tensor",
+          "start_ns": 15094727
+        },
+        {
+          "end_ns": 19043457,
+          "evidence": "observed_activity",
+          "id": "i0534",
+          "kind": "tensor",
+          "start_ns": 19023438
+        },
+        {
+          "end_ns": 23019043,
+          "evidence": "observed_activity",
+          "id": "i0535",
+          "kind": "tensor",
+          "start_ns": 23003906
+        },
+        {
+          "end_ns": 26976074,
+          "evidence": "observed_activity",
+          "id": "i0536",
+          "kind": "tensor",
+          "start_ns": 26971680
+        },
+        {
+          "end_ns": 30953613,
+          "evidence": "observed_activity",
+          "id": "i0537",
+          "kind": "tensor",
+          "start_ns": 30949219
+        },
+        {
+          "end_ns": 34901855,
+          "evidence": "observed_activity",
+          "id": "i0538",
+          "kind": "tensor",
+          "start_ns": 34892578
+        },
+        {
+          "end_ns": 38914063,
+          "evidence": "observed_activity",
+          "id": "i0539",
+          "kind": "tensor",
+          "start_ns": 38906738
+        },
+        {
+          "end_ns": 42873535,
+          "evidence": "observed_activity",
+          "id": "i0540",
+          "kind": "tensor",
+          "start_ns": 42865234
+        },
+        {
+          "end_ns": 46800293,
+          "evidence": "observed_activity",
+          "id": "i0541",
+          "kind": "tensor",
+          "start_ns": 46785156
+        },
+        {
+          "end_ns": 50730469,
+          "evidence": "observed_activity",
+          "id": "i0542",
+          "kind": "tensor",
+          "start_ns": 50712402
+        },
+        {
+          "end_ns": 54742676,
+          "evidence": "observed_activity",
+          "id": "i0543",
+          "kind": "tensor",
+          "start_ns": 54727539
+        },
+        {
+          "end_ns": 58672363,
+          "evidence": "observed_activity",
+          "id": "i0544",
+          "kind": "tensor",
+          "start_ns": 58655273
+        },
+        {
+          "end_ns": 62663574,
+          "evidence": "observed_activity",
+          "id": "i0545",
+          "kind": "tensor",
+          "start_ns": 62651855
+        }
+      ],
+      "label": "flagmega_main_program_1_norm_apply_q8_decode_attention_1 (16 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 3384766,
+          "evidence": "observed_activity",
+          "id": "i0546",
+          "kind": "tensor",
+          "start_ns": 3281250
+        },
+        {
+          "end_ns": 7359863,
+          "evidence": "observed_activity",
+          "id": "i0547",
+          "kind": "tensor",
+          "start_ns": 7255859
+        },
+        {
+          "end_ns": 11319824,
+          "evidence": "observed_activity",
+          "id": "i0548",
+          "kind": "tensor",
+          "start_ns": 11218750
+        },
+        {
+          "end_ns": 15255859,
+          "evidence": "observed_activity",
+          "id": "i0549",
+          "kind": "tensor",
+          "start_ns": 15153320
+        },
+        {
+          "end_ns": 19197266,
+          "evidence": "observed_activity",
+          "id": "i0550",
+          "kind": "tensor",
+          "start_ns": 19094727
+        },
+        {
+          "end_ns": 23174316,
+          "evidence": "observed_activity",
+          "id": "i0551",
+          "kind": "tensor",
+          "start_ns": 23070313
+        },
+        {
+          "end_ns": 27130371,
+          "evidence": "observed_activity",
+          "id": "i0552",
+          "kind": "tensor",
+          "start_ns": 27027344
+        },
+        {
+          "end_ns": 31105469,
+          "evidence": "observed_activity",
+          "id": "i0553",
+          "kind": "tensor",
+          "start_ns": 31004395
+        },
+        {
+          "end_ns": 35056152,
+          "evidence": "observed_activity",
+          "id": "i0554",
+          "kind": "tensor",
+          "start_ns": 34953125
+        },
+        {
+          "end_ns": 39068848,
+          "evidence": "observed_activity",
+          "id": "i0555",
+          "kind": "tensor",
+          "start_ns": 38966309
+        },
+        {
+          "end_ns": 43025879,
+          "evidence": "observed_activity",
+          "id": "i0556",
+          "kind": "tensor",
+          "start_ns": 42924316
+        },
+        {
+          "end_ns": 46951660,
+          "evidence": "observed_activity",
+          "id": "i0557",
+          "kind": "tensor",
+          "start_ns": 46850098
+        },
+        {
+          "end_ns": 50883789,
+          "evidence": "observed_activity",
+          "id": "i0558",
+          "kind": "tensor",
+          "start_ns": 50782227
+        },
+        {
+          "end_ns": 54896973,
+          "evidence": "observed_activity",
+          "id": "i0559",
+          "kind": "tensor",
+          "start_ns": 54794434
+        },
+        {
+          "end_ns": 58825195,
+          "evidence": "observed_activity",
+          "id": "i0560",
+          "kind": "tensor",
+          "start_ns": 58723145
+        },
+        {
+          "end_ns": 62816406,
+          "evidence": "observed_activity",
+          "id": "i0561",
+          "kind": "tensor",
+          "start_ns": 62713867
+        }
+      ],
+      "label": "flagmega_main_program_12 (16 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 3402832,
+          "evidence": "observed_activity",
+          "id": "i0562",
+          "kind": "tensor",
+          "start_ns": 3385742
+        },
+        {
+          "end_ns": 7374512,
+          "evidence": "observed_activity",
+          "id": "i0563",
+          "kind": "tensor",
+          "start_ns": 7361328
+        },
+        {
+          "end_ns": 11333984,
+          "evidence": "observed_activity",
+          "id": "i0564",
+          "kind": "tensor",
+          "start_ns": 11320801
+        },
+        {
+          "end_ns": 15272949,
+          "evidence": "observed_activity",
+          "id": "i0565",
+          "kind": "tensor",
+          "start_ns": 15257324
+        },
+        {
+          "end_ns": 19210449,
+          "evidence": "observed_activity",
+          "id": "i0566",
+          "kind": "tensor",
+          "start_ns": 19198731
+        },
+        {
+          "end_ns": 23189453,
+          "evidence": "observed_activity",
+          "id": "i0567",
+          "kind": "tensor",
+          "start_ns": 23175781
+        },
+        {
+          "end_ns": 27142090,
+          "evidence": "observed_activity",
+          "id": "i0568",
+          "kind": "tensor",
+          "start_ns": 27131836
+        },
+        {
+          "end_ns": 31120117,
+          "evidence": "observed_activity",
+          "id": "i0569",
+          "kind": "tensor",
+          "start_ns": 31107422
+        },
+        {
+          "end_ns": 35069336,
+          "evidence": "observed_activity",
+          "id": "i0570",
+          "kind": "tensor",
+          "start_ns": 35057129
+        },
+        {
+          "end_ns": 39083008,
+          "evidence": "observed_activity",
+          "id": "i0571",
+          "kind": "tensor",
+          "start_ns": 39070313
+        },
+        {
+          "end_ns": 43040527,
+          "evidence": "observed_activity",
+          "id": "i0572",
+          "kind": "tensor",
+          "start_ns": 43027344
+        },
+        {
+          "end_ns": 46969238,
+          "evidence": "observed_activity",
+          "id": "i0573",
+          "kind": "tensor",
+          "start_ns": 46953125
+        },
+        {
+          "end_ns": 50899414,
+          "evidence": "observed_activity",
+          "id": "i0574",
+          "kind": "tensor",
+          "start_ns": 50885254
+        },
+        {
+          "end_ns": 54910156,
+          "evidence": "observed_activity",
+          "id": "i0575",
+          "kind": "tensor",
+          "start_ns": 54898438
+        },
+        {
+          "end_ns": 58839844,
+          "evidence": "observed_activity",
+          "id": "i0576",
+          "kind": "tensor",
+          "start_ns": 58826660
+        },
+        {
+          "end_ns": 62834473,
+          "evidence": "observed_activity",
+          "id": "i0577",
+          "kind": "tensor",
+          "start_ns": 62817871
+        }
+      ],
+      "label": "flagmega_main_program_13 (16 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 3490234,
+          "evidence": "observed_activity",
+          "id": "i0578",
+          "kind": "tensor",
+          "start_ns": 3455078
+        },
+        {
+          "end_ns": 7457520,
+          "evidence": "observed_activity",
+          "id": "i0579",
+          "kind": "tensor",
+          "start_ns": 7424805
+        },
+        {
+          "end_ns": 11417481,
+          "evidence": "observed_activity",
+          "id": "i0580",
+          "kind": "tensor",
+          "start_ns": 11384766
+        },
+        {
+          "end_ns": 15355469,
+          "evidence": "observed_activity",
+          "id": "i0581",
+          "kind": "tensor",
+          "start_ns": 15322754
+        },
+        {
+          "end_ns": 19293457,
+          "evidence": "observed_activity",
+          "id": "i0582",
+          "kind": "tensor",
+          "start_ns": 19261231
+        },
+        {
+          "end_ns": 23274414,
+          "evidence": "observed_activity",
+          "id": "i0583",
+          "kind": "tensor",
+          "start_ns": 23240723
+        },
+        {
+          "end_ns": 27224609,
+          "evidence": "observed_activity",
+          "id": "i0584",
+          "kind": "tensor",
+          "start_ns": 27192383
+        },
+        {
+          "end_ns": 31202637,
+          "evidence": "observed_activity",
+          "id": "i0585",
+          "kind": "tensor",
+          "start_ns": 31170410
+        },
+        {
+          "end_ns": 35158691,
+          "evidence": "observed_activity",
+          "id": "i0586",
+          "kind": "tensor",
+          "start_ns": 35125488
+        },
+        {
+          "end_ns": 39166016,
+          "evidence": "observed_activity",
+          "id": "i0587",
+          "kind": "tensor",
+          "start_ns": 39133301
+        },
+        {
+          "end_ns": 43124512,
+          "evidence": "observed_activity",
+          "id": "i0588",
+          "kind": "tensor",
+          "start_ns": 43092285
+        },
+        {
+          "end_ns": 47051758,
+          "evidence": "observed_activity",
+          "id": "i0589",
+          "kind": "tensor",
+          "start_ns": 47020020
+        },
+        {
+          "end_ns": 50982422,
+          "evidence": "observed_activity",
+          "id": "i0590",
+          "kind": "tensor",
+          "start_ns": 50949707
+        },
+        {
+          "end_ns": 54994141,
+          "evidence": "observed_activity",
+          "id": "i0591",
+          "kind": "tensor",
+          "start_ns": 54961426
+        },
+        {
+          "end_ns": 58923828,
+          "evidence": "observed_activity",
+          "id": "i0592",
+          "kind": "tensor",
+          "start_ns": 58891113
+        },
+        {
+          "end_ns": 62916992,
+          "evidence": "observed_activity",
+          "id": "i0593",
+          "kind": "tensor",
+          "start_ns": 62884766
+        }
+      ],
+      "label": "flagmega_main_program_14 (16 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 3588379,
+          "evidence": "observed_activity",
+          "id": "i0594",
+          "kind": "tensor",
+          "start_ns": 3549805
+        },
+        {
+          "end_ns": 7552246,
+          "evidence": "observed_activity",
+          "id": "i0595",
+          "kind": "tensor",
+          "start_ns": 7515137
+        },
+        {
+          "end_ns": 11507813,
+          "evidence": "observed_activity",
+          "id": "i0596",
+          "kind": "tensor",
+          "start_ns": 11467773
+        },
+        {
+          "end_ns": 15441406,
+          "evidence": "observed_activity",
+          "id": "i0597",
+          "kind": "tensor",
+          "start_ns": 15406250
+        },
+        {
+          "end_ns": 19379395,
+          "evidence": "observed_activity",
+          "id": "i0598",
+          "kind": "tensor",
+          "start_ns": 19344238
+        },
+        {
+          "end_ns": 23362793,
+          "evidence": "observed_activity",
+          "id": "i0599",
+          "kind": "tensor",
+          "start_ns": 23326660
+        },
+        {
+          "end_ns": 27312500,
+          "evidence": "observed_activity",
+          "id": "i0600",
+          "kind": "tensor",
+          "start_ns": 27275879
+        },
+        {
+          "end_ns": 31289551,
+          "evidence": "observed_activity",
+          "id": "i0601",
+          "kind": "tensor",
+          "start_ns": 31253906
+        },
+        {
+          "end_ns": 35246582,
+          "evidence": "observed_activity",
+          "id": "i0602",
+          "kind": "tensor",
+          "start_ns": 35209961
+        },
+        {
+          "end_ns": 39252441,
+          "evidence": "observed_activity",
+          "id": "i0603",
+          "kind": "tensor",
+          "start_ns": 39217773
+        },
+        {
+          "end_ns": 43211914,
+          "evidence": "observed_activity",
+          "id": "i0604",
+          "kind": "tensor",
+          "start_ns": 43175781
+        },
+        {
+          "end_ns": 47137207,
+          "evidence": "observed_activity",
+          "id": "i0605",
+          "kind": "tensor",
+          "start_ns": 47102539
+        },
+        {
+          "end_ns": 51069336,
+          "evidence": "observed_activity",
+          "id": "i0606",
+          "kind": "tensor",
+          "start_ns": 51033203
+        },
+        {
+          "end_ns": 55080078,
+          "evidence": "observed_activity",
+          "id": "i0607",
+          "kind": "tensor",
+          "start_ns": 55045410
+        },
+        {
+          "end_ns": 59010254,
+          "evidence": "observed_activity",
+          "id": "i0608",
+          "kind": "tensor",
+          "start_ns": 58974121
+        },
+        {
+          "end_ns": 63002930,
+          "evidence": "observed_activity",
+          "id": "i0609",
+          "kind": "tensor",
+          "start_ns": 62967773
+        }
+      ],
+      "label": "flagmega_main_gqa_decode_attn_fused_m (16 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 3671875,
+          "evidence": "observed_activity",
+          "id": "i0610",
+          "kind": "tensor",
+          "start_ns": 3637695
+        },
+        {
+          "end_ns": 7634277,
+          "evidence": "observed_activity",
+          "id": "i0611",
+          "kind": "tensor",
+          "start_ns": 7601074
+        },
+        {
+          "end_ns": 11593750,
+          "evidence": "observed_activity",
+          "id": "i0612",
+          "kind": "tensor",
+          "start_ns": 11560059
+        },
+        {
+          "end_ns": 15528809,
+          "evidence": "observed_activity",
+          "id": "i0613",
+          "kind": "tensor",
+          "start_ns": 15489258
+        },
+        {
+          "end_ns": 19460938,
+          "evidence": "observed_activity",
+          "id": "i0614",
+          "kind": "tensor",
+          "start_ns": 19428711
+        },
+        {
+          "end_ns": 23443848,
+          "evidence": "observed_activity",
+          "id": "i0615",
+          "kind": "tensor",
+          "start_ns": 23411133
+        },
+        {
+          "end_ns": 27393066,
+          "evidence": "observed_activity",
+          "id": "i0616",
+          "kind": "tensor",
+          "start_ns": 27360352
+        },
+        {
+          "end_ns": 31368652,
+          "evidence": "observed_activity",
+          "id": "i0617",
+          "kind": "tensor",
+          "start_ns": 31336426
+        },
+        {
+          "end_ns": 35326172,
+          "evidence": "observed_activity",
+          "id": "i0618",
+          "kind": "tensor",
+          "start_ns": 35294434
+        },
+        {
+          "end_ns": 39333008,
+          "evidence": "observed_activity",
+          "id": "i0619",
+          "kind": "tensor",
+          "start_ns": 39300781
+        },
+        {
+          "end_ns": 43291992,
+          "evidence": "observed_activity",
+          "id": "i0620",
+          "kind": "tensor",
+          "start_ns": 43259277
+        },
+        {
+          "end_ns": 47217773,
+          "evidence": "observed_activity",
+          "id": "i0621",
+          "kind": "tensor",
+          "start_ns": 47185547
+        },
+        {
+          "end_ns": 51148438,
+          "evidence": "observed_activity",
+          "id": "i0622",
+          "kind": "tensor",
+          "start_ns": 51116699
+        },
+        {
+          "end_ns": 55161621,
+          "evidence": "observed_activity",
+          "id": "i0623",
+          "kind": "tensor",
+          "start_ns": 55128418
+        },
+        {
+          "end_ns": 59090332,
+          "evidence": "observed_activity",
+          "id": "i0624",
+          "kind": "tensor",
+          "start_ns": 59057617
+        },
+        {
+          "end_ns": 63167969,
+          "evidence": "observed_activity",
+          "id": "i0625",
+          "kind": "tensor",
+          "start_ns": 63135254
+        }
+      ],
+      "label": "flagmega_main_program_16 (16 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 3789063,
+          "evidence": "observed_activity",
+          "id": "i0626",
+          "kind": "tensor",
+          "start_ns": 3723633
+        },
+        {
+          "end_ns": 7749023,
+          "evidence": "observed_activity",
+          "id": "i0627",
+          "kind": "tensor",
+          "start_ns": 7685059
+        },
+        {
+          "end_ns": 11707520,
+          "evidence": "observed_activity",
+          "id": "i0628",
+          "kind": "tensor",
+          "start_ns": 11644043
+        },
+        {
+          "end_ns": 15644043,
+          "evidence": "observed_activity",
+          "id": "i0629",
+          "kind": "tensor",
+          "start_ns": 15581055
+        },
+        {
+          "end_ns": 19584473,
+          "evidence": "observed_activity",
+          "id": "i0630",
+          "kind": "tensor",
+          "start_ns": 19520020
+        },
+        {
+          "end_ns": 23566895,
+          "evidence": "observed_activity",
+          "id": "i0631",
+          "kind": "tensor",
+          "start_ns": 23502441
+        },
+        {
+          "end_ns": 27506836,
+          "evidence": "observed_activity",
+          "id": "i0632",
+          "kind": "tensor",
+          "start_ns": 27444824
+        },
+        {
+          "end_ns": 31481934,
+          "evidence": "observed_activity",
+          "id": "i0633",
+          "kind": "tensor",
+          "start_ns": 31418945
+        },
+        {
+          "end_ns": 35440918,
+          "evidence": "observed_activity",
+          "id": "i0634",
+          "kind": "tensor",
+          "start_ns": 35376953
+        },
+        {
+          "end_ns": 39448731,
+          "evidence": "observed_activity",
+          "id": "i0635",
+          "kind": "tensor",
+          "start_ns": 39384766
+        },
+        {
+          "end_ns": 43405762,
+          "evidence": "observed_activity",
+          "id": "i0636",
+          "kind": "tensor",
+          "start_ns": 43342285
+        },
+        {
+          "end_ns": 47333496,
+          "evidence": "observed_activity",
+          "id": "i0637",
+          "kind": "tensor",
+          "start_ns": 47269043
+        },
+        {
+          "end_ns": 51261719,
+          "evidence": "observed_activity",
+          "id": "i0638",
+          "kind": "tensor",
+          "start_ns": 51199219
+        },
+        {
+          "end_ns": 55273926,
+          "evidence": "observed_activity",
+          "id": "i0639",
+          "kind": "tensor",
+          "start_ns": 55211426
+        },
+        {
+          "end_ns": 59205078,
+          "evidence": "observed_activity",
+          "id": "i0640",
+          "kind": "tensor",
+          "start_ns": 59141113
+        },
+        {
+          "end_ns": 63281250,
+          "evidence": "observed_activity",
+          "id": "i0641",
+          "kind": "tensor",
+          "start_ns": 63217773
+        }
+      ],
+      "label": "flagmega_main_program_17 (16 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 3845703,
+          "evidence": "observed_activity",
+          "id": "i0642",
+          "kind": "tensor",
+          "start_ns": 3811035
+        },
+        {
+          "end_ns": 7800781,
+          "evidence": "observed_activity",
+          "id": "i0643",
+          "kind": "tensor",
+          "start_ns": 7768066
+        },
+        {
+          "end_ns": 11759766,
+          "evidence": "observed_activity",
+          "id": "i0644",
+          "kind": "tensor",
+          "start_ns": 11727539
+        },
+        {
+          "end_ns": 15697266,
+          "evidence": "observed_activity",
+          "id": "i0645",
+          "kind": "tensor",
+          "start_ns": 15664063
+        },
+        {
+          "end_ns": 19637695,
+          "evidence": "observed_activity",
+          "id": "i0646",
+          "kind": "tensor",
+          "start_ns": 19604981
+        },
+        {
+          "end_ns": 23625488,
+          "evidence": "observed_activity",
+          "id": "i0647",
+          "kind": "tensor",
+          "start_ns": 23591797
+        },
+        {
+          "end_ns": 27569824,
+          "evidence": "observed_activity",
+          "id": "i0648",
+          "kind": "tensor",
+          "start_ns": 27537109
+        },
+        {
+          "end_ns": 31541016,
+          "evidence": "observed_activity",
+          "id": "i0649",
+          "kind": "tensor",
+          "start_ns": 31507813
+        },
+        {
+          "end_ns": 35499512,
+          "evidence": "observed_activity",
+          "id": "i0650",
+          "kind": "tensor",
+          "start_ns": 35461426
+        },
+        {
+          "end_ns": 39504883,
+          "evidence": "observed_activity",
+          "id": "i0651",
+          "kind": "tensor",
+          "start_ns": 39467773
+        },
+        {
+          "end_ns": 43458008,
+          "evidence": "observed_activity",
+          "id": "i0652",
+          "kind": "tensor",
+          "start_ns": 43425781
+        },
+        {
+          "end_ns": 47385742,
+          "evidence": "observed_activity",
+          "id": "i0653",
+          "kind": "tensor",
+          "start_ns": 47353516
+        },
+        {
+          "end_ns": 51320313,
+          "evidence": "observed_activity",
+          "id": "i0654",
+          "kind": "tensor",
+          "start_ns": 51287109
+        },
+        {
+          "end_ns": 55328125,
+          "evidence": "observed_activity",
+          "id": "i0655",
+          "kind": "tensor",
+          "start_ns": 55295410
+        },
+        {
+          "end_ns": 59280762,
+          "evidence": "observed_activity",
+          "id": "i0656",
+          "kind": "tensor",
+          "start_ns": 59224609
+        },
+        {
+          "end_ns": 63333496,
+          "evidence": "observed_activity",
+          "id": "i0657",
+          "kind": "tensor",
+          "start_ns": 63301270
+        }
+      ],
+      "label": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1 (16 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 4143555,
+          "evidence": "observed_activity",
+          "id": "i0658",
+          "kind": "tensor",
+          "start_ns": 3896973
+        },
+        {
+          "end_ns": 8097168,
+          "evidence": "observed_activity",
+          "id": "i0659",
+          "kind": "tensor",
+          "start_ns": 7851074
+        },
+        {
+          "end_ns": 12055664,
+          "evidence": "observed_activity",
+          "id": "i0660",
+          "kind": "tensor",
+          "start_ns": 11810059
+        },
+        {
+          "end_ns": 15993164,
+          "evidence": "observed_activity",
+          "id": "i0661",
+          "kind": "tensor",
+          "start_ns": 15747070
+        },
+        {
+          "end_ns": 19932617,
+          "evidence": "observed_activity",
+          "id": "i0662",
+          "kind": "tensor",
+          "start_ns": 19687988
+        },
+        {
+          "end_ns": 23923828,
+          "evidence": "observed_activity",
+          "id": "i0663",
+          "kind": "tensor",
+          "start_ns": 23678223
+        },
+        {
+          "end_ns": 27866211,
+          "evidence": "observed_activity",
+          "id": "i0664",
+          "kind": "tensor",
+          "start_ns": 27620605
+        },
+        {
+          "end_ns": 31838379,
+          "evidence": "observed_activity",
+          "id": "i0665",
+          "kind": "tensor",
+          "start_ns": 31593262
+        },
+        {
+          "end_ns": 35798340,
+          "evidence": "observed_activity",
+          "id": "i0666",
+          "kind": "tensor",
+          "start_ns": 35551758
+        },
+        {
+          "end_ns": 39805176,
+          "evidence": "observed_activity",
+          "id": "i0667",
+          "kind": "tensor",
+          "start_ns": 39557617
+        },
+        {
+          "end_ns": 43762207,
+          "evidence": "observed_activity",
+          "id": "i0668",
+          "kind": "tensor",
+          "start_ns": 43516602
+        },
+        {
+          "end_ns": 47680664,
+          "evidence": "observed_activity",
+          "id": "i0669",
+          "kind": "tensor",
+          "start_ns": 47436035
+        },
+        {
+          "end_ns": 51616211,
+          "evidence": "observed_activity",
+          "id": "i0670",
+          "kind": "tensor",
+          "start_ns": 51370605
+        },
+        {
+          "end_ns": 55624023,
+          "evidence": "observed_activity",
+          "id": "i0671",
+          "kind": "tensor",
+          "start_ns": 55378906
+        },
+        {
+          "end_ns": 59578613,
+          "evidence": "observed_activity",
+          "id": "i0672",
+          "kind": "tensor",
+          "start_ns": 59332520
+        },
+        {
+          "end_ns": 63629395,
+          "evidence": "observed_activity",
+          "id": "i0673",
+          "kind": "tensor",
+          "start_ns": 63384766
+        }
+      ],
+      "label": "flagmega_main_program_19 (16 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 4149414,
+          "evidence": "observed_activity",
+          "id": "i0674",
+          "kind": "tensor",
+          "start_ns": 4145020
+        },
+        {
+          "end_ns": 8103027,
+          "evidence": "observed_activity",
+          "id": "i0675",
+          "kind": "tensor",
+          "start_ns": 8098633
+        },
+        {
+          "end_ns": 12062012,
+          "evidence": "observed_activity",
+          "id": "i0676",
+          "kind": "tensor",
+          "start_ns": 12057617
+        },
+        {
+          "end_ns": 15999512,
+          "evidence": "observed_activity",
+          "id": "i0677",
+          "kind": "tensor",
+          "start_ns": 15994629
+        },
+        {
+          "end_ns": 19939453,
+          "evidence": "observed_activity",
+          "id": "i0678",
+          "kind": "tensor",
+          "start_ns": 19934082
+        },
+        {
+          "end_ns": 23930176,
+          "evidence": "observed_activity",
+          "id": "i0679",
+          "kind": "tensor",
+          "start_ns": 23925293
+        },
+        {
+          "end_ns": 27872559,
+          "evidence": "observed_activity",
+          "id": "i0680",
+          "kind": "tensor",
+          "start_ns": 27868164
+        },
+        {
+          "end_ns": 31844727,
+          "evidence": "observed_activity",
+          "id": "i0681",
+          "kind": "tensor",
+          "start_ns": 31840332
+        },
+        {
+          "end_ns": 35804688,
+          "evidence": "observed_activity",
+          "id": "i0682",
+          "kind": "tensor",
+          "start_ns": 35800293
+        },
+        {
+          "end_ns": 39811523,
+          "evidence": "observed_activity",
+          "id": "i0683",
+          "kind": "tensor",
+          "start_ns": 39806641
+        },
+        {
+          "end_ns": 43768066,
+          "evidence": "observed_activity",
+          "id": "i0684",
+          "kind": "tensor",
+          "start_ns": 43763672
+        },
+        {
+          "end_ns": 47687012,
+          "evidence": "observed_activity",
+          "id": "i0685",
+          "kind": "tensor",
+          "start_ns": 47682617
+        },
+        {
+          "end_ns": 51622070,
+          "evidence": "observed_activity",
+          "id": "i0686",
+          "kind": "tensor",
+          "start_ns": 51617676
+        },
+        {
+          "end_ns": 55630371,
+          "evidence": "observed_activity",
+          "id": "i0687",
+          "kind": "tensor",
+          "start_ns": 55625488
+        },
+        {
+          "end_ns": 59584961,
+          "evidence": "observed_activity",
+          "id": "i0688",
+          "kind": "tensor",
+          "start_ns": 59580566
+        },
+        {
+          "end_ns": 63635742,
+          "evidence": "observed_activity",
+          "id": "i0689",
+          "kind": "tensor",
+          "start_ns": 63631348
+        }
+      ],
+      "label": "flagmega_main_program_20 (16 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 4268555,
+          "evidence": "observed_activity",
+          "id": "i0690",
+          "kind": "tensor",
+          "start_ns": 4150879
+        },
+        {
+          "end_ns": 8222168,
+          "evidence": "observed_activity",
+          "id": "i0691",
+          "kind": "tensor",
+          "start_ns": 8104492
+        },
+        {
+          "end_ns": 12180664,
+          "evidence": "observed_activity",
+          "id": "i0692",
+          "kind": "tensor",
+          "start_ns": 12062500
+        },
+        {
+          "end_ns": 16118164,
+          "evidence": "observed_activity",
+          "id": "i0693",
+          "kind": "tensor",
+          "start_ns": 16000000
+        },
+        {
+          "end_ns": 20057617,
+          "evidence": "observed_activity",
+          "id": "i0694",
+          "kind": "tensor",
+          "start_ns": 19939941
+        },
+        {
+          "end_ns": 24048828,
+          "evidence": "observed_activity",
+          "id": "i0695",
+          "kind": "tensor",
+          "start_ns": 23930664
+        },
+        {
+          "end_ns": 27991211,
+          "evidence": "observed_activity",
+          "id": "i0696",
+          "kind": "tensor",
+          "start_ns": 27873047
+        },
+        {
+          "end_ns": 31963379,
+          "evidence": "observed_activity",
+          "id": "i0697",
+          "kind": "tensor",
+          "start_ns": 31845215
+        },
+        {
+          "end_ns": 35921387,
+          "evidence": "observed_activity",
+          "id": "i0698",
+          "kind": "tensor",
+          "start_ns": 35804688
+        },
+        {
+          "end_ns": 39930176,
+          "evidence": "observed_activity",
+          "id": "i0699",
+          "kind": "tensor",
+          "start_ns": 39812012
+        },
+        {
+          "end_ns": 43884766,
+          "evidence": "observed_activity",
+          "id": "i0700",
+          "kind": "tensor",
+          "start_ns": 43769043
+        },
+        {
+          "end_ns": 47805664,
+          "evidence": "observed_activity",
+          "id": "i0701",
+          "kind": "tensor",
+          "start_ns": 47687500
+        },
+        {
+          "end_ns": 51741211,
+          "evidence": "observed_activity",
+          "id": "i0702",
+          "kind": "tensor",
+          "start_ns": 51622559
+        },
+        {
+          "end_ns": 55749023,
+          "evidence": "observed_activity",
+          "id": "i0703",
+          "kind": "tensor",
+          "start_ns": 55630371
+        },
+        {
+          "end_ns": 59703613,
+          "evidence": "observed_activity",
+          "id": "i0704",
+          "kind": "tensor",
+          "start_ns": 59585449
+        },
+        {
+          "end_ns": 63752441,
+          "evidence": "observed_activity",
+          "id": "i0705",
+          "kind": "tensor",
+          "start_ns": 63636231
+        }
+      ],
+      "label": "flagmega_main_program_21 (16 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 4272461,
+          "evidence": "observed_activity",
+          "id": "i0706",
+          "kind": "tensor",
+          "start_ns": 4270020
+        },
+        {
+          "end_ns": 8226074,
+          "evidence": "observed_activity",
+          "id": "i0707",
+          "kind": "tensor",
+          "start_ns": 8223633
+        },
+        {
+          "end_ns": 12185059,
+          "evidence": "observed_activity",
+          "id": "i0708",
+          "kind": "tensor",
+          "start_ns": 12182617
+        },
+        {
+          "end_ns": 16122070,
+          "evidence": "observed_activity",
+          "id": "i0709",
+          "kind": "tensor",
+          "start_ns": 16119629
+        },
+        {
+          "end_ns": 20061523,
+          "evidence": "observed_activity",
+          "id": "i0710",
+          "kind": "tensor",
+          "start_ns": 20059082
+        },
+        {
+          "end_ns": 24053223,
+          "evidence": "observed_activity",
+          "id": "i0711",
+          "kind": "tensor",
+          "start_ns": 24050781
+        },
+        {
+          "end_ns": 27995605,
+          "evidence": "observed_activity",
+          "id": "i0712",
+          "kind": "tensor",
+          "start_ns": 27993164
+        },
+        {
+          "end_ns": 31967773,
+          "evidence": "observed_activity",
+          "id": "i0713",
+          "kind": "tensor",
+          "start_ns": 31964844
+        },
+        {
+          "end_ns": 35925293,
+          "evidence": "observed_activity",
+          "id": "i0714",
+          "kind": "tensor",
+          "start_ns": 35922852
+        },
+        {
+          "end_ns": 39934082,
+          "evidence": "observed_activity",
+          "id": "i0715",
+          "kind": "tensor",
+          "start_ns": 39931641
+        },
+        {
+          "end_ns": 43889160,
+          "evidence": "observed_activity",
+          "id": "i0716",
+          "kind": "tensor",
+          "start_ns": 43886231
+        },
+        {
+          "end_ns": 47810059,
+          "evidence": "observed_activity",
+          "id": "i0717",
+          "kind": "tensor",
+          "start_ns": 47807617
+        },
+        {
+          "end_ns": 51745117,
+          "evidence": "observed_activity",
+          "id": "i0718",
+          "kind": "tensor",
+          "start_ns": 51742676
+        },
+        {
+          "end_ns": 55752930,
+          "evidence": "observed_activity",
+          "id": "i0719",
+          "kind": "tensor",
+          "start_ns": 55750488
+        },
+        {
+          "end_ns": 59707520,
+          "evidence": "observed_activity",
+          "id": "i0720",
+          "kind": "tensor",
+          "start_ns": 59705078
+        },
+        {
+          "end_ns": 63756836,
+          "evidence": "observed_activity",
+          "id": "i0721",
+          "kind": "tensor",
+          "start_ns": 63753906
+        }
+      ],
+      "label": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1 (16 launches)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 63084961,
+          "evidence": "observed_activity",
+          "id": "i0722",
+          "kind": "tensor",
+          "start_ns": 63051270
+        }
+      ],
+      "label": "flagmega_main_gqa_advance_seq (1 launch)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 63780762,
+          "evidence": "observed_activity",
+          "id": "i0723",
+          "kind": "tensor",
+          "start_ns": 63756836
+        }
+      ],
+      "label": "flagmega_main_program_1_norm_apply_q8 (1 launch)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 65472656,
+          "evidence": "observed_activity",
+          "id": "i0724",
+          "kind": "tensor",
+          "start_ns": 63809082
+        }
+      ],
+      "label": "flagmega_main_program_24 (1 launch)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 65480957,
+          "evidence": "observed_activity",
+          "id": "i0725",
+          "kind": "tensor",
+          "start_ns": 65474609
+        }
+      ],
+      "label": "flagmega_main_program_25_partials (1 launch)",
+      "status": "captured"
+    },
+    {
+      "intervals": [
+        {
+          "end_ns": 65485352,
+          "evidence": "observed_activity",
+          "id": "i0726",
+          "kind": "tensor",
+          "start_ns": 65481445
+        }
+      ],
+      "label": "flagmega_main_program_25_finalize (1 launch)",
+      "status": "captured"
+    }
+  ],
+  "schema_version": 1,
+  "scope": "whole_model",
+  "synthetic": false,
+  "template_binding": {
+    "renderer_sha256": "f1de90a788607eb08988c2a8057d29238cb46e23ce794c4a38f7f7ab75e8bf6b",
+    "sha256": "10a65261c5b54070105437ed9f6adf0c3f9ea98de35caffbdf862bea1b0c6ee8",
+    "source": "package",
+    "template_id": "graph"
+  },
+  "timebase": {
+    "alignment": "validated_common",
+    "resolution_ns": 500,
+    "source": "CUDA events on NVIDIA GeForce RTX 5060 Ti"
+  },
+  "title": "Device timeline of one decode step",
+  "unit": "ns",
+  "window_ns": [
+    0,
+    65485352
+  ],
+  "x_axis": "revision"
+}

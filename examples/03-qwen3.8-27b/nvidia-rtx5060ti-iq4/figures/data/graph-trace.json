@@ -1,0 +1,3658 @@
+{
+  "artifact": {
+    "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796829964-cf86/candidate-suite/verify_t6",
+    "sha256": "3f45bc30fc7134e0159ad4657df908fda0b66652359c6f904eebda052a951bc9"
+  },
+  "clock": {
+    "resolution_ns": 500,
+    "source": "CUDA events on NVIDIA GeForce RTX 5060 Ti"
+  },
+  "created_at": "2026-12-10T02:41:31.194461Z",
+  "device": {
+    "capability": "12.0",
+    "cuda": "12.8",
+    "model": "NVIDIA GeForce RTX 5060 Ti",
+    "torch": "2.8.0+cu128",
+    "triton": "3.6.0",
+    "uuid": "0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+  },
+  "launches": [
+    {
+      "end_ns": 83496,
+      "name": "flagmega_main_program_0",
+      "start_ns": 0
+    },
+    {
+      "end_ns": 197754,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 154785
+    },
+    {
+      "end_ns": 354492,
+      "name": "flagmega_main_program_2",
+      "start_ns": 260254
+    },
+    {
+      "end_ns": 432617,
+      "name": "flagmega_main_program_3",
+      "start_ns": 366211
+    },
+    {
+      "end_ns": 509277,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 461914
+    },
+    {
+      "end_ns": 613770,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 570801
+    },
+    {
+      "end_ns": 733398,
+      "name": "flagmega_main_program_5",
+      "start_ns": 665039
+    },
+    {
+      "end_ns": 791016,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 756348
+    },
+    {
+      "end_ns": 1098145,
+      "name": "flagmega_main_program_7",
+      "start_ns": 848633
+    },
+    {
+      "end_ns": 1104004,
+      "name": "flagmega_main_program_8",
+      "start_ns": 1099609
+    },
+    {
+      "end_ns": 1223145,
+      "name": "flagmega_main_program_9",
+      "start_ns": 1104492
+    },
+    {
+      "end_ns": 1227051,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 1224609
+    },
+    {
+      "end_ns": 1242676,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 1227539
+    },
+    {
+      "end_ns": 1388672,
+      "name": "flagmega_main_program_2",
+      "start_ns": 1297852
+    },
+    {
+      "end_ns": 1450195,
+      "name": "flagmega_main_program_3",
+      "start_ns": 1390137
+    },
+    {
+      "end_ns": 1516113,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 1475586
+    },
+    {
+      "end_ns": 1621582,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 1581055
+    },
+    {
+      "end_ns": 1739258,
+      "name": "flagmega_main_program_5",
+      "start_ns": 1671875
+    },
+    {
+      "end_ns": 1796387,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 1762695
+    },
+    {
+      "end_ns": 2097656,
+      "name": "flagmega_main_program_7",
+      "start_ns": 1852051
+    },
+    {
+      "end_ns": 2103516,
+      "name": "flagmega_main_program_8",
+      "start_ns": 2099121
+    },
+    {
+      "end_ns": 2220215,
+      "name": "flagmega_main_program_9",
+      "start_ns": 2104004
+    },
+    {
+      "end_ns": 2224609,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 2221680
+    },
+    {
+      "end_ns": 2238770,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 2225098
+    },
+    {
+      "end_ns": 2386231,
+      "name": "flagmega_main_program_2",
+      "start_ns": 2295410
+    },
+    {
+      "end_ns": 2447754,
+      "name": "flagmega_main_program_3",
+      "start_ns": 2387695
+    },
+    {
+      "end_ns": 2514160,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 2473633
+    },
+    {
+      "end_ns": 2612305,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 2571777
+    },
+    {
+      "end_ns": 2727051,
+      "name": "flagmega_main_program_5",
+      "start_ns": 2660645
+    },
+    {
+      "end_ns": 2783691,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 2750000
+    },
+    {
+      "end_ns": 3086914,
+      "name": "flagmega_main_program_7",
+      "start_ns": 2839844
+    },
+    {
+      "end_ns": 3092773,
+      "name": "flagmega_main_program_8",
+      "start_ns": 3088379
+    },
+    {
+      "end_ns": 3209473,
+      "name": "flagmega_main_program_9",
+      "start_ns": 3093262
+    },
+    {
+      "end_ns": 3213867,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 3210938
+    },
+    {
+      "end_ns": 3228516,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "start_ns": 3213867
+    },
+    {
+      "end_ns": 3384766,
+      "name": "flagmega_main_program_12",
+      "start_ns": 3281250
+    },
+    {
+      "end_ns": 3402832,
+      "name": "flagmega_main_program_13",
+      "start_ns": 3385742
+    },
+    {
+      "end_ns": 3490234,
+      "name": "flagmega_main_program_14",
+      "start_ns": 3455078
+    },
+    {
+      "end_ns": 3588379,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "start_ns": 3549805
+    },
+    {
+      "end_ns": 3671875,
+      "name": "flagmega_main_program_16",
+      "start_ns": 3637695
+    },
+    {
+      "end_ns": 3789063,
+      "name": "flagmega_main_program_17",
+      "start_ns": 3723633
+    },
+    {
+      "end_ns": 3845703,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "start_ns": 3811035
+    },
+    {
+      "end_ns": 4143555,
+      "name": "flagmega_main_program_19",
+      "start_ns": 3896973
+    },
+    {
+      "end_ns": 4149414,
+      "name": "flagmega_main_program_20",
+      "start_ns": 4145020
+    },
+    {
+      "end_ns": 4268555,
+      "name": "flagmega_main_program_21",
+      "start_ns": 4150879
+    },
+    {
+      "end_ns": 4272461,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "start_ns": 4270020
+    },
+    {
+      "end_ns": 4276367,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 4273438
+    },
+    {
+      "end_ns": 4418945,
+      "name": "flagmega_main_program_2",
+      "start_ns": 4327637
+    },
+    {
+      "end_ns": 4479492,
+      "name": "flagmega_main_program_3",
+      "start_ns": 4420410
+    },
+    {
+      "end_ns": 4544434,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 4510254
+    },
+    {
+      "end_ns": 4642090,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 4601074
+    },
+    {
+      "end_ns": 4754883,
+      "name": "flagmega_main_program_5",
+      "start_ns": 4689453
+    },
+    {
+      "end_ns": 4811035,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 4777832
+    },
+    {
+      "end_ns": 5109863,
+      "name": "flagmega_main_program_7",
+      "start_ns": 4865723
+    },
+    {
+      "end_ns": 5116211,
+      "name": "flagmega_main_program_8",
+      "start_ns": 5111328
+    },
+    {
+      "end_ns": 5232910,
+      "name": "flagmega_main_program_9",
+      "start_ns": 5116699
+    },
+    {
+      "end_ns": 5236816,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 5234863
+    },
+    {
+      "end_ns": 5250488,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 5238281
+    },
+    {
+      "end_ns": 5395996,
+      "name": "flagmega_main_program_2",
+      "start_ns": 5305176
+    },
+    {
+      "end_ns": 5458008,
+      "name": "flagmega_main_program_3",
+      "start_ns": 5397461
+    },
+    {
+      "end_ns": 5522461,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 5481934
+    },
+    {
+      "end_ns": 5621094,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 5580078
+    },
+    {
+      "end_ns": 5735840,
+      "name": "flagmega_main_program_5",
+      "start_ns": 5668945
+    },
+    {
+      "end_ns": 5790527,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 5757324
+    },
+    {
+      "end_ns": 6093262,
+      "name": "flagmega_main_program_7",
+      "start_ns": 5845703
+    },
+    {
+      "end_ns": 6099121,
+      "name": "flagmega_main_program_8",
+      "start_ns": 6094727
+    },
+    {
+      "end_ns": 6218262,
+      "name": "flagmega_main_program_9",
+      "start_ns": 6099609
+    },
+    {
+      "end_ns": 6222168,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 6219727
+    },
+    {
+      "end_ns": 6231445,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 6222656
+    },
+    {
+      "end_ns": 6377930,
+      "name": "flagmega_main_program_2",
+      "start_ns": 6286621
+    },
+    {
+      "end_ns": 6439453,
+      "name": "flagmega_main_program_3",
+      "start_ns": 6379395
+    },
+    {
+      "end_ns": 6501953,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 6463379
+    },
+    {
+      "end_ns": 6601074,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 6559082
+    },
+    {
+      "end_ns": 6714844,
+      "name": "flagmega_main_program_5",
+      "start_ns": 6647949
+    },
+    {
+      "end_ns": 6769043,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 6736816
+    },
+    {
+      "end_ns": 7070801,
+      "name": "flagmega_main_program_7",
+      "start_ns": 6824707
+    },
+    {
+      "end_ns": 7077148,
+      "name": "flagmega_main_program_8",
+      "start_ns": 7072754
+    },
+    {
+      "end_ns": 7193848,
+      "name": "flagmega_main_program_9",
+      "start_ns": 7077637
+    },
+    {
+      "end_ns": 7198242,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 7195801
+    },
+    {
+      "end_ns": 7205078,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "start_ns": 7198731
+    },
+    {
+      "end_ns": 7359863,
+      "name": "flagmega_main_program_12",
+      "start_ns": 7255859
+    },
+    {
+      "end_ns": 7374512,
+      "name": "flagmega_main_program_13",
+      "start_ns": 7361328
+    },
+    {
+      "end_ns": 7457520,
+      "name": "flagmega_main_program_14",
+      "start_ns": 7424805
+    },
+    {
+      "end_ns": 7552246,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "start_ns": 7515137
+    },
+    {
+      "end_ns": 7634277,
+      "name": "flagmega_main_program_16",
+      "start_ns": 7601074
+    },
+    {
+      "end_ns": 7749023,
+      "name": "flagmega_main_program_17",
+      "start_ns": 7685059
+    },
+    {
+      "end_ns": 7800781,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "start_ns": 7768066
+    },
+    {
+      "end_ns": 8097168,
+      "name": "flagmega_main_program_19",
+      "start_ns": 7851074
+    },
+    {
+      "end_ns": 8103027,
+      "name": "flagmega_main_program_20",
+      "start_ns": 8098633
+    },
+    {
+      "end_ns": 8222168,
+      "name": "flagmega_main_program_21",
+      "start_ns": 8104492
+    },
+    {
+      "end_ns": 8226074,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "start_ns": 8223633
+    },
+    {
+      "end_ns": 8229981,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 8227051
+    },
+    {
+      "end_ns": 8373535,
+      "name": "flagmega_main_program_2",
+      "start_ns": 8282715
+    },
+    {
+      "end_ns": 8437012,
+      "name": "flagmega_main_program_3",
+      "start_ns": 8375000
+    },
+    {
+      "end_ns": 8500000,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 8460938
+    },
+    {
+      "end_ns": 8601074,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 8558105
+    },
+    {
+      "end_ns": 8715820,
+      "name": "flagmega_main_program_5",
+      "start_ns": 8649902
+    },
+    {
+      "end_ns": 8772461,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 8739258
+    },
+    {
+      "end_ns": 9071777,
+      "name": "flagmega_main_program_7",
+      "start_ns": 8827148
+    },
+    {
+      "end_ns": 9078125,
+      "name": "flagmega_main_program_8",
+      "start_ns": 9073731
+    },
+    {
+      "end_ns": 9196777,
+      "name": "flagmega_main_program_9",
+      "start_ns": 9078613
+    },
+    {
+      "end_ns": 9201172,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 9198242
+    },
+    {
+      "end_ns": 9215332,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 9201172
+    },
+    {
+      "end_ns": 9360840,
+      "name": "flagmega_main_program_2",
+      "start_ns": 9270508
+    },
+    {
+      "end_ns": 9422363,
+      "name": "flagmega_main_program_3",
+      "start_ns": 9362305
+    },
+    {
+      "end_ns": 9479004,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 9446289
+    },
+    {
+      "end_ns": 9588867,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 9541016
+    },
+    {
+      "end_ns": 9702637,
+      "name": "flagmega_main_program_5",
+      "start_ns": 9636719
+    },
+    {
+      "end_ns": 9758301,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 9725586
+    },
+    {
+      "end_ns": 10060059,
+      "name": "flagmega_main_program_7",
+      "start_ns": 9814453
+    },
+    {
+      "end_ns": 10066406,
+      "name": "flagmega_main_program_8",
+      "start_ns": 10061523
+    },
+    {
+      "end_ns": 10185059,
+      "name": "flagmega_main_program_9",
+      "start_ns": 10066895
+    },
+    {
+      "end_ns": 10189941,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 10186523
+    },
+    {
+      "end_ns": 10200195,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 10190430
+    },
+    {
+      "end_ns": 10344727,
+      "name": "flagmega_main_program_2",
+      "start_ns": 10254395
+    },
+    {
+      "end_ns": 10405273,
+      "name": "flagmega_main_program_3",
+      "start_ns": 10346191
+    },
+    {
+      "end_ns": 10460938,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 10428711
+    },
+    {
+      "end_ns": 10565918,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 10523438
+    },
+    {
+      "end_ns": 10679688,
+      "name": "flagmega_main_program_5",
+      "start_ns": 10613770
+    },
+    {
+      "end_ns": 10734863,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 10702148
+    },
+    {
+      "end_ns": 11035156,
+      "name": "flagmega_main_program_7",
+      "start_ns": 10789551
+    },
+    {
+      "end_ns": 11041016,
+      "name": "flagmega_main_program_8",
+      "start_ns": 11036621
+    },
+    {
+      "end_ns": 11157715,
+      "name": "flagmega_main_program_9",
+      "start_ns": 11041504
+    },
+    {
+      "end_ns": 11162109,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 11159180
+    },
+    {
+      "end_ns": 11167481,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "start_ns": 11162598
+    },
+    {
+      "end_ns": 11319824,
+      "name": "flagmega_main_program_12",
+      "start_ns": 11218750
+    },
+    {
+      "end_ns": 11333984,
+      "name": "flagmega_main_program_13",
+      "start_ns": 11320801
+    },
+    {
+      "end_ns": 11417481,
+      "name": "flagmega_main_program_14",
+      "start_ns": 11384766
+    },
+    {
+      "end_ns": 11507813,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "start_ns": 11467773
+    },
+    {
+      "end_ns": 11593750,
+      "name": "flagmega_main_program_16",
+      "start_ns": 11560059
+    },
+    {
+      "end_ns": 11707520,
+      "name": "flagmega_main_program_17",
+      "start_ns": 11644043
+    },
+    {
+      "end_ns": 11759766,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "start_ns": 11727539
+    },
+    {
+      "end_ns": 12055664,
+      "name": "flagmega_main_program_19",
+      "start_ns": 11810059
+    },
+    {
+      "end_ns": 12062012,
+      "name": "flagmega_main_program_20",
+      "start_ns": 12057617
+    },
+    {
+      "end_ns": 12180664,
+      "name": "flagmega_main_program_21",
+      "start_ns": 12062500
+    },
+    {
+      "end_ns": 12185059,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "start_ns": 12182617
+    },
+    {
+      "end_ns": 12188965,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 12185547
+    },
+    {
+      "end_ns": 12323242,
+      "name": "flagmega_main_program_2",
+      "start_ns": 12234375
+    },
+    {
+      "end_ns": 12385742,
+      "name": "flagmega_main_program_3",
+      "start_ns": 12324707
+    },
+    {
+      "end_ns": 12442871,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 12410645
+    },
+    {
+      "end_ns": 12546387,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 12504883
+    },
+    {
+      "end_ns": 12662109,
+      "name": "flagmega_main_program_5",
+      "start_ns": 12595215
+    },
+    {
+      "end_ns": 12716309,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 12683594
+    },
+    {
+      "end_ns": 13016602,
+      "name": "flagmega_main_program_7",
+      "start_ns": 12771484
+    },
+    {
+      "end_ns": 13022461,
+      "name": "flagmega_main_program_8",
+      "start_ns": 13018066
+    },
+    {
+      "end_ns": 13141113,
+      "name": "flagmega_main_program_9",
+      "start_ns": 13022949
+    },
+    {
+      "end_ns": 13145508,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 13143066
+    },
+    {
+      "end_ns": 13153320,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 13145996
+    },
+    {
+      "end_ns": 13298828,
+      "name": "flagmega_main_program_2",
+      "start_ns": 13208008
+    },
+    {
+      "end_ns": 13359375,
+      "name": "flagmega_main_program_3",
+      "start_ns": 13300293
+    },
+    {
+      "end_ns": 13416504,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 13383789
+    },
+    {
+      "end_ns": 13513184,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 13471191
+    },
+    {
+      "end_ns": 13636719,
+      "name": "flagmega_main_program_5",
+      "start_ns": 13569824
+    },
+    {
+      "end_ns": 13690430,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 13657715
+    },
+    {
+      "end_ns": 13991211,
+      "name": "flagmega_main_program_7",
+      "start_ns": 13745605
+    },
+    {
+      "end_ns": 13997559,
+      "name": "flagmega_main_program_8",
+      "start_ns": 13992676
+    },
+    {
+      "end_ns": 14114258,
+      "name": "flagmega_main_program_9",
+      "start_ns": 13998047
+    },
+    {
+      "end_ns": 14118164,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 14115723
+    },
+    {
+      "end_ns": 14130371,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 14119629
+    },
+    {
+      "end_ns": 14274902,
+      "name": "flagmega_main_program_2",
+      "start_ns": 14185059
+    },
+    {
+      "end_ns": 14336426,
+      "name": "flagmega_main_program_3",
+      "start_ns": 14275879
+    },
+    {
+      "end_ns": 14393066,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 14360352
+    },
+    {
+      "end_ns": 14488770,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 14448242
+    },
+    {
+      "end_ns": 14611816,
+      "name": "flagmega_main_program_5",
+      "start_ns": 14544434
+    },
+    {
+      "end_ns": 14666992,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 14633789
+    },
+    {
+      "end_ns": 14967285,
+      "name": "flagmega_main_program_7",
+      "start_ns": 14722168
+    },
+    {
+      "end_ns": 14973145,
+      "name": "flagmega_main_program_8",
+      "start_ns": 14968750
+    },
+    {
+      "end_ns": 15089844,
+      "name": "flagmega_main_program_9",
+      "start_ns": 14973633
+    },
+    {
+      "end_ns": 15094238,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 15091797
+    },
+    {
+      "end_ns": 15102539,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "start_ns": 15094727
+    },
+    {
+      "end_ns": 15255859,
+      "name": "flagmega_main_program_12",
+      "start_ns": 15153320
+    },
+    {
+      "end_ns": 15272949,
+      "name": "flagmega_main_program_13",
+      "start_ns": 15257324
+    },
+    {
+      "end_ns": 15355469,
+      "name": "flagmega_main_program_14",
+      "start_ns": 15322754
+    },
+    {
+      "end_ns": 15441406,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "start_ns": 15406250
+    },
+    {
+      "end_ns": 15528809,
+      "name": "flagmega_main_program_16",
+      "start_ns": 15489258
+    },
+    {
+      "end_ns": 15644043,
+      "name": "flagmega_main_program_17",
+      "start_ns": 15581055
+    },
+    {
+      "end_ns": 15697266,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "start_ns": 15664063
+    },
+    {
+      "end_ns": 15993164,
+      "name": "flagmega_main_program_19",
+      "start_ns": 15747070
+    },
+    {
+      "end_ns": 15999512,
+      "name": "flagmega_main_program_20",
+      "start_ns": 15994629
+    },
+    {
+      "end_ns": 16118164,
+      "name": "flagmega_main_program_21",
+      "start_ns": 16000000
+    },
+    {
+      "end_ns": 16122070,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "start_ns": 16119629
+    },
+    {
+      "end_ns": 16126465,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 16122559
+    },
+    {
+      "end_ns": 16261231,
+      "name": "flagmega_main_program_2",
+      "start_ns": 16171387
+    },
+    {
+      "end_ns": 16321777,
+      "name": "flagmega_main_program_3",
+      "start_ns": 16262695
+    },
+    {
+      "end_ns": 16377930,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 16345703
+    },
+    {
+      "end_ns": 16473633,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 16432617
+    },
+    {
+      "end_ns": 16596191,
+      "name": "flagmega_main_program_5",
+      "start_ns": 16527832
+    },
+    {
+      "end_ns": 16648926,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 16616699
+    },
+    {
+      "end_ns": 16948731,
+      "name": "flagmega_main_program_7",
+      "start_ns": 16703125
+    },
+    {
+      "end_ns": 16954590,
+      "name": "flagmega_main_program_8",
+      "start_ns": 16950195
+    },
+    {
+      "end_ns": 17071289,
+      "name": "flagmega_main_program_9",
+      "start_ns": 16955078
+    },
+    {
+      "end_ns": 17075684,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 17073242
+    },
+    {
+      "end_ns": 17082520,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 17076172
+    },
+    {
+      "end_ns": 17228027,
+      "name": "flagmega_main_program_2",
+      "start_ns": 17137207
+    },
+    {
+      "end_ns": 17288574,
+      "name": "flagmega_main_program_3",
+      "start_ns": 17229492
+    },
+    {
+      "end_ns": 17344727,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 17312988
+    },
+    {
+      "end_ns": 17439941,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 17399902
+    },
+    {
+      "end_ns": 17561035,
+      "name": "flagmega_main_program_5",
+      "start_ns": 17487793
+    },
+    {
+      "end_ns": 17618164,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 17585449
+    },
+    {
+      "end_ns": 17921387,
+      "name": "flagmega_main_program_7",
+      "start_ns": 17675781
+    },
+    {
+      "end_ns": 17927246,
+      "name": "flagmega_main_program_8",
+      "start_ns": 17922852
+    },
+    {
+      "end_ns": 18044434,
+      "name": "flagmega_main_program_9",
+      "start_ns": 17927734
+    },
+    {
+      "end_ns": 18050293,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 18046387
+    },
+    {
+      "end_ns": 18058594,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 18050781
+    },
+    {
+      "end_ns": 18203125,
+      "name": "flagmega_main_program_2",
+      "start_ns": 18113281
+    },
+    {
+      "end_ns": 18265625,
+      "name": "flagmega_main_program_3",
+      "start_ns": 18204102
+    },
+    {
+      "end_ns": 18320801,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 18288574
+    },
+    {
+      "end_ns": 18416992,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 18376465
+    },
+    {
+      "end_ns": 18529785,
+      "name": "flagmega_main_program_5",
+      "start_ns": 18463867
+    },
+    {
+      "end_ns": 18595703,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 18562012
+    },
+    {
+      "end_ns": 18895996,
+      "name": "flagmega_main_program_7",
+      "start_ns": 18650879
+    },
+    {
+      "end_ns": 18902344,
+      "name": "flagmega_main_program_8",
+      "start_ns": 18897949
+    },
+    {
+      "end_ns": 19019043,
+      "name": "flagmega_main_program_9",
+      "start_ns": 18902832
+    },
+    {
+      "end_ns": 19022949,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 19020508
+    },
+    {
+      "end_ns": 19043457,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "start_ns": 19023438
+    },
+    {
+      "end_ns": 19197266,
+      "name": "flagmega_main_program_12",
+      "start_ns": 19094727
+    },
+    {
+      "end_ns": 19210449,
+      "name": "flagmega_main_program_13",
+      "start_ns": 19198731
+    },
+    {
+      "end_ns": 19293457,
+      "name": "flagmega_main_program_14",
+      "start_ns": 19261231
+    },
+    {
+      "end_ns": 19379395,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "start_ns": 19344238
+    },
+    {
+      "end_ns": 19460938,
+      "name": "flagmega_main_program_16",
+      "start_ns": 19428711
+    },
+    {
+      "end_ns": 19584473,
+      "name": "flagmega_main_program_17",
+      "start_ns": 19520020
+    },
+    {
+      "end_ns": 19637695,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "start_ns": 19604981
+    },
+    {
+      "end_ns": 19932617,
+      "name": "flagmega_main_program_19",
+      "start_ns": 19687988
+    },
+    {
+      "end_ns": 19939453,
+      "name": "flagmega_main_program_20",
+      "start_ns": 19934082
+    },
+    {
+      "end_ns": 20057617,
+      "name": "flagmega_main_program_21",
+      "start_ns": 19939941
+    },
+    {
+      "end_ns": 20061523,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "start_ns": 20059082
+    },
+    {
+      "end_ns": 20065430,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 20062012
+    },
+    {
+      "end_ns": 20201660,
+      "name": "flagmega_main_program_2",
+      "start_ns": 20112305
+    },
+    {
+      "end_ns": 20264160,
+      "name": "flagmega_main_program_3",
+      "start_ns": 20203125
+    },
+    {
+      "end_ns": 20321777,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 20289063
+    },
+    {
+      "end_ns": 20416992,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 20376465
+    },
+    {
+      "end_ns": 20530273,
+      "name": "flagmega_main_program_5",
+      "start_ns": 20464844
+    },
+    {
+      "end_ns": 20593750,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 20561523
+    },
+    {
+      "end_ns": 20895020,
+      "name": "flagmega_main_program_7",
+      "start_ns": 20649902
+    },
+    {
+      "end_ns": 20901367,
+      "name": "flagmega_main_program_8",
+      "start_ns": 20896484
+    },
+    {
+      "end_ns": 21020020,
+      "name": "flagmega_main_program_9",
+      "start_ns": 20901855
+    },
+    {
+      "end_ns": 21023926,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 21021484
+    },
+    {
+      "end_ns": 21034180,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 21024414
+    },
+    {
+      "end_ns": 21178711,
+      "name": "flagmega_main_program_2",
+      "start_ns": 21088867
+    },
+    {
+      "end_ns": 21238281,
+      "name": "flagmega_main_program_3",
+      "start_ns": 21180176
+    },
+    {
+      "end_ns": 21296387,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 21264160
+    },
+    {
+      "end_ns": 21390625,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 21350586
+    },
+    {
+      "end_ns": 21503418,
+      "name": "flagmega_main_program_5",
+      "start_ns": 21437988
+    },
+    {
+      "end_ns": 21569336,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 21535645
+    },
+    {
+      "end_ns": 21868652,
+      "name": "flagmega_main_program_7",
+      "start_ns": 21624023
+    },
+    {
+      "end_ns": 21875000,
+      "name": "flagmega_main_program_8",
+      "start_ns": 21870605
+    },
+    {
+      "end_ns": 21991699,
+      "name": "flagmega_main_program_9",
+      "start_ns": 21875488
+    },
+    {
+      "end_ns": 21995605,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 21993164
+    },
+    {
+      "end_ns": 22011719,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 21996094
+    },
+    {
+      "end_ns": 22155762,
+      "name": "flagmega_main_program_2",
+      "start_ns": 22066406
+    },
+    {
+      "end_ns": 22220215,
+      "name": "flagmega_main_program_3",
+      "start_ns": 22156738
+    },
+    {
+      "end_ns": 22277832,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 22245605
+    },
+    {
+      "end_ns": 22382813,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 22342773
+    },
+    {
+      "end_ns": 22496582,
+      "name": "flagmega_main_program_5",
+      "start_ns": 22431152
+    },
+    {
+      "end_ns": 22565918,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 22531250
+    },
+    {
+      "end_ns": 22876465,
+      "name": "flagmega_main_program_7",
+      "start_ns": 22631348
+    },
+    {
+      "end_ns": 22882813,
+      "name": "flagmega_main_program_8",
+      "start_ns": 22877930
+    },
+    {
+      "end_ns": 22999512,
+      "name": "flagmega_main_program_9",
+      "start_ns": 22883301
+    },
+    {
+      "end_ns": 23003418,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 23000977
+    },
+    {
+      "end_ns": 23019043,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "start_ns": 23003906
+    },
+    {
+      "end_ns": 23174316,
+      "name": "flagmega_main_program_12",
+      "start_ns": 23070313
+    },
+    {
+      "end_ns": 23189453,
+      "name": "flagmega_main_program_13",
+      "start_ns": 23175781
+    },
+    {
+      "end_ns": 23274414,
+      "name": "flagmega_main_program_14",
+      "start_ns": 23240723
+    },
+    {
+      "end_ns": 23362793,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "start_ns": 23326660
+    },
+    {
+      "end_ns": 23443848,
+      "name": "flagmega_main_program_16",
+      "start_ns": 23411133
+    },
+    {
+      "end_ns": 23566895,
+      "name": "flagmega_main_program_17",
+      "start_ns": 23502441
+    },
+    {
+      "end_ns": 23625488,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "start_ns": 23591797
+    },
+    {
+      "end_ns": 23923828,
+      "name": "flagmega_main_program_19",
+      "start_ns": 23678223
+    },
+    {
+      "end_ns": 23930176,
+      "name": "flagmega_main_program_20",
+      "start_ns": 23925293
+    },
+    {
+      "end_ns": 24048828,
+      "name": "flagmega_main_program_21",
+      "start_ns": 23930664
+    },
+    {
+      "end_ns": 24053223,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "start_ns": 24050781
+    },
+    {
+      "end_ns": 24057129,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 24053711
+    },
+    {
+      "end_ns": 24202637,
+      "name": "flagmega_main_program_2",
+      "start_ns": 24111816
+    },
+    {
+      "end_ns": 24265137,
+      "name": "flagmega_main_program_3",
+      "start_ns": 24204102
+    },
+    {
+      "end_ns": 24321289,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 24289551
+    },
+    {
+      "end_ns": 24416504,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 24375977
+    },
+    {
+      "end_ns": 24529297,
+      "name": "flagmega_main_program_5",
+      "start_ns": 24463379
+    },
+    {
+      "end_ns": 24594238,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 24560547
+    },
+    {
+      "end_ns": 24896973,
+      "name": "flagmega_main_program_7",
+      "start_ns": 24648438
+    },
+    {
+      "end_ns": 24902832,
+      "name": "flagmega_main_program_8",
+      "start_ns": 24898438
+    },
+    {
+      "end_ns": 25019531,
+      "name": "flagmega_main_program_9",
+      "start_ns": 24903320
+    },
+    {
+      "end_ns": 25023926,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 25021484
+    },
+    {
+      "end_ns": 25033203,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 25024414
+    },
+    {
+      "end_ns": 25177246,
+      "name": "flagmega_main_program_2",
+      "start_ns": 25088867
+    },
+    {
+      "end_ns": 25237793,
+      "name": "flagmega_main_program_3",
+      "start_ns": 25178711
+    },
+    {
+      "end_ns": 25296387,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 25263672
+    },
+    {
+      "end_ns": 25390625,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 25350586
+    },
+    {
+      "end_ns": 25502930,
+      "name": "flagmega_main_program_5",
+      "start_ns": 25437012
+    },
+    {
+      "end_ns": 25566406,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 25533691
+    },
+    {
+      "end_ns": 25865723,
+      "name": "flagmega_main_program_7",
+      "start_ns": 25621582
+    },
+    {
+      "end_ns": 25871582,
+      "name": "flagmega_main_program_8",
+      "start_ns": 25867188
+    },
+    {
+      "end_ns": 25988281,
+      "name": "flagmega_main_program_9",
+      "start_ns": 25872070
+    },
+    {
+      "end_ns": 25992676,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 25989746
+    },
+    {
+      "end_ns": 26004395,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 25994141
+    },
+    {
+      "end_ns": 26149414,
+      "name": "flagmega_main_program_2",
+      "start_ns": 26058594
+    },
+    {
+      "end_ns": 26209473,
+      "name": "flagmega_main_program_3",
+      "start_ns": 26150879
+    },
+    {
+      "end_ns": 26267090,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 26234375
+    },
+    {
+      "end_ns": 26364258,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 26322754
+    },
+    {
+      "end_ns": 26479004,
+      "name": "flagmega_main_program_5",
+      "start_ns": 26412109
+    },
+    {
+      "end_ns": 26540527,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 26507324
+    },
+    {
+      "end_ns": 26842285,
+      "name": "flagmega_main_program_7",
+      "start_ns": 26597168
+    },
+    {
+      "end_ns": 26848633,
+      "name": "flagmega_main_program_8",
+      "start_ns": 26844238
+    },
+    {
+      "end_ns": 26965332,
+      "name": "flagmega_main_program_9",
+      "start_ns": 26849121
+    },
+    {
+      "end_ns": 26971680,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 26967285
+    },
+    {
+      "end_ns": 26976074,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "start_ns": 26971680
+    },
+    {
+      "end_ns": 27130371,
+      "name": "flagmega_main_program_12",
+      "start_ns": 27027344
+    },
+    {
+      "end_ns": 27142090,
+      "name": "flagmega_main_program_13",
+      "start_ns": 27131836
+    },
+    {
+      "end_ns": 27224609,
+      "name": "flagmega_main_program_14",
+      "start_ns": 27192383
+    },
+    {
+      "end_ns": 27312500,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "start_ns": 27275879
+    },
+    {
+      "end_ns": 27393066,
+      "name": "flagmega_main_program_16",
+      "start_ns": 27360352
+    },
+    {
+      "end_ns": 27506836,
+      "name": "flagmega_main_program_17",
+      "start_ns": 27444824
+    },
+    {
+      "end_ns": 27569824,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "start_ns": 27537109
+    },
+    {
+      "end_ns": 27866211,
+      "name": "flagmega_main_program_19",
+      "start_ns": 27620605
+    },
+    {
+      "end_ns": 27872559,
+      "name": "flagmega_main_program_20",
+      "start_ns": 27868164
+    },
+    {
+      "end_ns": 27991211,
+      "name": "flagmega_main_program_21",
+      "start_ns": 27873047
+    },
+    {
+      "end_ns": 27995605,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "start_ns": 27993164
+    },
+    {
+      "end_ns": 27999512,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 27996094
+    },
+    {
+      "end_ns": 28134766,
+      "name": "flagmega_main_program_2",
+      "start_ns": 28045410
+    },
+    {
+      "end_ns": 28197266,
+      "name": "flagmega_main_program_3",
+      "start_ns": 28135742
+    },
+    {
+      "end_ns": 28255371,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 28222656
+    },
+    {
+      "end_ns": 28351563,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 28311035
+    },
+    {
+      "end_ns": 28464355,
+      "name": "flagmega_main_program_5",
+      "start_ns": 28398438
+    },
+    {
+      "end_ns": 28524902,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 28485352
+    },
+    {
+      "end_ns": 28827148,
+      "name": "flagmega_main_program_7",
+      "start_ns": 28581543
+    },
+    {
+      "end_ns": 28833008,
+      "name": "flagmega_main_program_8",
+      "start_ns": 28828613
+    },
+    {
+      "end_ns": 28949707,
+      "name": "flagmega_main_program_9",
+      "start_ns": 28833496
+    },
+    {
+      "end_ns": 28954102,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 28951660
+    },
+    {
+      "end_ns": 28963867,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 28954590
+    },
+    {
+      "end_ns": 29108398,
+      "name": "flagmega_main_program_2",
+      "start_ns": 29018555
+    },
+    {
+      "end_ns": 29169922,
+      "name": "flagmega_main_program_3",
+      "start_ns": 29109863
+    },
+    {
+      "end_ns": 29225586,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 29192871
+    },
+    {
+      "end_ns": 29321289,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 29281250
+    },
+    {
+      "end_ns": 29435059,
+      "name": "flagmega_main_program_5",
+      "start_ns": 29367676
+    },
+    {
+      "end_ns": 29541016,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 29455566
+    },
+    {
+      "end_ns": 29844727,
+      "name": "flagmega_main_program_7",
+      "start_ns": 29599121
+    },
+    {
+      "end_ns": 29851074,
+      "name": "flagmega_main_program_8",
+      "start_ns": 29846191
+    },
+    {
+      "end_ns": 29967773,
+      "name": "flagmega_main_program_9",
+      "start_ns": 29851563
+    },
+    {
+      "end_ns": 29971680,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 29969238
+    },
+    {
+      "end_ns": 29986816,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 29972168
+    },
+    {
+      "end_ns": 30132813,
+      "name": "flagmega_main_program_2",
+      "start_ns": 30041992
+    },
+    {
+      "end_ns": 30192871,
+      "name": "flagmega_main_program_3",
+      "start_ns": 30133789
+    },
+    {
+      "end_ns": 30249512,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 30217285
+    },
+    {
+      "end_ns": 30344727,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 30304688
+    },
+    {
+      "end_ns": 30458984,
+      "name": "flagmega_main_program_5",
+      "start_ns": 30392578
+    },
+    {
+      "end_ns": 30519531,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 30479492
+    },
+    {
+      "end_ns": 30821777,
+      "name": "flagmega_main_program_7",
+      "start_ns": 30575684
+    },
+    {
+      "end_ns": 30827637,
+      "name": "flagmega_main_program_8",
+      "start_ns": 30823242
+    },
+    {
+      "end_ns": 30944336,
+      "name": "flagmega_main_program_9",
+      "start_ns": 30828125
+    },
+    {
+      "end_ns": 30948731,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 30946289
+    },
+    {
+      "end_ns": 30953613,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "start_ns": 30949219
+    },
+    {
+      "end_ns": 31105469,
+      "name": "flagmega_main_program_12",
+      "start_ns": 31004395
+    },
+    {
+      "end_ns": 31120117,
+      "name": "flagmega_main_program_13",
+      "start_ns": 31107422
+    },
+    {
+      "end_ns": 31202637,
+      "name": "flagmega_main_program_14",
+      "start_ns": 31170410
+    },
+    {
+      "end_ns": 31289551,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "start_ns": 31253906
+    },
+    {
+      "end_ns": 31368652,
+      "name": "flagmega_main_program_16",
+      "start_ns": 31336426
+    },
+    {
+      "end_ns": 31481934,
+      "name": "flagmega_main_program_17",
+      "start_ns": 31418945
+    },
+    {
+      "end_ns": 31541016,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "start_ns": 31507813
+    },
+    {
+      "end_ns": 31838379,
+      "name": "flagmega_main_program_19",
+      "start_ns": 31593262
+    },
+    {
+      "end_ns": 31844727,
+      "name": "flagmega_main_program_20",
+      "start_ns": 31840332
+    },
+    {
+      "end_ns": 31963379,
+      "name": "flagmega_main_program_21",
+      "start_ns": 31845215
+    },
+    {
+      "end_ns": 31967773,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "start_ns": 31964844
+    },
+    {
+      "end_ns": 31971680,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 31967773
+    },
+    {
+      "end_ns": 32107910,
+      "name": "flagmega_main_program_2",
+      "start_ns": 32017578
+    },
+    {
+      "end_ns": 32170410,
+      "name": "flagmega_main_program_3",
+      "start_ns": 32109375
+    },
+    {
+      "end_ns": 32227539,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 32195313
+    },
+    {
+      "end_ns": 32323731,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 32282227
+    },
+    {
+      "end_ns": 32435547,
+      "name": "flagmega_main_program_5",
+      "start_ns": 32370117
+    },
+    {
+      "end_ns": 32490723,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 32458496
+    },
+    {
+      "end_ns": 32800293,
+      "name": "flagmega_main_program_7",
+      "start_ns": 32554199
+    },
+    {
+      "end_ns": 32806152,
+      "name": "flagmega_main_program_8",
+      "start_ns": 32801758
+    },
+    {
+      "end_ns": 32922852,
+      "name": "flagmega_main_program_9",
+      "start_ns": 32806641
+    },
+    {
+      "end_ns": 32927246,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 32924316
+    },
+    {
+      "end_ns": 32941406,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 32927246
+    },
+    {
+      "end_ns": 33086914,
+      "name": "flagmega_main_program_2",
+      "start_ns": 32996094
+    },
+    {
+      "end_ns": 33146973,
+      "name": "flagmega_main_program_3",
+      "start_ns": 33087891
+    },
+    {
+      "end_ns": 33204102,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 33171875
+    },
+    {
+      "end_ns": 33300781,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 33259277
+    },
+    {
+      "end_ns": 33415527,
+      "name": "flagmega_main_program_5",
+      "start_ns": 33348633
+    },
+    {
+      "end_ns": 33469238,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 33437012
+    },
+    {
+      "end_ns": 33778809,
+      "name": "flagmega_main_program_7",
+      "start_ns": 33533203
+    },
+    {
+      "end_ns": 33785156,
+      "name": "flagmega_main_program_8",
+      "start_ns": 33780762
+    },
+    {
+      "end_ns": 33901855,
+      "name": "flagmega_main_program_9",
+      "start_ns": 33785645
+    },
+    {
+      "end_ns": 33905762,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 33903320
+    },
+    {
+      "end_ns": 33915527,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 33906250
+    },
+    {
+      "end_ns": 34070801,
+      "name": "flagmega_main_program_2",
+      "start_ns": 33971191
+    },
+    {
+      "end_ns": 34132324,
+      "name": "flagmega_main_program_3",
+      "start_ns": 34072266
+    },
+    {
+      "end_ns": 34189941,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 34156738
+    },
+    {
+      "end_ns": 34287109,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 34246094
+    },
+    {
+      "end_ns": 34399414,
+      "name": "flagmega_main_program_5",
+      "start_ns": 34333984
+    },
+    {
+      "end_ns": 34455566,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 34422363
+    },
+    {
+      "end_ns": 34765137,
+      "name": "flagmega_main_program_7",
+      "start_ns": 34519043
+    },
+    {
+      "end_ns": 34771484,
+      "name": "flagmega_main_program_8",
+      "start_ns": 34766602
+    },
+    {
+      "end_ns": 34888184,
+      "name": "flagmega_main_program_9",
+      "start_ns": 34771973
+    },
+    {
+      "end_ns": 34892090,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 34889648
+    },
+    {
+      "end_ns": 34901855,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "start_ns": 34892578
+    },
+    {
+      "end_ns": 35056152,
+      "name": "flagmega_main_program_12",
+      "start_ns": 34953125
+    },
+    {
+      "end_ns": 35069336,
+      "name": "flagmega_main_program_13",
+      "start_ns": 35057129
+    },
+    {
+      "end_ns": 35158691,
+      "name": "flagmega_main_program_14",
+      "start_ns": 35125488
+    },
+    {
+      "end_ns": 35246582,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "start_ns": 35209961
+    },
+    {
+      "end_ns": 35326172,
+      "name": "flagmega_main_program_16",
+      "start_ns": 35294434
+    },
+    {
+      "end_ns": 35440918,
+      "name": "flagmega_main_program_17",
+      "start_ns": 35376953
+    },
+    {
+      "end_ns": 35499512,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "start_ns": 35461426
+    },
+    {
+      "end_ns": 35798340,
+      "name": "flagmega_main_program_19",
+      "start_ns": 35551758
+    },
+    {
+      "end_ns": 35804688,
+      "name": "flagmega_main_program_20",
+      "start_ns": 35800293
+    },
+    {
+      "end_ns": 35921387,
+      "name": "flagmega_main_program_21",
+      "start_ns": 35804688
+    },
+    {
+      "end_ns": 35925293,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "start_ns": 35922852
+    },
+    {
+      "end_ns": 35929199,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 35925781
+    },
+    {
+      "end_ns": 36068848,
+      "name": "flagmega_main_program_2",
+      "start_ns": 35978516
+    },
+    {
+      "end_ns": 36129883,
+      "name": "flagmega_main_program_3",
+      "start_ns": 36069824
+    },
+    {
+      "end_ns": 36188477,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 36155762
+    },
+    {
+      "end_ns": 36283691,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 36243652
+    },
+    {
+      "end_ns": 36397461,
+      "name": "flagmega_main_program_5",
+      "start_ns": 36332031
+    },
+    {
+      "end_ns": 36452148,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 36419922
+    },
+    {
+      "end_ns": 36760742,
+      "name": "flagmega_main_program_7",
+      "start_ns": 36514648
+    },
+    {
+      "end_ns": 36767090,
+      "name": "flagmega_main_program_8",
+      "start_ns": 36762695
+    },
+    {
+      "end_ns": 36883789,
+      "name": "flagmega_main_program_9",
+      "start_ns": 36767578
+    },
+    {
+      "end_ns": 36887695,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 36885254
+    },
+    {
+      "end_ns": 36919922,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 36888184
+    },
+    {
+      "end_ns": 37088379,
+      "name": "flagmega_main_program_2",
+      "start_ns": 36994629
+    },
+    {
+      "end_ns": 37153320,
+      "name": "flagmega_main_program_3",
+      "start_ns": 37089844
+    },
+    {
+      "end_ns": 37211426,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 37178711
+    },
+    {
+      "end_ns": 37307617,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 37267090
+    },
+    {
+      "end_ns": 37422363,
+      "name": "flagmega_main_program_5",
+      "start_ns": 37356445
+    },
+    {
+      "end_ns": 37478027,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 37444824
+    },
+    {
+      "end_ns": 37790039,
+      "name": "flagmega_main_program_7",
+      "start_ns": 37543457
+    },
+    {
+      "end_ns": 37796387,
+      "name": "flagmega_main_program_8",
+      "start_ns": 37791504
+    },
+    {
+      "end_ns": 37913086,
+      "name": "flagmega_main_program_9",
+      "start_ns": 37796875
+    },
+    {
+      "end_ns": 37916992,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 37914551
+    },
+    {
+      "end_ns": 37935547,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 37917481
+    },
+    {
+      "end_ns": 38082031,
+      "name": "flagmega_main_program_2",
+      "start_ns": 37991211
+    },
+    {
+      "end_ns": 38143066,
+      "name": "flagmega_main_program_3",
+      "start_ns": 38083496
+    },
+    {
+      "end_ns": 38202148,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 38168945
+    },
+    {
+      "end_ns": 38297852,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 38257324
+    },
+    {
+      "end_ns": 38412598,
+      "name": "flagmega_main_program_5",
+      "start_ns": 38345703
+    },
+    {
+      "end_ns": 38467285,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 38434082
+    },
+    {
+      "end_ns": 38779297,
+      "name": "flagmega_main_program_7",
+      "start_ns": 38530273
+    },
+    {
+      "end_ns": 38785156,
+      "name": "flagmega_main_program_8",
+      "start_ns": 38780762
+    },
+    {
+      "end_ns": 38901855,
+      "name": "flagmega_main_program_9",
+      "start_ns": 38785645
+    },
+    {
+      "end_ns": 38906250,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 38903320
+    },
+    {
+      "end_ns": 38914063,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "start_ns": 38906738
+    },
+    {
+      "end_ns": 39068848,
+      "name": "flagmega_main_program_12",
+      "start_ns": 38966309
+    },
+    {
+      "end_ns": 39083008,
+      "name": "flagmega_main_program_13",
+      "start_ns": 39070313
+    },
+    {
+      "end_ns": 39166016,
+      "name": "flagmega_main_program_14",
+      "start_ns": 39133301
+    },
+    {
+      "end_ns": 39252441,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "start_ns": 39217773
+    },
+    {
+      "end_ns": 39333008,
+      "name": "flagmega_main_program_16",
+      "start_ns": 39300781
+    },
+    {
+      "end_ns": 39448731,
+      "name": "flagmega_main_program_17",
+      "start_ns": 39384766
+    },
+    {
+      "end_ns": 39504883,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "start_ns": 39467773
+    },
+    {
+      "end_ns": 39805176,
+      "name": "flagmega_main_program_19",
+      "start_ns": 39557617
+    },
+    {
+      "end_ns": 39811523,
+      "name": "flagmega_main_program_20",
+      "start_ns": 39806641
+    },
+    {
+      "end_ns": 39930176,
+      "name": "flagmega_main_program_21",
+      "start_ns": 39812012
+    },
+    {
+      "end_ns": 39934082,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "start_ns": 39931641
+    },
+    {
+      "end_ns": 39938477,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 39934570
+    },
+    {
+      "end_ns": 40074707,
+      "name": "flagmega_main_program_2",
+      "start_ns": 39983887
+    },
+    {
+      "end_ns": 40134766,
+      "name": "flagmega_main_program_3",
+      "start_ns": 40076172
+    },
+    {
+      "end_ns": 40193848,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 40161621
+    },
+    {
+      "end_ns": 40289551,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 40248535
+    },
+    {
+      "end_ns": 40403320,
+      "name": "flagmega_main_program_5",
+      "start_ns": 40336426
+    },
+    {
+      "end_ns": 40459473,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 40426270
+    },
+    {
+      "end_ns": 40771973,
+      "name": "flagmega_main_program_7",
+      "start_ns": 40523926
+    },
+    {
+      "end_ns": 40778320,
+      "name": "flagmega_main_program_8",
+      "start_ns": 40773438
+    },
+    {
+      "end_ns": 40895020,
+      "name": "flagmega_main_program_9",
+      "start_ns": 40778320
+    },
+    {
+      "end_ns": 40898926,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 40896484
+    },
+    {
+      "end_ns": 40913086,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 40899414
+    },
+    {
+      "end_ns": 41059570,
+      "name": "flagmega_main_program_2",
+      "start_ns": 40967773
+    },
+    {
+      "end_ns": 41119141,
+      "name": "flagmega_main_program_3",
+      "start_ns": 41061035
+    },
+    {
+      "end_ns": 41178711,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 41145508
+    },
+    {
+      "end_ns": 41275879,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 41233398
+    },
+    {
+      "end_ns": 41389160,
+      "name": "flagmega_main_program_5",
+      "start_ns": 41322754
+    },
+    {
+      "end_ns": 41451172,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 41417969
+    },
+    {
+      "end_ns": 41761231,
+      "name": "flagmega_main_program_7",
+      "start_ns": 41514160
+    },
+    {
+      "end_ns": 41767090,
+      "name": "flagmega_main_program_8",
+      "start_ns": 41762695
+    },
+    {
+      "end_ns": 41883789,
+      "name": "flagmega_main_program_9",
+      "start_ns": 41767578
+    },
+    {
+      "end_ns": 41888184,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 41885254
+    },
+    {
+      "end_ns": 41900391,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 41889648
+    },
+    {
+      "end_ns": 42045898,
+      "name": "flagmega_main_program_2",
+      "start_ns": 41955078
+    },
+    {
+      "end_ns": 42108398,
+      "name": "flagmega_main_program_3",
+      "start_ns": 42047363
+    },
+    {
+      "end_ns": 42163574,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 42131836
+    },
+    {
+      "end_ns": 42259766,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 42219238
+    },
+    {
+      "end_ns": 42375488,
+      "name": "flagmega_main_program_5",
+      "start_ns": 42307617
+    },
+    {
+      "end_ns": 42429199,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 42396484
+    },
+    {
+      "end_ns": 42737793,
+      "name": "flagmega_main_program_7",
+      "start_ns": 42484863
+    },
+    {
+      "end_ns": 42744141,
+      "name": "flagmega_main_program_8",
+      "start_ns": 42739746
+    },
+    {
+      "end_ns": 42860840,
+      "name": "flagmega_main_program_9",
+      "start_ns": 42744629
+    },
+    {
+      "end_ns": 42864746,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 42862305
+    },
+    {
+      "end_ns": 42873535,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "start_ns": 42865234
+    },
+    {
+      "end_ns": 43025879,
+      "name": "flagmega_main_program_12",
+      "start_ns": 42924316
+    },
+    {
+      "end_ns": 43040527,
+      "name": "flagmega_main_program_13",
+      "start_ns": 43027344
+    },
+    {
+      "end_ns": 43124512,
+      "name": "flagmega_main_program_14",
+      "start_ns": 43092285
+    },
+    {
+      "end_ns": 43211914,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "start_ns": 43175781
+    },
+    {
+      "end_ns": 43291992,
+      "name": "flagmega_main_program_16",
+      "start_ns": 43259277
+    },
+    {
+      "end_ns": 43405762,
+      "name": "flagmega_main_program_17",
+      "start_ns": 43342285
+    },
+    {
+      "end_ns": 43458008,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "start_ns": 43425781
+    },
+    {
+      "end_ns": 43762207,
+      "name": "flagmega_main_program_19",
+      "start_ns": 43516602
+    },
+    {
+      "end_ns": 43768066,
+      "name": "flagmega_main_program_20",
+      "start_ns": 43763672
+    },
+    {
+      "end_ns": 43884766,
+      "name": "flagmega_main_program_21",
+      "start_ns": 43769043
+    },
+    {
+      "end_ns": 43889160,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "start_ns": 43886231
+    },
+    {
+      "end_ns": 43893066,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 43889648
+    },
+    {
+      "end_ns": 44032227,
+      "name": "flagmega_main_program_2",
+      "start_ns": 43942383
+    },
+    {
+      "end_ns": 44093750,
+      "name": "flagmega_main_program_3",
+      "start_ns": 44033691
+    },
+    {
+      "end_ns": 44148926,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 44118164
+    },
+    {
+      "end_ns": 44245117,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 44204102
+    },
+    {
+      "end_ns": 44357910,
+      "name": "flagmega_main_program_5",
+      "start_ns": 44291992
+    },
+    {
+      "end_ns": 44412109,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 44379883
+    },
+    {
+      "end_ns": 44713379,
+      "name": "flagmega_main_program_7",
+      "start_ns": 44467285
+    },
+    {
+      "end_ns": 44719238,
+      "name": "flagmega_main_program_8",
+      "start_ns": 44715820
+    },
+    {
+      "end_ns": 44836426,
+      "name": "flagmega_main_program_9",
+      "start_ns": 44719727
+    },
+    {
+      "end_ns": 44840332,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 44837891
+    },
+    {
+      "end_ns": 44859375,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 44840820
+    },
+    {
+      "end_ns": 45005371,
+      "name": "flagmega_main_program_2",
+      "start_ns": 44914063
+    },
+    {
+      "end_ns": 45065430,
+      "name": "flagmega_main_program_3",
+      "start_ns": 45006348
+    },
+    {
+      "end_ns": 45121094,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 45088867
+    },
+    {
+      "end_ns": 45215820,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 45174805
+    },
+    {
+      "end_ns": 45330566,
+      "name": "flagmega_main_program_5",
+      "start_ns": 45262695
+    },
+    {
+      "end_ns": 45383301,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 45350586
+    },
+    {
+      "end_ns": 45684082,
+      "name": "flagmega_main_program_7",
+      "start_ns": 45437988
+    },
+    {
+      "end_ns": 45690430,
+      "name": "flagmega_main_program_8",
+      "start_ns": 45685547
+    },
+    {
+      "end_ns": 45807129,
+      "name": "flagmega_main_program_9",
+      "start_ns": 45690430
+    },
+    {
+      "end_ns": 45811035,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 45808105
+    },
+    {
+      "end_ns": 45829102,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 45811523
+    },
+    {
+      "end_ns": 45975098,
+      "name": "flagmega_main_program_2",
+      "start_ns": 45884277
+    },
+    {
+      "end_ns": 46035156,
+      "name": "flagmega_main_program_3",
+      "start_ns": 45976074
+    },
+    {
+      "end_ns": 46093750,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 46061035
+    },
+    {
+      "end_ns": 46188965,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 46148926
+    },
+    {
+      "end_ns": 46301270,
+      "name": "flagmega_main_program_5",
+      "start_ns": 46235840
+    },
+    {
+      "end_ns": 46356445,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 46323731
+    },
+    {
+      "end_ns": 46657715,
+      "name": "flagmega_main_program_7",
+      "start_ns": 46411621
+    },
+    {
+      "end_ns": 46664063,
+      "name": "flagmega_main_program_8",
+      "start_ns": 46659668
+    },
+    {
+      "end_ns": 46780762,
+      "name": "flagmega_main_program_9",
+      "start_ns": 46664551
+    },
+    {
+      "end_ns": 46784668,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 46782227
+    },
+    {
+      "end_ns": 46800293,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "start_ns": 46785156
+    },
+    {
+      "end_ns": 46951660,
+      "name": "flagmega_main_program_12",
+      "start_ns": 46850098
+    },
+    {
+      "end_ns": 46969238,
+      "name": "flagmega_main_program_13",
+      "start_ns": 46953125
+    },
+    {
+      "end_ns": 47051758,
+      "name": "flagmega_main_program_14",
+      "start_ns": 47020020
+    },
+    {
+      "end_ns": 47137207,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "start_ns": 47102539
+    },
+    {
+      "end_ns": 47217773,
+      "name": "flagmega_main_program_16",
+      "start_ns": 47185547
+    },
+    {
+      "end_ns": 47333496,
+      "name": "flagmega_main_program_17",
+      "start_ns": 47269043
+    },
+    {
+      "end_ns": 47385742,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "start_ns": 47353516
+    },
+    {
+      "end_ns": 47680664,
+      "name": "flagmega_main_program_19",
+      "start_ns": 47436035
+    },
+    {
+      "end_ns": 47687012,
+      "name": "flagmega_main_program_20",
+      "start_ns": 47682617
+    },
+    {
+      "end_ns": 47805664,
+      "name": "flagmega_main_program_21",
+      "start_ns": 47687500
+    },
+    {
+      "end_ns": 47810059,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "start_ns": 47807617
+    },
+    {
+      "end_ns": 47813965,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 47810059
+    },
+    {
+      "end_ns": 47957520,
+      "name": "flagmega_main_program_2",
+      "start_ns": 47867188
+    },
+    {
+      "end_ns": 48018555,
+      "name": "flagmega_main_program_3",
+      "start_ns": 47958984
+    },
+    {
+      "end_ns": 48075195,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 48043457
+    },
+    {
+      "end_ns": 48171387,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 48130859
+    },
+    {
+      "end_ns": 48282715,
+      "name": "flagmega_main_program_5",
+      "start_ns": 48217285
+    },
+    {
+      "end_ns": 48336914,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 48305176
+    },
+    {
+      "end_ns": 48636231,
+      "name": "flagmega_main_program_7",
+      "start_ns": 48391602
+    },
+    {
+      "end_ns": 48642578,
+      "name": "flagmega_main_program_8",
+      "start_ns": 48637695
+    },
+    {
+      "end_ns": 48759277,
+      "name": "flagmega_main_program_9",
+      "start_ns": 48643066
+    },
+    {
+      "end_ns": 48763184,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 48760742
+    },
+    {
+      "end_ns": 48784180,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 48763672
+    },
+    {
+      "end_ns": 48930176,
+      "name": "flagmega_main_program_2",
+      "start_ns": 48839355
+    },
+    {
+      "end_ns": 48991699,
+      "name": "flagmega_main_program_3",
+      "start_ns": 48931152
+    },
+    {
+      "end_ns": 49046387,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 49014648
+    },
+    {
+      "end_ns": 49141113,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 49101074
+    },
+    {
+      "end_ns": 49256836,
+      "name": "flagmega_main_program_5",
+      "start_ns": 49188477
+    },
+    {
+      "end_ns": 49307617,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 49275391
+    },
+    {
+      "end_ns": 49606934,
+      "name": "flagmega_main_program_7",
+      "start_ns": 49362793
+    },
+    {
+      "end_ns": 49613281,
+      "name": "flagmega_main_program_8",
+      "start_ns": 49608398
+    },
+    {
+      "end_ns": 49729981,
+      "name": "flagmega_main_program_9",
+      "start_ns": 49613770
+    },
+    {
+      "end_ns": 49733887,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 49731445
+    },
+    {
+      "end_ns": 49754395,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 49734375
+    },
+    {
+      "end_ns": 49900879,
+      "name": "flagmega_main_program_2",
+      "start_ns": 49809570
+    },
+    {
+      "end_ns": 49963379,
+      "name": "flagmega_main_program_3",
+      "start_ns": 49902344
+    },
+    {
+      "end_ns": 50019531,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 49986816
+    },
+    {
+      "end_ns": 50114746,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 50074219
+    },
+    {
+      "end_ns": 50232422,
+      "name": "flagmega_main_program_5",
+      "start_ns": 50161133
+    },
+    {
+      "end_ns": 50285156,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 50252930
+    },
+    {
+      "end_ns": 50584961,
+      "name": "flagmega_main_program_7",
+      "start_ns": 50340332
+    },
+    {
+      "end_ns": 50591309,
+      "name": "flagmega_main_program_8",
+      "start_ns": 50586426
+    },
+    {
+      "end_ns": 50708008,
+      "name": "flagmega_main_program_9",
+      "start_ns": 50591309
+    },
+    {
+      "end_ns": 50711914,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 50709473
+    },
+    {
+      "end_ns": 50730469,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "start_ns": 50712402
+    },
+    {
+      "end_ns": 50883789,
+      "name": "flagmega_main_program_12",
+      "start_ns": 50782227
+    },
+    {
+      "end_ns": 50899414,
+      "name": "flagmega_main_program_13",
+      "start_ns": 50885254
+    },
+    {
+      "end_ns": 50982422,
+      "name": "flagmega_main_program_14",
+      "start_ns": 50949707
+    },
+    {
+      "end_ns": 51069336,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "start_ns": 51033203
+    },
+    {
+      "end_ns": 51148438,
+      "name": "flagmega_main_program_16",
+      "start_ns": 51116699
+    },
+    {
+      "end_ns": 51261719,
+      "name": "flagmega_main_program_17",
+      "start_ns": 51199219
+    },
+    {
+      "end_ns": 51320313,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "start_ns": 51287109
+    },
+    {
+      "end_ns": 51616211,
+      "name": "flagmega_main_program_19",
+      "start_ns": 51370605
+    },
+    {
+      "end_ns": 51622070,
+      "name": "flagmega_main_program_20",
+      "start_ns": 51617676
+    },
+    {
+      "end_ns": 51741211,
+      "name": "flagmega_main_program_21",
+      "start_ns": 51622559
+    },
+    {
+      "end_ns": 51745117,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "start_ns": 51742676
+    },
+    {
+      "end_ns": 51751953,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 51745605
+    },
+    {
+      "end_ns": 51897461,
+      "name": "flagmega_main_program_2",
+      "start_ns": 51808105
+    },
+    {
+      "end_ns": 51959961,
+      "name": "flagmega_main_program_3",
+      "start_ns": 51898926
+    },
+    {
+      "end_ns": 52027344,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 51986328
+    },
+    {
+      "end_ns": 52126953,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 52085938
+    },
+    {
+      "end_ns": 52241699,
+      "name": "flagmega_main_program_5",
+      "start_ns": 52174316
+    },
+    {
+      "end_ns": 52294434,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 52261719
+    },
+    {
+      "end_ns": 52596191,
+      "name": "flagmega_main_program_7",
+      "start_ns": 52350586
+    },
+    {
+      "end_ns": 52602051,
+      "name": "flagmega_main_program_8",
+      "start_ns": 52597656
+    },
+    {
+      "end_ns": 52718750,
+      "name": "flagmega_main_program_9",
+      "start_ns": 52602539
+    },
+    {
+      "end_ns": 52723145,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 52720215
+    },
+    {
+      "end_ns": 52753418,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 52723633
+    },
+    {
+      "end_ns": 52897949,
+      "name": "flagmega_main_program_2",
+      "start_ns": 52808105
+    },
+    {
+      "end_ns": 52959473,
+      "name": "flagmega_main_program_3",
+      "start_ns": 52899414
+    },
+    {
+      "end_ns": 53015625,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 52983887
+    },
+    {
+      "end_ns": 53140625,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 53092773
+    },
+    {
+      "end_ns": 53264648,
+      "name": "flagmega_main_program_5",
+      "start_ns": 53197266
+    },
+    {
+      "end_ns": 53320313,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 53287598
+    },
+    {
+      "end_ns": 53621094,
+      "name": "flagmega_main_program_7",
+      "start_ns": 53376465
+    },
+    {
+      "end_ns": 53626953,
+      "name": "flagmega_main_program_8",
+      "start_ns": 53622559
+    },
+    {
+      "end_ns": 53744141,
+      "name": "flagmega_main_program_9",
+      "start_ns": 53627441
+    },
+    {
+      "end_ns": 53748047,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 53745605
+    },
+    {
+      "end_ns": 53769043,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 53748535
+    },
+    {
+      "end_ns": 53915039,
+      "name": "flagmega_main_program_2",
+      "start_ns": 53824219
+    },
+    {
+      "end_ns": 53976563,
+      "name": "flagmega_main_program_3",
+      "start_ns": 53916016
+    },
+    {
+      "end_ns": 54037598,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 54001465
+    },
+    {
+      "end_ns": 54132813,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 54092285
+    },
+    {
+      "end_ns": 54244629,
+      "name": "flagmega_main_program_5",
+      "start_ns": 54179688
+    },
+    {
+      "end_ns": 54298340,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 54267090
+    },
+    {
+      "end_ns": 54600098,
+      "name": "flagmega_main_program_7",
+      "start_ns": 54354981
+    },
+    {
+      "end_ns": 54605957,
+      "name": "flagmega_main_program_8",
+      "start_ns": 54601563
+    },
+    {
+      "end_ns": 54722656,
+      "name": "flagmega_main_program_9",
+      "start_ns": 54606445
+    },
+    {
+      "end_ns": 54727051,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 54724121
+    },
+    {
+      "end_ns": 54742676,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "start_ns": 54727539
+    },
+    {
+      "end_ns": 54896973,
+      "name": "flagmega_main_program_12",
+      "start_ns": 54794434
+    },
+    {
+      "end_ns": 54910156,
+      "name": "flagmega_main_program_13",
+      "start_ns": 54898438
+    },
+    {
+      "end_ns": 54994141,
+      "name": "flagmega_main_program_14",
+      "start_ns": 54961426
+    },
+    {
+      "end_ns": 55080078,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "start_ns": 55045410
+    },
+    {
+      "end_ns": 55161621,
+      "name": "flagmega_main_program_16",
+      "start_ns": 55128418
+    },
+    {
+      "end_ns": 55273926,
+      "name": "flagmega_main_program_17",
+      "start_ns": 55211426
+    },
+    {
+      "end_ns": 55328125,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "start_ns": 55295410
+    },
+    {
+      "end_ns": 55624023,
+      "name": "flagmega_main_program_19",
+      "start_ns": 55378906
+    },
+    {
+      "end_ns": 55630371,
+      "name": "flagmega_main_program_20",
+      "start_ns": 55625488
+    },
+    {
+      "end_ns": 55749023,
+      "name": "flagmega_main_program_21",
+      "start_ns": 55630371
+    },
+    {
+      "end_ns": 55752930,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "start_ns": 55750488
+    },
+    {
+      "end_ns": 55756348,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 55753418
+    },
+    {
+      "end_ns": 55902344,
+      "name": "flagmega_main_program_2",
+      "start_ns": 55812012
+    },
+    {
+      "end_ns": 55964844,
+      "name": "flagmega_main_program_3",
+      "start_ns": 55903809
+    },
+    {
+      "end_ns": 56020996,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 55988770
+    },
+    {
+      "end_ns": 56115723,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 56075195
+    },
+    {
+      "end_ns": 56229004,
+      "name": "flagmega_main_program_5",
+      "start_ns": 56163574
+    },
+    {
+      "end_ns": 56283203,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 56251465
+    },
+    {
+      "end_ns": 56582520,
+      "name": "flagmega_main_program_7",
+      "start_ns": 56337891
+    },
+    {
+      "end_ns": 56588379,
+      "name": "flagmega_main_program_8",
+      "start_ns": 56583984
+    },
+    {
+      "end_ns": 56705566,
+      "name": "flagmega_main_program_9",
+      "start_ns": 56588867
+    },
+    {
+      "end_ns": 56709473,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 56706543
+    },
+    {
+      "end_ns": 56729492,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 56709961
+    },
+    {
+      "end_ns": 56874512,
+      "name": "flagmega_main_program_2",
+      "start_ns": 56784180
+    },
+    {
+      "end_ns": 56935547,
+      "name": "flagmega_main_program_3",
+      "start_ns": 56875488
+    },
+    {
+      "end_ns": 56993652,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 56960449
+    },
+    {
+      "end_ns": 57089355,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 57048340
+    },
+    {
+      "end_ns": 57204102,
+      "name": "flagmega_main_program_5",
+      "start_ns": 57136231
+    },
+    {
+      "end_ns": 57256348,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 57224121
+    },
+    {
+      "end_ns": 57557129,
+      "name": "flagmega_main_program_7",
+      "start_ns": 57311035
+    },
+    {
+      "end_ns": 57563477,
+      "name": "flagmega_main_program_8",
+      "start_ns": 57559082
+    },
+    {
+      "end_ns": 57680176,
+      "name": "flagmega_main_program_9",
+      "start_ns": 57563965
+    },
+    {
+      "end_ns": 57684082,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 57681641
+    },
+    {
+      "end_ns": 57700195,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 57684570
+    },
+    {
+      "end_ns": 57845215,
+      "name": "flagmega_main_program_2",
+      "start_ns": 57754883
+    },
+    {
+      "end_ns": 57906250,
+      "name": "flagmega_main_program_3",
+      "start_ns": 57847168
+    },
+    {
+      "end_ns": 57962402,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 57929199
+    },
+    {
+      "end_ns": 58060059,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 58018555
+    },
+    {
+      "end_ns": 58170898,
+      "name": "flagmega_main_program_5",
+      "start_ns": 58105469
+    },
+    {
+      "end_ns": 58226074,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 58193359
+    },
+    {
+      "end_ns": 58527832,
+      "name": "flagmega_main_program_7",
+      "start_ns": 58281738
+    },
+    {
+      "end_ns": 58534180,
+      "name": "flagmega_main_program_8",
+      "start_ns": 58529785
+    },
+    {
+      "end_ns": 58650879,
+      "name": "flagmega_main_program_9",
+      "start_ns": 58534668
+    },
+    {
+      "end_ns": 58655273,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 58652344
+    },
+    {
+      "end_ns": 58672363,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "start_ns": 58655273
+    },
+    {
+      "end_ns": 58825195,
+      "name": "flagmega_main_program_12",
+      "start_ns": 58723145
+    },
+    {
+      "end_ns": 58839844,
+      "name": "flagmega_main_program_13",
+      "start_ns": 58826660
+    },
+    {
+      "end_ns": 58923828,
+      "name": "flagmega_main_program_14",
+      "start_ns": 58891113
+    },
+    {
+      "end_ns": 59010254,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "start_ns": 58974121
+    },
+    {
+      "end_ns": 59090332,
+      "name": "flagmega_main_program_16",
+      "start_ns": 59057617
+    },
+    {
+      "end_ns": 59205078,
+      "name": "flagmega_main_program_17",
+      "start_ns": 59141113
+    },
+    {
+      "end_ns": 59280762,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "start_ns": 59224609
+    },
+    {
+      "end_ns": 59578613,
+      "name": "flagmega_main_program_19",
+      "start_ns": 59332520
+    },
+    {
+      "end_ns": 59584961,
+      "name": "flagmega_main_program_20",
+      "start_ns": 59580566
+    },
+    {
+      "end_ns": 59703613,
+      "name": "flagmega_main_program_21",
+      "start_ns": 59585449
+    },
+    {
+      "end_ns": 59707520,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "start_ns": 59705078
+    },
+    {
+      "end_ns": 59734863,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 59708008
+    },
+    {
+      "end_ns": 59881836,
+      "name": "flagmega_main_program_2",
+      "start_ns": 59790527
+    },
+    {
+      "end_ns": 59942383,
+      "name": "flagmega_main_program_3",
+      "start_ns": 59882813
+    },
+    {
+      "end_ns": 60001465,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 59968750
+    },
+    {
+      "end_ns": 60097656,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 60057129
+    },
+    {
+      "end_ns": 60213379,
+      "name": "flagmega_main_program_5",
+      "start_ns": 60145996
+    },
+    {
+      "end_ns": 60267578,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 60234375
+    },
+    {
+      "end_ns": 60567871,
+      "name": "flagmega_main_program_7",
+      "start_ns": 60323242
+    },
+    {
+      "end_ns": 60574219,
+      "name": "flagmega_main_program_8",
+      "start_ns": 60569824
+    },
+    {
+      "end_ns": 60692871,
+      "name": "flagmega_main_program_9",
+      "start_ns": 60574707
+    },
+    {
+      "end_ns": 60696777,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 60694336
+    },
+    {
+      "end_ns": 60726563,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 60697266
+    },
+    {
+      "end_ns": 60871094,
+      "name": "flagmega_main_program_2",
+      "start_ns": 60781250
+    },
+    {
+      "end_ns": 60932617,
+      "name": "flagmega_main_program_3",
+      "start_ns": 60872070
+    },
+    {
+      "end_ns": 60988770,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 60956543
+    },
+    {
+      "end_ns": 61083984,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 61043945
+    },
+    {
+      "end_ns": 61198731,
+      "name": "flagmega_main_program_5",
+      "start_ns": 61131836
+    },
+    {
+      "end_ns": 61251465,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 61218750
+    },
+    {
+      "end_ns": 61552734,
+      "name": "flagmega_main_program_7",
+      "start_ns": 61307129
+    },
+    {
+      "end_ns": 61559082,
+      "name": "flagmega_main_program_8",
+      "start_ns": 61554688
+    },
+    {
+      "end_ns": 61675781,
+      "name": "flagmega_main_program_9",
+      "start_ns": 61559570
+    },
+    {
+      "end_ns": 61680176,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 61677246
+    },
+    {
+      "end_ns": 61697266,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "start_ns": 61680176
+    },
+    {
+      "end_ns": 61843750,
+      "name": "flagmega_main_program_2",
+      "start_ns": 61752441
+    },
+    {
+      "end_ns": 61905273,
+      "name": "flagmega_main_program_3",
+      "start_ns": 61845215
+    },
+    {
+      "end_ns": 61961914,
+      "name": "flagmega_main_program_6_prep_fused",
+      "start_ns": 61928711
+    },
+    {
+      "end_ns": 62057617,
+      "name": "flagmega_main_program_6_core_fused",
+      "start_ns": 62017578
+    },
+    {
+      "end_ns": 62170410,
+      "name": "flagmega_main_program_5",
+      "start_ns": 62104981
+    },
+    {
+      "end_ns": 62224609,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "start_ns": 62192383
+    },
+    {
+      "end_ns": 62523926,
+      "name": "flagmega_main_program_7",
+      "start_ns": 62279297
+    },
+    {
+      "end_ns": 62529785,
+      "name": "flagmega_main_program_8",
+      "start_ns": 62525391
+    },
+    {
+      "end_ns": 62646484,
+      "name": "flagmega_main_program_9",
+      "start_ns": 62530273
+    },
+    {
+      "end_ns": 62650879,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "start_ns": 62647949
+    },
+    {
+      "end_ns": 62663574,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "start_ns": 62651855
+    },
+    {
+      "end_ns": 62816406,
+      "name": "flagmega_main_program_12",
+      "start_ns": 62713867
+    },
+    {
+      "end_ns": 62834473,
+      "name": "flagmega_main_program_13",
+      "start_ns": 62817871
+    },
+    {
+      "end_ns": 62916992,
+      "name": "flagmega_main_program_14",
+      "start_ns": 62884766
+    },
+    {
+      "end_ns": 63002930,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "start_ns": 62967773
+    },
+    {
+      "end_ns": 63084961,
+      "name": "flagmega_main_gqa_advance_seq",
+      "start_ns": 63051270
+    },
+    {
+      "end_ns": 63167969,
+      "name": "flagmega_main_program_16",
+      "start_ns": 63135254
+    },
+    {
+      "end_ns": 63281250,
+      "name": "flagmega_main_program_17",
+      "start_ns": 63217773
+    },
+    {
+      "end_ns": 63333496,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "start_ns": 63301270
+    },
+    {
+      "end_ns": 63629395,
+      "name": "flagmega_main_program_19",
+      "start_ns": 63384766
+    },
+    {
+      "end_ns": 63635742,
+      "name": "flagmega_main_program_20",
+      "start_ns": 63631348
+    },
+    {
+      "end_ns": 63752441,
+      "name": "flagmega_main_program_21",
+      "start_ns": 63636231
+    },
+    {
+      "end_ns": 63756836,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "start_ns": 63753906
+    },
+    {
+      "end_ns": 63780762,
+      "name": "flagmega_main_program_1_norm_apply_q8",
+      "start_ns": 63756836
+    },
+    {
+      "end_ns": 65472656,
+      "name": "flagmega_main_program_24",
+      "start_ns": 63809082
+    },
+    {
+      "end_ns": 65480957,
+      "name": "flagmega_main_program_25_partials",
+      "start_ns": 65474609
+    },
+    {
+      "end_ns": 65485352,
+      "name": "flagmega_main_program_25_finalize",
+      "start_ns": 65481445
+    }
+  ],
+  "schema": "flagmega.graph-trace/v1",
+  "step": 1,
+  "steps": 1,
+  "window_ns": [
+    0,
+    65485352
+  ]
+}

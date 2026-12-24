@@ -1,0 +1,352 @@
+{
+  "cohort": "qwen3.8-27b-iq4-rtx5060ti-triton-tle-mtp1-5: NVIDIA GeForce RTX 5060 Ti, decode batch 1; batch-1 greedy speculative MTP decode sweep over mtp=1..5 (k in {1,2,3,4,5} built-in blk.64 NextN draft tokens/step, batched T=k+1 in {2,3,4,5,6} target verification rows/step) generating 128 output tokens after 32-token shared prompt prefill (127 timed host-visible tokens, including draft proposals, batched target verify, greedy prefix acceptance, state commit, draft KV sync, and host readback, excluding load/JIT/CUDA-graph capture/warmup/prefill); per-k physical DRAM weight bandwidth utilization BW_util(k)(%) = 100 * (14298102272 + k * 901145248) / ((step_ms(k) * 1e-3) * 448e9) on RTX 5060 Ti 16GB (448 GB/s GDDR7 peak); primary run value = min_{k in 1..5} BW_util(k) (so >=90.0% proves ALL mtp=1..5 reach >=90.0% physical DRAM BW), runs_ms = mean_{k in 1..5} (elapsed_ms(k) / 127) (harmonic-mean tok/s across mtp=1..5), and candidate gate additionally requires FlagMega tok/s(k) > llama.cpp tok/s(k) for every k in 1..5",
+  "frameworks": [
+    "FlagMega",
+    "llama.cpp@aa631e0",
+    "strata@379f0950"
+  ],
+  "group_by": "scenario",
+  "kind": "bar",
+  "metric": "Decode throughput",
+  "provenance": [
+    {
+      "path": "../snapshots/state-63caad41b350.json",
+      "sha256": "63caad41b350033f26753d3aac8dfe7f8e7d4e7ebb549847f96aee985374e18c"
+    },
+    {
+      "path": "../data/comparison-scenarios.json",
+      "sha256": "6e6ee2e72bd8c00b1102fe5bb22ac71b620e333d421773eea67da551e71a02cb"
+    }
+  ],
+  "rows": [
+    {
+      "derivation": {
+        "kind": "throughput",
+        "runs_ms": [
+          15.672525798425198,
+          15.664047311811023,
+          15.647562237795276
+        ],
+        "scenario": "mtp=1",
+        "scenario_runs_ms": [
+          19.82275457480315,
+          19.823033039370078,
+          19.825534244094488
+        ],
+        "source_metric": "bandwidth_utilization",
+        "source_unit": "%",
+        "source_value": 90.04766943124497,
+        "statistic": "median",
+        "tokens_per_step": 1.0
+      },
+      "label": "FlagMega",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "scenario": "mtp=1",
+      "status": "measured",
+      "value": 50.44636701224896
+    },
+    {
+      "derivation": {
+        "kind": "throughput",
+        "runs_ms": [
+          19.861390092913386,
+          19.862870341732286,
+          19.838318370078742
+        ],
+        "scenario": "mtp=1",
+        "scenario_runs_ms": [
+          23.217277125984253,
+          23.217985716535434,
+          23.21788703937008
+        ],
+        "source_metric": "bandwidth_utilization",
+        "source_unit": "%",
+        "source_value": 81.40055463880309,
+        "statistic": "median",
+        "tokens_per_step": 1.0
+      },
+      "label": "llama.cpp@aa631e0",
+      "measurement_ids": [
+        "sota_e2e-bdb369"
+      ],
+      "scenario": "mtp=1",
+      "status": "measured",
+      "value": 43.07024141793442
+    },
+    {
+      "label": "strata@379f0950",
+      "reason": "strata@379f0950 E2E unsupported on qwen35 (exit 2): strata generate: --native requires --ple-gguf (the PLE key is native too), and no shard of the model holds per_layer_token_embd.weight",
+      "scenario": "mtp=1",
+      "value": null
+    },
+    {
+      "derivation": {
+        "kind": "throughput",
+        "runs_ms": [
+          15.672525798425198,
+          15.664047311811023,
+          15.647562237795276
+        ],
+        "scenario": "mtp=2",
+        "scenario_runs_ms": [
+          15.956846039370078,
+          15.957273283464566,
+          15.95939883464567
+        ],
+        "source_metric": "bandwidth_utilization",
+        "source_unit": "%",
+        "source_value": 90.04766943124497,
+        "statistic": "median",
+        "tokens_per_step": 1.0
+      },
+      "label": "FlagMega",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "scenario": "mtp=2",
+      "status": "measured",
+      "value": 62.667348126213504
+    },
+    {
+      "derivation": {
+        "kind": "throughput",
+        "runs_ms": [
+          19.861390092913386,
+          19.862870341732286,
+          19.838318370078742
+        ],
+        "scenario": "mtp=2",
+        "scenario_runs_ms": [
+          19.663176874015747,
+          19.666048622047242,
+          19.664727700787402
+        ],
+        "source_metric": "bandwidth_utilization",
+        "source_unit": "%",
+        "source_value": 81.40055463880309,
+        "statistic": "median",
+        "tokens_per_step": 1.0
+      },
+      "label": "llama.cpp@aa631e0",
+      "measurement_ids": [
+        "sota_e2e-bdb369"
+      ],
+      "scenario": "mtp=2",
+      "status": "measured",
+      "value": 50.852471247794526
+    },
+    {
+      "label": "strata@379f0950",
+      "reason": "strata@379f0950 E2E unsupported on qwen35 (exit 2): strata generate: --native requires --ple-gguf (the PLE key is native too), and no shard of the model holds per_layer_token_embd.weight",
+      "scenario": "mtp=2",
+      "value": null
+    },
+    {
+      "derivation": {
+        "kind": "throughput",
+        "runs_ms": [
+          15.672525798425198,
+          15.664047311811023,
+          15.647562237795276
+        ],
+        "scenario": "mtp=3",
+        "scenario_runs_ms": [
+          14.765482622047244,
+          14.697517992125984,
+          14.689087511811024
+        ],
+        "source_metric": "bandwidth_utilization",
+        "source_unit": "%",
+        "source_value": 90.04766943124497,
+        "statistic": "median",
+        "tokens_per_step": 1.0
+      },
+      "label": "FlagMega",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "scenario": "mtp=3",
+      "status": "measured",
+      "value": 68.03869881538759
+    },
+    {
+      "derivation": {
+        "kind": "throughput",
+        "runs_ms": [
+          19.861390092913386,
+          19.862870341732286,
+          19.838318370078742
+        ],
+        "scenario": "mtp=3",
+        "scenario_runs_ms": [
+          19.794357984251967,
+          19.795890125984254,
+          19.7941682992126
+        ],
+        "source_metric": "bandwidth_utilization",
+        "source_unit": "%",
+        "source_value": 81.40055463880309,
+        "statistic": "median",
+        "tokens_per_step": 1.0
+      },
+      "label": "llama.cpp@aa631e0",
+      "measurement_ids": [
+        "sota_e2e-bdb369"
+      ],
+      "scenario": "mtp=3",
+      "status": "measured",
+      "value": 50.519446035864455
+    },
+    {
+      "label": "strata@379f0950",
+      "reason": "strata@379f0950 E2E unsupported on qwen35 (exit 2): strata generate: --native requires --ple-gguf (the PLE key is native too), and no shard of the model holds per_layer_token_embd.weight",
+      "scenario": "mtp=3",
+      "value": null
+    },
+    {
+      "derivation": {
+        "kind": "throughput",
+        "runs_ms": [
+          15.672525798425198,
+          15.664047311811023,
+          15.647562237795276
+        ],
+        "scenario": "mtp=4",
+        "scenario_runs_ms": [
+          14.254752889763779,
+          14.253714157480315,
+          14.183977464566928
+        ],
+        "source_metric": "bandwidth_utilization",
+        "source_unit": "%",
+        "source_value": 90.04766943124497,
+        "statistic": "median",
+        "tokens_per_step": 1.0
+      },
+      "label": "FlagMega",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "scenario": "mtp=4",
+      "status": "measured",
+      "value": 70.15715265169692
+    },
+    {
+      "derivation": {
+        "kind": "throughput",
+        "runs_ms": [
+          19.861390092913386,
+          19.862870341732286,
+          19.838318370078742
+        ],
+        "scenario": "mtp=4",
+        "scenario_runs_ms": [
+          15.848935228346456,
+          15.848672307086614,
+          15.730224913385827
+        ],
+        "source_metric": "bandwidth_utilization",
+        "source_unit": "%",
+        "source_value": 81.40055463880309,
+        "statistic": "median",
+        "tokens_per_step": 1.0
+      },
+      "label": "llama.cpp@aa631e0",
+      "measurement_ids": [
+        "sota_e2e-bdb369"
+      ],
+      "scenario": "mtp=4",
+      "status": "measured",
+      "value": 63.096768020931165
+    },
+    {
+      "label": "strata@379f0950",
+      "reason": "strata@379f0950 E2E unsupported on qwen35 (exit 2): strata generate: --native requires --ple-gguf (the PLE key is native too), and no shard of the model holds per_layer_token_embd.weight",
+      "scenario": "mtp=4",
+      "value": null
+    },
+    {
+      "derivation": {
+        "kind": "throughput",
+        "runs_ms": [
+          15.672525798425198,
+          15.664047311811023,
+          15.647562237795276
+        ],
+        "scenario": "mtp=5",
+        "scenario_runs_ms": [
+          13.562792866141733,
+          13.588698086614173,
+          13.579813133858268
+        ],
+        "source_metric": "bandwidth_utilization",
+        "source_unit": "%",
+        "source_value": 90.04766943124497,
+        "statistic": "median",
+        "tokens_per_step": 1.0
+      },
+      "label": "FlagMega",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "scenario": "mtp=5",
+      "status": "measured",
+      "value": 73.63871580137732
+    },
+    {
+      "derivation": {
+        "kind": "throughput",
+        "runs_ms": [
+          19.861390092913386,
+          19.862870341732286,
+          19.838318370078742
+        ],
+        "scenario": "mtp=5",
+        "scenario_runs_ms": [
+          20.783203251968505,
+          20.785754937007873,
+          20.784583897637795
+        ],
+        "source_metric": "bandwidth_utilization",
+        "source_unit": "%",
+        "source_value": 81.40055463880309,
+        "statistic": "median",
+        "tokens_per_step": 1.0
+      },
+      "label": "llama.cpp@aa631e0",
+      "measurement_ids": [
+        "sota_e2e-bdb369"
+      ],
+      "scenario": "mtp=5",
+      "status": "measured",
+      "value": 48.112582138998306
+    },
+    {
+      "label": "strata@379f0950",
+      "reason": "strata@379f0950 E2E unsupported on qwen35 (exit 2): strata generate: --native requires --ple-gguf (the PLE key is native too), and no shard of the model holds per_layer_token_embd.weight",
+      "scenario": "mtp=5",
+      "value": null
+    }
+  ],
+  "scenarios": [
+    "mtp=1",
+    "mtp=2",
+    "mtp=3",
+    "mtp=4",
+    "mtp=5"
+  ],
+  "schema_version": 1,
+  "synthetic": false,
+  "template_binding": {
+    "renderer_sha256": "f1de90a788607eb08988c2a8057d29238cb46e23ce794c4a38f7f7ab75e8bf6b",
+    "sha256": "e402651ccb10a784c9c636ac5655def7661114c82e98485bc3121182ca4e3ecf",
+    "source": "package",
+    "template_id": "backends"
+  },
+  "title": "Backend comparison",
+  "uncertainty_method": "Each bar is the recorded statistic of one verified measurement converted to tokens/s; no interval is drawn",
+  "unit": "tokens/s",
+  "x_axis": "MTP depth"
+}

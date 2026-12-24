@@ -1,0 +1,51 @@
+{
+  "cohort": "qwen3.8-27b-iq4-rtx5060ti-triton-tle-mtp1-5: NVIDIA GeForce RTX 5060 Ti, decode batch 1; batch-1 greedy speculative MTP decode sweep over mtp=1..5 (k in {1,2,3,4,5} built-in blk.64 NextN draft tokens/step, batched T=k+1 in {2,3,4,5,6} target verification rows/step) generating 128 output tokens after 32-token shared prompt prefill (127 timed host-visible tokens, including draft proposals, batched target verify, greedy prefix acceptance, state commit, draft KV sync, and host readback, excluding load/JIT/CUDA-graph capture/warmup/prefill); per-k physical DRAM weight bandwidth utilization BW_util(k)(%) = 100 * (14298102272 + k * 901145248) / ((step_ms(k) * 1e-3) * 448e9) on RTX 5060 Ti 16GB (448 GB/s GDDR7 peak); primary run value = min_{k in 1..5} BW_util(k) (so >=90.0% proves ALL mtp=1..5 reach >=90.0% physical DRAM BW), runs_ms = mean_{k in 1..5} (elapsed_ms(k) / 127) (harmonic-mean tok/s across mtp=1..5), and candidate gate additionally requires FlagMega tok/s(k) > llama.cpp tok/s(k) for every k in 1..5",
+  "frameworks": [
+    "SOTA",
+    "FlagMega best"
+  ],
+  "group_by": "scenario",
+  "kind": "bar",
+  "metric": "latency_ms",
+  "provenance": [
+    {
+      "path": "../snapshots/state-63caad41b350.json",
+      "sha256": "63caad41b350033f26753d3aac8dfe7f8e7d4e7ebb549847f96aee985374e18c"
+    }
+  ],
+  "rows": [
+    {
+      "label": "SOTA",
+      "measurement_ids": [
+        "sota-g001-fused_norm_q8_m6"
+      ],
+      "scenario": "64-layer + final_norm multi-row T=6 residual-add + RMSNorm + Q8_1 quantization total GPU kernel time per verify step (64x [2x (residual add + RMSNorm D=5120 + Q8_1 prepare K=5120)] + 1x [final RMSNorm D=5120 + Q8_1 prepare K=5120] at M=6, CUDA events)",
+      "status": "measured",
+      "value": 0.5550079941749573
+    },
+    {
+      "label": "FlagMega best",
+      "measurement_ids": [
+        "kernel_result-854b8e"
+      ],
+      "scenario": "64-layer + final_norm multi-row T=6 residual-add + RMSNorm + Q8_1 quantization total GPU kernel time per verify step (64x [2x (residual add + RMSNorm D=5120 + Q8_1 prepare K=5120)] + 1x [final RMSNorm D=5120 + Q8_1 prepare K=5120] at M=6, CUDA events)",
+      "status": "measured",
+      "value": 0.3790793609619141
+    }
+  ],
+  "scenarios": [
+    "64-layer + final_norm multi-row T=6 residual-add + RMSNorm + Q8_1 quantization total GPU kernel time per verify step (64x [2x (residual add + RMSNorm D=5120 + Q8_1 prepare K=5120)] + 1x [final RMSNorm D=5120 + Q8_1 prepare K=5120] at M=6, CUDA events)"
+  ],
+  "schema_version": 1,
+  "synthetic": false,
+  "template_binding": {
+    "renderer_sha256": "f1de90a788607eb08988c2a8057d29238cb46e23ce794c4a38f7f7ab75e8bf6b",
+    "sha256": "e402651ccb10a784c9c636ac5655def7661114c82e98485bc3121182ca4e3ecf",
+    "source": "package",
+    "template_id": "backends"
+  },
+  "title": "Kernel fused_norm_q8_m6: SOTA and best",
+  "uncertainty_method": "Each bar is the recorded statistic of one verified measurement; no interval is drawn",
+  "unit": "ms",
+  "x_axis": "scenario"
+}

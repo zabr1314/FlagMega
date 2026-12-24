@@ -1,0 +1,294 @@
+{
+  "aggregation": "Summed device time per operator across 6 profiled step(s), divided by the number of steps.",
+  "chart_role": "graph_operator_latency",
+  "cohort": "qwen3.8-27b-iq4-rtx5060ti-triton-tle-mtp1-5: NVIDIA GeForce RTX 5060 Ti, decode batch 1; batch-1 greedy speculative MTP decode sweep over mtp=1..5 (k in {1,2,3,4,5} built-in blk.64 NextN draft tokens/step, batched T=k+1 in {2,3,4,5,6} target verification rows/step) generating 128 output tokens after 32-token shared prompt prefill (127 timed host-visible tokens, including draft proposals, batched target verify, greedy prefix acceptance, state commit, draft KV sync, and host readback, excluding load/JIT/CUDA-graph capture/warmup/prefill); per-k physical DRAM weight bandwidth utilization BW_util(k)(%) = 100 * (14298102272 + k * 901145248) / ((step_ms(k) * 1e-3) * 448e9) on RTX 5060 Ti 16GB (448 GB/s GDDR7 peak); primary run value = min_{k in 1..5} BW_util(k) (so >=90.0% proves ALL mtp=1..5 reach >=90.0% physical DRAM BW), runs_ms = mean_{k in 1..5} (elapsed_ms(k) / 127) (harmonic-mean tok/s across mtp=1..5), and candidate gate additionally requires FlagMega tok/s(k) > llama.cpp tok/s(k) for every k in 1..5",
+  "kind": "bar",
+  "measurement_ids": [
+    "candidate-f53863"
+  ],
+  "metric": "Mean device time per decode step",
+  "provenance": [
+    {
+      "path": "../snapshots/state-63caad41b350.json",
+      "sha256": "63caad41b350033f26753d3aac8dfe7f8e7d4e7ebb549847f96aee985374e18c"
+    },
+    {
+      "path": "../data/operator-profile.json",
+      "sha256": "154b86f6ec5415ace46c27918299a06f78e27644d0b34d21c007fd84a81f9308"
+    }
+  ],
+  "rows": [
+    {
+      "label": "flagmega_main_program_7",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_7",
+      "status": "measured",
+      "value": 11.748789322872957
+    },
+    {
+      "label": "flagmega_main_program_9",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_9",
+      "status": "measured",
+      "value": 5.596047956496477
+    },
+    {
+      "label": "flagmega_main_program_2",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_2",
+      "status": "measured",
+      "value": 4.303573340177536
+    },
+    {
+      "label": "flagmega_main_program_19",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_19",
+      "status": "measured",
+      "value": 3.9110773329933486
+    },
+    {
+      "label": "flagmega_main_program_5",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_5",
+      "status": "measured",
+      "value": 3.137786664068699
+    },
+    {
+      "label": "flagmega_main_program_3",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_3",
+      "status": "measured",
+      "value": 2.536047996332248
+    },
+    {
+      "label": "flagmega_main_program_6_core_fused",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_6_core_fused",
+      "status": "measured",
+      "value": 1.9121013265103102
+    },
+    {
+      "label": "flagmega_main_program_21",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_21",
+      "status": "measured",
+      "value": 1.8796906595428784
+    },
+    {
+      "label": "flagmega_main_program_24",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_24",
+      "status": "measured",
+      "value": 1.655456006526947
+    },
+    {
+      "label": "flagmega_main_program_12",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_12",
+      "status": "measured",
+      "value": 1.6214240081608295
+    },
+    {
+      "label": "flagmega_main_program_9_add_rms_norm_q8",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_9_add_rms_norm_q8",
+      "status": "measured",
+      "value": 1.2250346665581067
+    },
+    {
+      "label": "flagmega_main_program_6_prep_fused",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_6_prep_fused",
+      "status": "measured",
+      "value": 1.2081653314332168
+    },
+    {
+      "label": "flagmega_main_program_17",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_17",
+      "status": "measured",
+      "value": 0.9947306675215563
+    },
+    {
+      "label": "flagmega_main_gqa_decode_attn_fused_m",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_gqa_decode_attn_fused_m",
+      "status": "measured",
+      "value": 0.5349279996007681
+    },
+    {
+      "label": "flagmega_main_program_14",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_14",
+      "status": "measured",
+      "value": 0.5286346658443412
+    },
+    {
+      "label": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "status": "measured",
+      "value": 0.406805332750082
+    },
+    {
+      "label": "flagmega_main_program_16",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_16",
+      "status": "measured",
+      "value": 0.39057066788276035
+    },
+    {
+      "label": "flagmega_main_program_8",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_8",
+      "status": "measured",
+      "value": 0.21308800023204336
+    },
+    {
+      "label": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "status": "measured",
+      "value": 0.20051200303714722
+    },
+    {
+      "label": "flagmega_main_program_13",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_13",
+      "status": "measured",
+      "value": 0.17540799997126064
+    },
+    {
+      "label": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "status": "measured",
+      "value": 0.13352533231955022
+    },
+    {
+      "label": "flagmega_main_program_0",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_0",
+      "status": "measured",
+      "value": 0.07677333305279414
+    },
+    {
+      "label": "flagmega_main_program_20",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_20",
+      "status": "measured",
+      "value": 0.0704960001554961
+    },
+    {
+      "label": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "status": "measured",
+      "value": 0.058250667760148644
+    },
+    {
+      "label": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "status": "measured",
+      "value": 0.04502399975899607
+    },
+    {
+      "label": "flagmega_main_gqa_advance_seq",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_gqa_advance_seq",
+      "status": "measured",
+      "value": 0.025333333450059097
+    },
+    {
+      "label": "flagmega_main_program_25_partials",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_25_partials",
+      "status": "measured",
+      "value": 0.006341333268210292
+    },
+    {
+      "label": "flagmega_main_program_25_finalize",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_25_finalize",
+      "status": "measured",
+      "value": 0.003648000070825219
+    },
+    {
+      "label": "flagmega_main_program_1_norm_apply_q8",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "operator": "flagmega_main_program_1_norm_apply_q8",
+      "status": "measured",
+      "value": 0.003589333345492681
+    }
+  ],
+  "schema_version": 1,
+  "sort_by": "value_desc",
+  "synthetic": false,
+  "template_binding": {
+    "renderer_sha256": "f1de90a788607eb08988c2a8057d29238cb46e23ce794c4a38f7f7ab75e8bf6b",
+    "sha256": "8be233df2fc0ef5fb7a805fbdbc2a340d36a3496fbe1f6ee06357f66a3b6bf4f",
+    "source": "package",
+    "template_id": "operators"
+  },
+  "title": "Per-operator device time",
+  "unit": "ms"
+}

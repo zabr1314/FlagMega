@@ -1,0 +1,48 @@
+{
+  "cohort": "qwen3.8-27b-iq4-rtx5060ti-triton-tle-mtp1-5: NVIDIA GeForce RTX 5060 Ti, decode batch 1; batch-1 greedy speculative MTP decode sweep over mtp=1..5 (k in {1,2,3,4,5} built-in blk.64 NextN draft tokens/step, batched T=k+1 in {2,3,4,5,6} target verification rows/step) generating 128 output tokens after 32-token shared prompt prefill (127 timed host-visible tokens, including draft proposals, batched target verify, greedy prefix acceptance, state commit, draft KV sync, and host readback, excluding load/JIT/CUDA-graph capture/warmup/prefill); per-k physical DRAM weight bandwidth utilization BW_util(k)(%) = 100 * (14298102272 + k * 901145248) / ((step_ms(k) * 1e-3) * 448e9) on RTX 5060 Ti 16GB (448 GB/s GDDR7 peak); primary run value = min_{k in 1..5} BW_util(k) (so >=90.0% proves ALL mtp=1..5 reach >=90.0% physical DRAM BW), runs_ms = mean_{k in 1..5} (elapsed_ms(k) / 127) (harmonic-mean tok/s across mtp=1..5), and candidate gate additionally requires FlagMega tok/s(k) > llama.cpp tok/s(k) for every k in 1..5",
+  "frameworks": [
+    "SOTA",
+    "FlagMega best"
+  ],
+  "group_by": "scenario",
+  "kind": "bar",
+  "metric": "latency_ms",
+  "provenance": [
+    {
+      "path": "../snapshots/state-63caad41b350.json",
+      "sha256": "63caad41b350033f26753d3aac8dfe7f8e7d4e7ebb549847f96aee985374e18c"
+    }
+  ],
+  "rows": [
+    {
+      "label": "SOTA",
+      "reason": "no SOTA: Searched llama.cpp@aa631e0 (ggml/src/ggml-cuda/{norm.cu,getrows.cu,quantize.cu}, src/models/qwen35.cpp), strata@379f0950 (src/qwen35/{q36_kernels.cuh,q36_engine.cu}, src/kernels/cuda/iq_kernels.cu), vLLM, SGLang, and TensorRT-LLM. None provides a comparable standalone per-operator benchmark for this composite SM120 Triton-TLE unit combining wave-overlap multi-row add_rms_norm_q8/add_norm_stats_fast, parallel IQ4_XS embedding + rotary + fused in-register seed norm_stats, fused NextN enorm/hnorm->Q8_1 prologue + CACHE_MODE=4 M=1 mtp_eh_proj, KV-only NextN draft_kv (q_proj/paged_attention stripped, count-1 slot sync), and out-of-place ping-pong GDN state banks.",
+      "scenario": "CUDA-event marginal cost of 64 layers and final norm at M=6 (64 add_rms_norm_q8 + 64 add_norm_stats + 65 norm_apply_q8, following N=5120 K=1024 draining projections), plus verified artifact embedding/RoPE/seed statistics, five NextN prologues through eh_proj and seed statistics, a full-accept KV sync (g001 T=6, candidate T=5), and GDN state-bank management. Component CUDA-event intervals are summed.",
+      "value": null
+    },
+    {
+      "label": "FlagMega best",
+      "measurement_ids": [
+        "kernel_result-a2806d"
+      ],
+      "scenario": "CUDA-event marginal cost of 64 layers and final norm at M=6 (64 add_rms_norm_q8 + 64 add_norm_stats + 65 norm_apply_q8, following N=5120 K=1024 draining projections), plus verified artifact embedding/RoPE/seed statistics, five NextN prologues through eh_proj and seed statistics, a full-accept KV sync (g001 T=6, candidate T=5), and GDN state-bank management. Component CUDA-event intervals are summed.",
+      "status": "measured",
+      "value": 0.9360333299264312
+    }
+  ],
+  "scenarios": [
+    "CUDA-event marginal cost of 64 layers and final norm at M=6 (64 add_rms_norm_q8 + 64 add_norm_stats + 65 norm_apply_q8, following N=5120 K=1024 draining projections), plus verified artifact embedding/RoPE/seed statistics, five NextN prologues through eh_proj and seed statistics, a full-accept KV sync (g001 T=6, candidate T=5), and GDN state-bank management. Component CUDA-event intervals are summed."
+  ],
+  "schema_version": 1,
+  "synthetic": false,
+  "template_binding": {
+    "renderer_sha256": "f1de90a788607eb08988c2a8057d29238cb46e23ce794c4a38f7f7ab75e8bf6b",
+    "sha256": "e402651ccb10a784c9c636ac5655def7661114c82e98485bc3121182ca4e3ecf",
+    "source": "package",
+    "template_id": "backends"
+  },
+  "title": "Kernel fused_prologue_norm_m6: SOTA and best",
+  "uncertainty_method": "Each bar is the recorded statistic of one verified measurement; no interval is drawn",
+  "unit": "ms",
+  "x_axis": "scenario"
+}

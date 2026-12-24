@@ -1,0 +1,3380 @@
+{
+  "analysis": {
+    "findings": {
+      "5a911a7ba4499746b0ab7dc99a0f2f16b69b4a137d40b86e6cc7de775251b53b": {
+        "evidence": {
+          "calls": [
+            {
+              "kernel": "kernel_norm_stats_sm120_fast_d5d37a5ec33ea025",
+              "lowered_from": "nn.norm_stats",
+              "name": "layer_0_call.norm_stats",
+              "semantic_candidate": "tir.norm_stats.sm120_fast",
+              "semantic_op": "nn.norm_stats"
+            }
+          ],
+          "entry_symbol": "flagmega_norm_stats_sm120_fast",
+          "launches": 1,
+          "program_kind": "ordinary",
+          "standalone": true
+        },
+        "fingerprint": "5a911a7ba4499746b0ab7dc99a0f2f16b69b4a137d40b86e6cc7de775251b53b",
+        "first_seen": "2026-12-09T10:11:55Z",
+        "last_seen": "2026-12-09T10:11:55Z",
+        "location": {
+          "entry_symbol": "flagmega_norm_stats_sm120_fast",
+          "kind": "kernel"
+        },
+        "loop": "g001",
+        "reported": 1,
+        "resolved_at": "2026-12-09T11:02:49Z",
+        "rule": "kernel/standalone-reduce",
+        "severity": "warning",
+        "status": "resolved",
+        "subject": "artifact"
+      },
+      "ddbc01c811fc0e4402d588943c93eb28317d60d59f69de9bc6a2846a9b73db9b": {
+        "disposition": {
+          "at": "2026-12-09T03:46:18Z",
+          "kind": "fix"
+        },
+        "evidence": {
+          "convert_layouts": 17,
+          "entry_symbol": "flagmega_main",
+          "transitions": [
+            {
+              "count": 14,
+              "from": "#blocked",
+              "to": "#ttg.slice<{dim = 0, parent = #blocked3}>"
+            },
+            {
+              "count": 3,
+              "from": "#ttg.slice<{dim = 1, parent = #blocked3}>",
+              "to": "#blocked"
+            }
+          ]
+        },
+        "fingerprint": "ddbc01c811fc0e4402d588943c93eb28317d60d59f69de9bc6a2846a9b73db9b",
+        "first_seen": "2026-12-09T03:19:16Z",
+        "last_seen": "2026-12-09T03:19:16Z",
+        "location": {
+          "entry_symbol": "flagmega_main",
+          "kind": "ttgir"
+        },
+        "loop": "g001",
+        "reported": 1,
+        "resolved_at": "2026-12-09T10:11:55Z",
+        "rule": "ttgir/convert-layout",
+        "severity": "warning",
+        "status": "resolved",
+        "subject": "ttgir"
+      }
+    },
+    "records": {
+      "artifact": {
+        "artifact_sha256": "3f45bc30fc7134e0159ad4657df908fda0b66652359c6f904eebda052a951bc9",
+        "at": "2026-12-09T17:03:02Z",
+        "document_sha256": "7bcdf0cb323ff2906a82d31f050dd20e560d63d7bfb09759570294c08d358a40",
+        "findings": [],
+        "loop": "g003",
+        "ruleset": {
+          "packs": [
+            {
+              "description": "Structural checks over each generated program of an executable artifact: operator-level concat/slice materialization and unfused pointwise or reduction launches.",
+              "name": "kernel-v1",
+              "rules": [
+                {
+                  "description": "A program launches a kernel that concatenates tensors.",
+                  "name": "kernel/concat",
+                  "remedy": "Write inputs directly into the consumer buffer or fuse the concat.",
+                  "severity": "warning"
+                },
+                {
+                  "description": "A program launches a kernel that slices a tensor.",
+                  "name": "kernel/slice",
+                  "remedy": "Index the source directly in the consumer or fold the slice into the producer.",
+                  "severity": "warning"
+                },
+                {
+                  "description": "A program's only work is pointwise unary/binary arithmetic; it did not fuse into a neighbouring kernel.",
+                  "name": "kernel/standalone-elementwise",
+                  "remedy": "Fuse the pointwise work into the producer's epilogue or the consumer's prologue.",
+                  "severity": "warning"
+                },
+                {
+                  "description": "A program's only work is a reduction that did not fuse into a neighbour.",
+                  "name": "kernel/standalone-reduce",
+                  "remedy": "Recompute the reduction in the consumer or fuse it into the producer.",
+                  "severity": "warning"
+                }
+              ],
+              "subject": "artifact",
+              "version": "1"
+            }
+          ],
+          "schema": "flagmega.analysis-ruleset/v1"
+        },
+        "summary": {
+          "by_severity": {
+            "error": 0,
+            "warning": 0
+          },
+          "total": 0
+        }
+      },
+      "ttgir": {
+        "artifact_sha256": "3f45bc30fc7134e0159ad4657df908fda0b66652359c6f904eebda052a951bc9",
+        "at": "2026-12-09T17:03:02Z",
+        "document_sha256": "22478b51604a9860daf9d1cedfd554bf5157820f6a10699a078ef8e8b4e3f873",
+        "findings": [],
+        "loop": "g003",
+        "ruleset": {
+          "packs": [
+            {
+              "description": "Structural checks over the pinned TTGIR of every program an executable artifact launches: ttg.convert_layout operations, where the compiler pays to change data between two layouts.",
+              "name": "triton-ttgir-v1",
+              "rules": [
+                {
+                  "description": "A program's TTGIR contains ttg.convert_layout: the producer and the consumer disagree on layout, so the compiler shuffles data between registers or through shared memory.",
+                  "name": "ttgir/convert-layout",
+                  "remedy": "Make the producer and the consumer agree on one layout so the compiler does not shuffle data between operations: keep a matmul accumulator in its MMA layout through the epilogue (apply bias/activation before the final layout change), load the dot operand in the layout the dot consumes, avoid a trans/reshape/permute between the two kernels, or split the program so each side keeps a single layout. Re-capture TTGIR and confirm the conversion count dropped; the converted tensor's bytes are the evidence, not the source line.",
+                  "severity": "warning"
+                }
+              ],
+              "subject": "ttgir",
+              "version": "1"
+            }
+          ],
+          "schema": "flagmega.analysis-ruleset/v1"
+        },
+        "summary": {
+          "by_severity": {
+            "error": 0,
+            "warning": 0
+          },
+          "total": 0
+        }
+      }
+    },
+    "ruleset": {
+      "artifact": {
+        "packs": [
+          {
+            "description": "Structural checks over each generated program of an executable artifact: operator-level concat/slice materialization and unfused pointwise or reduction launches.",
+            "name": "kernel-v1",
+            "rules": [
+              {
+                "description": "A program launches a kernel that concatenates tensors.",
+                "name": "kernel/concat",
+                "remedy": "Write inputs directly into the consumer buffer or fuse the concat.",
+                "severity": "warning"
+              },
+              {
+                "description": "A program launches a kernel that slices a tensor.",
+                "name": "kernel/slice",
+                "remedy": "Index the source directly in the consumer or fold the slice into the producer.",
+                "severity": "warning"
+              },
+              {
+                "description": "A program's only work is pointwise unary/binary arithmetic; it did not fuse into a neighbouring kernel.",
+                "name": "kernel/standalone-elementwise",
+                "remedy": "Fuse the pointwise work into the producer's epilogue or the consumer's prologue.",
+                "severity": "warning"
+              },
+              {
+                "description": "A program's only work is a reduction that did not fuse into a neighbour.",
+                "name": "kernel/standalone-reduce",
+                "remedy": "Recompute the reduction in the consumer or fuse it into the producer.",
+                "severity": "warning"
+              }
+            ],
+            "subject": "artifact",
+            "version": "1"
+          }
+        ],
+        "schema": "flagmega.analysis-ruleset/v1"
+      },
+      "ttgir": {
+        "packs": [
+          {
+            "description": "Structural checks over the pinned TTGIR of every program an executable artifact launches: ttg.convert_layout operations, where the compiler pays to change data between two layouts.",
+            "name": "triton-ttgir-v1",
+            "rules": [
+              {
+                "description": "A program's TTGIR contains ttg.convert_layout: the producer and the consumer disagree on layout, so the compiler shuffles data between registers or through shared memory.",
+                "name": "ttgir/convert-layout",
+                "remedy": "Make the producer and the consumer agree on one layout so the compiler does not shuffle data between operations: keep a matmul accumulator in its MMA layout through the epilogue (apply bias/activation before the final layout change), load the dot operand in the layout the dot consumes, avoid a trans/reshape/permute between the two kernels, or split the program so each side keeps a single layout. Re-capture TTGIR and confirm the conversion count dropped; the converted tensor's bytes are the evidence, not the source line.",
+                "severity": "warning"
+              }
+            ],
+            "subject": "ttgir",
+            "version": "1"
+          }
+        ],
+        "schema": "flagmega.analysis-ruleset/v1"
+      }
+    },
+    "selection": {}
+  },
+  "artifacts": {
+    "loops": {
+      "g001": {
+        "artifact_sha256": "58130db40fdd54a4033b345bbdfd27de5e8cb1f647d68ce313b6323ddafd658d",
+        "at": "2026-12-09T11:02:39Z",
+        "loop": "g001",
+        "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/artifacts/g001_mtp_suite/verify_t6",
+        "verified": true,
+        "verify_exit_code": 0,
+        "verify_report": "{\"codegen\": true, \"command\": \"flagmega artifact verify /mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/artifacts/g001_mtp_suite/verify_t6 --json\", \"error\": \"\", \"exit_code\": 0, \"ok\": true, \"semantic_hash\": \"f7198a9a827246d811cf4d9e267d6770ecba909008b90a26895cd9d1bde65f0f\", \"status\": \"executable\"}"
+      },
+      "g002": {
+        "artifact_sha256": "202bd970e2ef31ec8d86ee59bedb2b931cb66b40a9c17f51349cad5c099b667e",
+        "at": "2026-12-09T14:15:22Z",
+        "loop": "g002",
+        "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/artifacts/g002_mtp_suite/verify_t6",
+        "verified": true,
+        "verify_exit_code": 0,
+        "verify_report": "{\"codegen\": true, \"command\": \"flagmega artifact verify /mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/artifacts/g002_mtp_suite/verify_t6 --json\", \"error\": \"\", \"exit_code\": 0, \"ok\": true, \"semantic_hash\": \"4e8425c0aae4688f6f806793553c7d79b1c296fc9d98a47a1db17bd53d776de9\", \"status\": \"executable\"}"
+      },
+      "g003": {
+        "artifact_sha256": "3f45bc30fc7134e0159ad4657df908fda0b66652359c6f904eebda052a951bc9",
+        "at": "2026-12-09T17:02:52Z",
+        "loop": "g003",
+        "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796829964-cf86/candidate-suite/verify_t6",
+        "verified": true,
+        "verify_exit_code": 0,
+        "verify_report": "{\"codegen\": true, \"command\": \"flagmega artifact verify /mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796829964-cf86/candidate-suite/verify_t6 --json\", \"error\": \"\", \"exit_code\": 0, \"ok\": true, \"semantic_hash\": \"f437a9e901d4c1ad916b7d10b31800a724d5882db1088fd7afc1260be6e5d008\", \"status\": \"executable\"}"
+      }
+    },
+    "published": {
+      ".": {
+        "artifact_path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/cache/decode1-g003",
+        "artifact_sha256": "d7252bd4b9da816b1dc43873876389a1f218453f2ec37fd807e2c7716d620882",
+        "at": "2026-12-10T02:44:40Z",
+        "entry": ".",
+        "files": {
+          "generated/generated_kernels.py": "ebea8b87bd05a37aa3189fdc1de77525f4f4d0fcd54a4a0bd38bbdc0931278cc",
+          "ir/bufferized_tir/final.script": "f4290385a924789909e81e477b61385f2c8de7b80156e468441d088d683dde1a",
+          "ir/unused_functions_removed/final.il": "7a336b67f2f057e97d9b534e91d2b95c413a835a4871d4968a11f5e2f9d9158a",
+          "ir/unused_functions_removed/final.py": "462ee6db606dc44d91b4e69971b378cce1385f08884748983a2f21ac082cc25b"
+        },
+        "output": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/artifacts"
+      },
+      "mtp/draft_kv_t6": {
+        "artifact_path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/artifacts/g003_mtp_suite/draft_kv_t6",
+        "artifact_sha256": "7992f53da54a1d1ac7b5964fcefe99ac4d51545de4e0b52202a2519b13e19106",
+        "at": "2026-12-10T02:44:43Z",
+        "entry": "mtp/draft_kv_t6",
+        "files": {
+          "mtp/draft_kv_t6/generated/generated_kernels.py": "0a0cc678ec6ce8b1f72e64ba6d054a300379945da95dc86259c690265fa24743",
+          "mtp/draft_kv_t6/ir/bufferized_tir/final.script": "3c225c088d0d2c6ff0299d138ff03f5cf9a360dccd2604a2f6cc0f3c0b6d43db",
+          "mtp/draft_kv_t6/ir/unused_functions_removed/final.il": "960f123d52776e50301c236ede4b9dcaea604bfb8b0aa5f8cf86242c09ba26eb",
+          "mtp/draft_kv_t6/ir/unused_functions_removed/final.py": "b05bafd54e30c614e0554a0d2419c0ec43fb053d6a8e055baeafb868d1d4932f"
+        },
+        "output": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/artifacts"
+      },
+      "mtp/draft_mtp1": {
+        "artifact_path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796829964-cf86/candidate-suite/draft_mtp1",
+        "artifact_sha256": "2f65a83601354f02adcb6c7765d0f0153334bf8c8f058be2049353568874137a",
+        "at": "2026-12-10T02:44:42Z",
+        "entry": "mtp/draft_mtp1",
+        "files": {
+          "mtp/draft_mtp1/generated/generated_kernels.py": "c111cfd3ec35aaaeed61b254409a8cff193e3e1f834f3441d8e4877d990b42a8",
+          "mtp/draft_mtp1/ir/bufferized_tir/final.script": "b3ef6d8e3d9204b2e6a407bd2b7b11e1f1915ea366971fa36d8aa75f36762b06",
+          "mtp/draft_mtp1/ir/unused_functions_removed/final.il": "da2fe20eb58df66ea48b80faabeb0604b8f7aba925655da598e12a093efb2778",
+          "mtp/draft_mtp1/ir/unused_functions_removed/final.py": "88f02758f7f477b3394777eafd49dc69023833adac61f03d9ee0233d77767377"
+        },
+        "output": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/artifacts"
+      },
+      "mtp/verify_t6": {
+        "artifact_path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796829964-cf86/candidate-suite/verify_t6",
+        "artifact_sha256": "3f45bc30fc7134e0159ad4657df908fda0b66652359c6f904eebda052a951bc9",
+        "at": "2026-12-10T02:44:41Z",
+        "entry": "mtp/verify_t6",
+        "files": {
+          "mtp/verify_t6/generated/generated_kernels.py": "79dee9ca78dce9cea460be40b9bf6353892009d21b0eb3d3e98cb690b1e58473",
+          "mtp/verify_t6/ir/bufferized_tir/final.script": "987c4d5442e5aaf5529d70e1d8c84d934e33537e26fefe59c7c949ea9e81b07e",
+          "mtp/verify_t6/ir/unused_functions_removed/final.il": "316e7856b509173ae6af0901b64f5fa02854d563efdcd56733fbbb21d9f96e40",
+          "mtp/verify_t6/ir/unused_functions_removed/final.py": "beafb00f8551d45aa054342c61bc1d0a1a2c2388823bd1052baa9f83105ad11a"
+        },
+        "output": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/artifacts"
+      }
+    }
+  },
+  "blocked_from": null,
+  "budget": {
+    "big_loops": 3,
+    "no_gain_rounds": 0,
+    "paused_hours": 0.0,
+    "paused_s1_hours": 0.0,
+    "paused_s2_hours": 0.0,
+    "s1_loops": 1,
+    "s2_loops": 2,
+    "stage1_extra_hours": 0.0,
+    "stage1_started_at": "2026-12-09T03:17:07Z",
+    "stage2_extra_hours": 0.0,
+    "stage2_started_at": "2026-12-09T11:03:23Z"
+  },
+  "created_at": "2026-12-09T01:18:06Z",
+  "diagnostics": {},
+  "gates": {
+    "s0": {
+      "at": "2026-12-09T03:17:06Z",
+      "checks": [
+        {
+          "detail": "baseline 1.058 % (verified, 2 run(s) on NVIDIA GeForce RTX 5060 Ti)",
+          "id": "baseline",
+          "ok": true
+        },
+        {
+          "detail": "baseline 1.058 % (verified, 2 run(s) on NVIDIA GeForce RTX 5060 Ti)",
+          "id": "baseline_verified",
+          "ok": true
+        },
+        {
+          "detail": "2 run(s); at least 2 are required before timing is trusted",
+          "id": "baseline_runs",
+          "ok": true
+        },
+        {
+          "detail": "baseline hardware 'NVIDIA GeForce RTX 5060 Ti' must name 'NVIDIA GeForce RTX 5060 Ti'",
+          "id": "baseline_hardware",
+          "ok": true
+        },
+        {
+          "detail": "baseline artifact sha256 0be8bfe61ddd",
+          "id": "baseline_artifact",
+          "ok": true
+        },
+        {
+          "detail": "all measurements match the requested device",
+          "id": "hardware",
+          "ok": true
+        }
+      ],
+      "pass": true,
+      "revision": 14,
+      "schema": "flagmega.optimize.gate/v1",
+      "stage": "s0",
+      "summary": "s0 pass",
+      "waived": false
+    },
+    "s1": {
+      "at": "2026-12-09T11:03:21Z",
+      "checks": [
+        {
+          "detail": "1 hotspot(s) from 4 step(s) at 0.0% overhead on NVIDIA GeForce RTX 5060 Ti: flagmega_main",
+          "id": "profile",
+          "ok": true
+        },
+        {
+          "detail": "SOTA e2e 81.4 % (verified, 3 run(s) on NVIDIA GeForce RTX 5060 Ti)",
+          "id": "sota_e2e",
+          "ok": true
+        },
+        {
+          "detail": "best 86.12 % (verified, 3 run(s) on NVIDIA GeForce RTX 5060 Ti)",
+          "id": "best",
+          "ok": true
+        },
+        {
+          "detail": "86.12 % / 81.4 % = 105.8% (need 95.0%)",
+          "id": "e2e_ratio",
+          "ok": true
+        },
+        {
+          "detail": "every planned kernel is at or above the ratio, or has no SOTA implementation",
+          "id": "kernels",
+          "ok": true
+        },
+        {
+          "detail": "artifact /mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/artifacts/g001_mtp_suite/verify_t6 (sha256 58130db40fdd) verified",
+          "id": "artifact",
+          "ok": true
+        },
+        {
+          "detail": "7 kernel(s) registered in the plan",
+          "id": "plan",
+          "ok": true
+        },
+        {
+          "detail": "all measurements match the requested device",
+          "id": "hardware",
+          "ok": true
+        }
+      ],
+      "pass": true,
+      "revision": 132,
+      "schema": "flagmega.optimize.gate/v1",
+      "stage": "s1",
+      "summary": "s1 pass",
+      "waived": false
+    },
+    "s2": {
+      "at": "2026-12-09T17:03:28Z",
+      "checks": [
+        {
+          "detail": "12 hotspot(s) from 6 step(s) at 38.5% overhead on NVIDIA GeForce RTX 5060 Ti: flagmega_main_program_7, flagmega_main_program_9, flagmega_main_program_2, flagmega_main_program_19, flagmega_main_program_5, flagmega_main_program_3, flagmega_main_program_6_core_fused, flagmega_main_program_21, flagmega_main_program_24, flagmega_main_program_12, flagmega_main_program_6_prep_fused, flagmega_main_program_9_add_rms_norm_q8",
+          "id": "profile",
+          "ok": true
+        },
+        {
+          "detail": "best 90.05 % (verified, 3 run(s) on NVIDIA GeForce RTX 5060 Ti)",
+          "id": "best",
+          "ok": true
+        },
+        {
+          "detail": "every planned kernel has a verified result or is exempt",
+          "id": "kernels",
+          "ok": true
+        },
+        {
+          "detail": "artifact /mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796829964-cf86/candidate-suite/verify_t6 (sha256 3f45bc30fc71) verified",
+          "id": "artifact",
+          "ok": true
+        },
+        {
+          "detail": "all measurements match the requested device",
+          "id": "hardware",
+          "ok": true
+        },
+        {
+          "detail": "best 90.05 % vs target 90 %",
+          "id": "target",
+          "informational": true,
+          "ok": true
+        },
+        {
+          "detail": "no stop condition fired",
+          "id": "stop_rule",
+          "informational": true,
+          "ok": false
+        },
+        {
+          "detail": "target reached",
+          "id": "completion",
+          "informational": false,
+          "ok": true
+        }
+      ],
+      "pass": true,
+      "revision": 238,
+      "schema": "flagmega.optimize.gate/v1",
+      "stage": "s2",
+      "summary": "s2 pass",
+      "waived": false
+    }
+  },
+  "history": [
+    {
+      "at": "2026-12-09T11:03:21Z",
+      "best_after": 86.11911003786135,
+      "best_before": 1.0577585503141629,
+      "gained": true,
+      "loop": "g001",
+      "outcome": "s1_pass",
+      "phase": "S1",
+      "rationale": "Stage 1 passed with 0 waivers and 0 open findings: 7/7 multi-row Triton-TLE kernels qualified and E2E min_k BW_util reached 86.12% median (105.8% of llama.cpp 81.40% SOTA E2E)."
+    },
+    {
+      "at": "2026-12-09T14:16:12Z",
+      "best_after": 89.54497691157728,
+      "best_before": 86.11911003786135,
+      "gained": true,
+      "loop": "g002",
+      "outcome": "continue",
+      "phase": "S2",
+      "rationale": "g002 lifted verified min_k BW_util from 86.12% to 89.545% median (89.738% best, mtp=1..4 at 92.86/92.00/91.27/90.70% BW, tok/s=[50.38, 62.52, 67.87, 70.31, 73.23] beating llama.cpp across all mtp=1..5); continuing into g003 to close the final 0.24 ms/step gap on mtp=5 past >=90.0% BW."
+    },
+    {
+      "at": "2026-12-09T17:03:28Z",
+      "best_after": 90.04766943124497,
+      "best_before": 89.54497691157728,
+      "gained": true,
+      "loop": "g003",
+      "outcome": "s2_done",
+      "phase": "S2",
+      "rationale": "target reached: best 90.05 % vs target 90 % (all mtp=1..5 reach >=90.0% physical DRAM BW median and strictly beat llama.cpp & strata)"
+    }
+  ],
+  "jobs": {
+    "j1796779086-c1f8": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T01:47:10Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796779086-c1f8",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796779086-c1f8",
+      "label": "sota-e2e-mtp1-5",
+      "launched_at": "2026-12-09T01:18:06Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796779086-c1f8/log.txt",
+      "loop": null,
+      "pid": 1463718,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796779086-c1f8/result.json",
+      "start_ticks": 427334422,
+      "started_at": "2026-12-09T01:18:06Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796780945-76db": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T01:53:25Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796780945-76db",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796780945-76db",
+      "label": "sota-e2e-bf16-mtp1-5",
+      "launched_at": "2026-12-09T01:49:05Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796780945-76db/log.txt",
+      "loop": null,
+      "pid": 1479219,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796780945-76db/result.json",
+      "start_ticks": 427520279,
+      "started_at": "2026-12-09T01:49:05Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796781307-ef82": {
+      "action": "codex",
+      "error": "invalid result.json: a codex result.json must report \"status\": \"succeeded\", not 'failed'",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T02:33:00Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796781307-ef82",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796781307-ef82",
+      "label": "baseline-mtp1-5",
+      "launched_at": "2026-12-09T01:55:07Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796781307-ef82/log.txt",
+      "loop": null,
+      "pid": 1482794,
+      "result": "",
+      "start_ticks": 427556508,
+      "started_at": "2026-12-09T01:55:07Z",
+      "status": "failed",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796783663-7a92": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T03:16:14Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796783663-7a92",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796783663-7a92",
+      "label": "baseline-mtp1-5-a2",
+      "launched_at": "2026-12-09T02:34:23Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796783663-7a92/log.txt",
+      "loop": null,
+      "pid": 1504363,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796783663-7a92/result.json",
+      "start_ticks": 427792054,
+      "started_at": "2026-12-09T02:34:23Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796786229-09c6": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T03:18:12Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796786229-09c6",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796786229-09c6",
+      "label": "profile-g001-verify-t6",
+      "launched_at": "2026-12-09T03:17:09Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796786229-09c6/log.txt",
+      "loop": "g001",
+      "pid": 1571502,
+      "result": "",
+      "start_ticks": 428048641,
+      "started_at": "2026-12-09T03:17:09Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796786415-3ee1": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T03:29:44Z",
+      "id": "j1796786415-3ee1",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796786415-3ee1",
+      "label": "graph-expert-neon-g001",
+      "launched_at": "2026-12-09T03:20:15Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796786415-3ee1/log.txt",
+      "loop": "g001",
+      "pid": 1575238,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796786415-3ee1/result.json",
+      "start_ticks": 428067228,
+      "started_at": "2026-12-09T03:20:15Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796787225-a713": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T03:45:37Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796787225-a713",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796787225-a713",
+      "label": "sota-per-op-mtp-g001",
+      "launched_at": "2026-12-09T03:33:45Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796787225-a713/log.txt",
+      "loop": "g001",
+      "pid": 1587599,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796787225-a713/result.json",
+      "start_ticks": 428148314,
+      "started_at": "2026-12-09T03:33:45Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796788074-c607": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T03:56:20Z",
+      "id": "j1796788074-c607",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796788074-c607",
+      "label": "ke-g001-iq4_q8_mlp_glu_m6-a1",
+      "launched_at": "2026-12-09T03:47:54Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796788074-c607/log.txt",
+      "loop": "g001",
+      "pid": 1597048,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796788074-c607/result.json",
+      "start_ticks": 428233146,
+      "started_at": "2026-12-09T03:47:54Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796788075-52c8": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T03:56:54Z",
+      "id": "j1796788075-52c8",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796788075-52c8",
+      "label": "ke-g001-iq4_q8_mlp_down_m6-a1",
+      "launched_at": "2026-12-09T03:47:56Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796788075-52c8/log.txt",
+      "loop": "g001",
+      "pid": 1597146,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796788075-52c8/result.json",
+      "start_ticks": 428233327,
+      "started_at": "2026-12-09T03:47:55Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796788666-431d": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T04:26:31Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796788666-431d",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796788666-431d",
+      "label": "exec-g001-iq4_q8_mlp_glu_m6-a1",
+      "launched_at": "2026-12-09T03:57:46Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796788666-431d/log.txt",
+      "loop": "g001",
+      "pid": 1602549,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796788666-431d/result.json",
+      "start_ticks": 428292382,
+      "started_at": "2026-12-09T03:57:46Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796790026-b0c9": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T04:28:36Z",
+      "id": "j1796790026-b0c9",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796790026-b0c9",
+      "label": "ke-g001-iq4_q8_attn_proj_m6-a1",
+      "launched_at": "2026-12-09T04:20:26Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796790026-b0c9/log.txt",
+      "loop": "g001",
+      "pid": 1616495,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796790026-b0c9/result.json",
+      "start_ticks": 428428359,
+      "started_at": "2026-12-09T04:20:26Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796790449-8c22": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T04:54:43Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796790449-8c22",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796790449-8c22",
+      "label": "exec-g001-iq4_q8_mlp_down_m6-a1",
+      "launched_at": "2026-12-09T04:27:29Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796790449-8c22/log.txt",
+      "loop": "g001",
+      "pid": 1620647,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796790449-8c22/result.json",
+      "start_ticks": 428470642,
+      "started_at": "2026-12-09T04:27:29Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796790566-2cce": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T04:50:00Z",
+      "id": "j1796790566-2cce",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796790566-2cce",
+      "label": "ke-g001-iq4_q8_lm_head_m6-a1",
+      "launched_at": "2026-12-09T04:29:26Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796790566-2cce/log.txt",
+      "loop": "g001",
+      "pid": 1622501,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796790566-2cce/result.json",
+      "start_ticks": 428482396,
+      "started_at": "2026-12-09T04:29:26Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796791886-3b0d": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T04:57:32Z",
+      "id": "j1796791886-3b0d",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796791886-3b0d",
+      "label": "ke-g001-gdn_layer_core_m6-a1",
+      "launched_at": "2026-12-09T04:51:26Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796791886-3b0d/log.txt",
+      "loop": "g001",
+      "pid": 1637469,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796791886-3b0d/result.json",
+      "start_ticks": 428614399,
+      "started_at": "2026-12-09T04:51:26Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796792117-883d": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T05:21:50Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796792117-883d",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796792117-883d",
+      "label": "exec-g001-iq4_q8_attn_proj_m6-a1",
+      "launched_at": "2026-12-09T04:55:17Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796792117-883d/log.txt",
+      "loop": "g001",
+      "pid": 1639587,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796792117-883d/result.json",
+      "start_ticks": 428637444,
+      "started_at": "2026-12-09T04:55:17Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796792305-a96b": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T05:06:42Z",
+      "id": "j1796792305-a96b",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796792305-a96b",
+      "label": "ke-g001-gqa_decode_attn_m6-a1",
+      "launched_at": "2026-12-09T04:58:25Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796792305-a96b/log.txt",
+      "loop": "g001",
+      "pid": 1641880,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796792305-a96b/result.json",
+      "start_ticks": 428656307,
+      "started_at": "2026-12-09T04:58:25Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796794021-bbe9": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T05:45:26Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796794021-bbe9",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796794021-bbe9",
+      "label": "exec-g001-iq4_q8_lm_head_m6-a1",
+      "launched_at": "2026-12-09T05:27:02Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796794021-bbe9/log.txt",
+      "loop": "g001",
+      "pid": 1657440,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796794021-bbe9/result.json",
+      "start_ticks": 428827925,
+      "started_at": "2026-12-09T05:27:01Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796794023-49d6": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T05:38:39Z",
+      "id": "j1796794023-49d6",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796794023-49d6",
+      "label": "ke-g001-fused_norm_q8_m6-a1",
+      "launched_at": "2026-12-09T05:27:03Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796794023-49d6/log.txt",
+      "loop": "g001",
+      "pid": 1657541,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796794023-49d6/result.json",
+      "start_ticks": 428828104,
+      "started_at": "2026-12-09T05:27:03Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796794821-1f48": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T05:48:40Z",
+      "id": "j1796794821-1f48",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796794821-1f48",
+      "label": "ke-g001-iq4_q8_attn_proj_m6-a2",
+      "launched_at": "2026-12-09T05:40:21Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796794821-1f48/log.txt",
+      "loop": "g001",
+      "pid": 1668671,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796794821-1f48/result.json",
+      "start_ticks": 428907876,
+      "started_at": "2026-12-09T05:40:21Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796795158-f7aa": {
+      "action": "codex",
+      "error": "invalid result.json: a codex result.json must report \"status\": \"succeeded\", not 'failed'",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T05:49:36Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796795158-f7aa",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796795158-f7aa",
+      "label": "exec-g001-gdn_layer_core_m6-a1",
+      "launched_at": "2026-12-09T05:45:58Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796795158-f7aa/log.txt",
+      "loop": "g001",
+      "pid": 1672538,
+      "result": "",
+      "start_ticks": 428941578,
+      "started_at": "2026-12-09T05:45:58Z",
+      "status": "failed",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796795493-79d9": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T06:13:10Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796795493-79d9",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796795493-79d9",
+      "label": "exec-g001-iq4_q8_attn_proj_m6-a2",
+      "launched_at": "2026-12-09T05:51:33Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796795493-79d9/log.txt",
+      "loop": "g001",
+      "pid": 1676347,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796795493-79d9/result.json",
+      "start_ticks": 428975030,
+      "started_at": "2026-12-09T05:51:33Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796796897-125e": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T06:33:13Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796796897-125e",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796796897-125e",
+      "label": "exec-g001-gdn_layer_core_m6-a2",
+      "launched_at": "2026-12-09T06:14:57Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796796897-125e/log.txt",
+      "loop": "g001",
+      "pid": 1692632,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796796897-125e/result.json",
+      "start_ticks": 429115494,
+      "started_at": "2026-12-09T06:14:57Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796798033-dbe8": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T06:52:29Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796798033-dbe8",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796798033-dbe8",
+      "label": "exec-g001-gqa_decode_attn_m6-a1",
+      "launched_at": "2026-12-09T06:33:53Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796798033-dbe8/log.txt",
+      "loop": "g001",
+      "pid": 1705150,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796798033-dbe8/result.json",
+      "start_ticks": 429229043,
+      "started_at": "2026-12-09T06:33:53Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796799224-7f07": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T07:12:46Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796799224-7f07",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796799224-7f07",
+      "label": "exec-g001-fused_norm_q8_m6-a1",
+      "launched_at": "2026-12-09T06:53:44Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796799224-7f07/log.txt",
+      "loop": "g001",
+      "pid": 1717324,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796799224-7f07/result.json",
+      "start_ticks": 429348164,
+      "started_at": "2026-12-09T06:53:44Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796800791-b8d7": {
+      "action": "codex",
+      "error": "exit code 1",
+      "exit_code": 1,
+      "finished_at": "2026-12-09T08:16:32Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796800791-b8d7",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796800791-b8d7",
+      "label": "build-trace-measure-g001-mtp-suite",
+      "launched_at": "2026-12-09T07:19:51Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796800791-b8d7/log.txt",
+      "loop": "g001",
+      "pid": 1732387,
+      "result": "",
+      "start_ticks": 429504859,
+      "started_at": "2026-12-09T07:19:51Z",
+      "status": "failed",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796804304-bf0a": {
+      "action": "command",
+      "error": "exit code 1",
+      "exit_code": 1,
+      "finished_at": "2026-12-09T08:31:18Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796804304-bf0a",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796804304-bf0a",
+      "label": "trace-and-measure-g001-mtp-suite",
+      "launched_at": "2026-12-09T08:18:24Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796804304-bf0a/log.txt",
+      "loop": "g001",
+      "pid": 1895165,
+      "result": "",
+      "start_ticks": 429856186,
+      "started_at": "2026-12-09T08:18:24Z",
+      "status": "failed",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796805351-e2cb": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T10:01:50Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796805351-e2cb",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796805351-e2cb",
+      "label": "fix-gdn-commit-trace-and-measure-g001",
+      "launched_at": "2026-12-09T08:35:51Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796805351-e2cb/log.txt",
+      "loop": "g001",
+      "pid": 1904293,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796805351-e2cb/result.json",
+      "start_ticks": 429960842,
+      "started_at": "2026-12-09T08:35:51Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796810994-ffa5": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T10:10:59Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796810994-ffa5",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796810994-ffa5",
+      "label": "capture-ttgir-g001-t6",
+      "launched_at": "2026-12-09T10:09:54Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796810994-ffa5/log.txt",
+      "loop": "g001",
+      "pid": 1997069,
+      "result": "",
+      "start_ticks": 430525160,
+      "started_at": "2026-12-09T10:09:54Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796811538-ab9f": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T11:01:57Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796811538-ab9f",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796811538-ab9f",
+      "label": "g001-fuse-seed-norm-stats-and-measure",
+      "launched_at": "2026-12-09T10:18:58Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796811538-ab9f/log.txt",
+      "loop": "g001",
+      "pid": 2003841,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796811538-ab9f/result.json",
+      "start_ticks": 430579574,
+      "started_at": "2026-12-09T10:18:58Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796814219-592c": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T11:04:44Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796814219-592c",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796814219-592c",
+      "label": "profile-g002-t6",
+      "launched_at": "2026-12-09T11:03:39Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796814219-592c/log.txt",
+      "loop": "g002",
+      "pid": 2072731,
+      "result": "",
+      "start_ticks": 430847714,
+      "started_at": "2026-12-09T11:03:39Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796814674-bf88": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T11:20:23Z",
+      "id": "j1796814674-bf88",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796814674-bf88",
+      "label": "graph-expert-g002-neon-high",
+      "launched_at": "2026-12-09T11:11:14Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796814674-bf88/log.txt",
+      "loop": "g002",
+      "pid": 2077543,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796814674-bf88/result.json",
+      "start_ticks": 430893212,
+      "started_at": "2026-12-09T11:11:14Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796815397-2473": {
+      "action": "command",
+      "error": "exit code 2",
+      "exit_code": 2,
+      "finished_at": "2026-12-09T11:23:25Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796815397-2473",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796815397-2473",
+      "label": "sota-g002-iq4_q8_mlp_down_m6",
+      "launched_at": "2026-12-09T11:23:17Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796815397-2473/log.txt",
+      "loop": "g002",
+      "pid": 2083581,
+      "result": "",
+      "start_ticks": 430965495,
+      "started_at": "2026-12-09T11:23:17Z",
+      "status": "failed",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796815398-ce66": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T11:28:49Z",
+      "id": "j1796815398-ce66",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796815398-ce66",
+      "label": "kernel-expert-g002-iq4_q8_mlp_down_m6",
+      "launched_at": "2026-12-09T11:23:18Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796815398-ce66/log.txt",
+      "loop": "g002",
+      "pid": 2083643,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796815398-ce66/result.json",
+      "start_ticks": 430965586,
+      "started_at": "2026-12-09T11:23:18Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796815769-999f": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T11:38:33Z",
+      "id": "j1796815769-999f",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796815769-999f",
+      "label": "kernel-expert-g002-fused_prologue_norm_m6",
+      "launched_at": "2026-12-09T11:29:29Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796815769-999f/log.txt",
+      "loop": "g002",
+      "pid": 2087252,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796815769-999f/result.json",
+      "start_ticks": 431002724,
+      "started_at": "2026-12-09T11:29:29Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796815769-fb06": {
+      "action": "codex",
+      "error": "exit code -15",
+      "exit_code": -15,
+      "finished_at": "2026-12-09T11:40:08Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796815769-fb06",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796815769-fb06",
+      "label": "exec-g002-iq4_q8_mlp_down_m6-a1",
+      "launched_at": "2026-12-09T11:29:29Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796815769-fb06/log.txt",
+      "loop": "g002",
+      "pid": 2087202,
+      "result": "",
+      "start_ticks": 431002634,
+      "started_at": "2026-12-09T11:29:29Z",
+      "status": "failed",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796816447-d672": {
+      "action": "codex",
+      "error": "invalid result.json: a codex result.json must report \"status\": \"succeeded\", not 'incomplete_kernel_compile_failure'",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T11:49:17Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796816447-d672",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796816447-d672",
+      "label": "exec-g002-iq4_q8_mlp_down_m6-a2",
+      "launched_at": "2026-12-09T11:40:47Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796816447-d672/log.txt",
+      "loop": "g002",
+      "pid": 2094174,
+      "result": "",
+      "start_ticks": 431070462,
+      "started_at": "2026-12-09T11:40:47Z",
+      "status": "failed",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796817082-62b3": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T12:25:41Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796817082-62b3",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796817082-62b3",
+      "label": "exec-g002-iq4_q8_mlp_down_m6-a3",
+      "launched_at": "2026-12-09T11:51:22Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796817082-62b3/log.txt",
+      "loop": "g002",
+      "pid": 2100986,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796817082-62b3/result.json",
+      "start_ticks": 431133965,
+      "started_at": "2026-12-09T11:51:22Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796817405-dc18": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T12:12:40Z",
+      "id": "j1796817405-dc18",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796817405-dc18",
+      "label": "opt-enhancements-worker-isolation-cancel-wait-sota",
+      "launched_at": "2026-12-09T11:56:45Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796817405-dc18/log.txt",
+      "loop": "g002",
+      "pid": 2105890,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796817405-dc18/result.json",
+      "start_ticks": 431166323,
+      "started_at": "2026-12-09T11:56:45Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796819285-9e87": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T13:39:52Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796819285-9e87",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796819285-9e87",
+      "label": "exec-g002-fused_prologue_norm_m6-a1",
+      "launched_at": "2026-12-09T12:28:05Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796819285-9e87/log.txt",
+      "loop": "g002",
+      "pid": 2172155,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796819285-9e87/result.json",
+      "start_ticks": 431354286,
+      "started_at": "2026-12-09T12:28:05Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796823850-30a9": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T14:12:26Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796823850-30a9",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796823850-30a9",
+      "label": "g002-trace-and-measure-e2e",
+      "launched_at": "2026-12-09T13:44:10Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796823850-30a9/log.txt",
+      "loop": "g002",
+      "pid": 2299783,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796823850-30a9/result.json",
+      "start_ticks": 431810769,
+      "started_at": "2026-12-09T13:44:10Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796823851-104a": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T13:49:13Z",
+      "id": "j1796823851-104a",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796823851-104a",
+      "label": "opt-worker-test-polish",
+      "launched_at": "2026-12-09T13:44:11Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796823851-104a/log.txt",
+      "loop": "g002",
+      "pid": 2299842,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796823851-104a/result.json",
+      "start_ticks": 431810859,
+      "started_at": "2026-12-09T13:44:11Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796825775-1f9a": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T14:17:55Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796825775-1f9a",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796825775-1f9a",
+      "label": "profile-g003-verify-t6",
+      "launched_at": "2026-12-09T14:16:15Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796825775-1f9a/log.txt",
+      "loop": "g003",
+      "pid": 2318201,
+      "result": "",
+      "start_ticks": 432003245,
+      "started_at": "2026-12-09T14:16:15Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796826624-6456": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T14:37:31Z",
+      "id": "j1796826624-6456",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796826624-6456",
+      "label": "graph-expert-g003-neon-high",
+      "launched_at": "2026-12-09T14:30:24Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796826624-6456/log.txt",
+      "loop": "g003",
+      "pid": 2326254,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796826624-6456/result.json",
+      "start_ticks": 432088205,
+      "started_at": "2026-12-09T14:30:24Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796827136-d865": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T14:44:02Z",
+      "id": "j1796827136-d865",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796827136-d865",
+      "label": "kernel-expert-g003-iq4_q8_lm_head_mtp_m6",
+      "launched_at": "2026-12-09T14:38:56Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796827136-d865/log.txt",
+      "loop": "g003",
+      "pid": 2330338,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796827136-d865/result.json",
+      "start_ticks": 432139395,
+      "started_at": "2026-12-09T14:38:56Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796827137-10ac": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T14:46:49Z",
+      "id": "j1796827137-10ac",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796827137-10ac",
+      "label": "kernel-expert-g003-gdn_prefix_commit_and_draft_proj_m6",
+      "launched_at": "2026-12-09T14:38:57Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796827137-10ac/log.txt",
+      "loop": "g003",
+      "pid": 2330410,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796827137-10ac/result.json",
+      "start_ticks": 432139488,
+      "started_at": "2026-12-09T14:38:57Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796827517-7cd4": {
+      "action": "codex",
+      "error": "invalid result.json: a codex result.json must report \"status\": \"succeeded\", not 'failed'",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T15:01:16Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796827517-7cd4",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796827517-7cd4",
+      "label": "exec-g003-iq4_q8_lm_head_mtp_m6-a1",
+      "launched_at": "2026-12-09T14:45:17Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796827517-7cd4/log.txt",
+      "loop": "g003",
+      "pid": 2333293,
+      "result": "",
+      "start_ticks": 432177505,
+      "started_at": "2026-12-09T14:45:17Z",
+      "status": "failed",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796828531-d914": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T15:25:18Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796828531-d914",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796828531-d914",
+      "label": "exec-g003-iq4_q8_lm_head_mtp_m6-a2",
+      "launched_at": "2026-12-09T15:02:11Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796828531-d914/log.txt",
+      "loop": "g003",
+      "pid": 2365325,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796828531-d914/result.json",
+      "start_ticks": 432278835,
+      "started_at": "2026-12-09T15:02:11Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796829964-cf86": {
+      "action": "codex",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T16:29:38Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796829964-cf86",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796829964-cf86",
+      "label": "exec-g003-gdn_prefix_commit_and_draft_proj_m6-a1",
+      "launched_at": "2026-12-09T15:26:04Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796829964-cf86/log.txt",
+      "loop": "g003",
+      "pid": 2485021,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796829964-cf86/result.json",
+      "start_ticks": 432422204,
+      "started_at": "2026-12-09T15:26:04Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796833950-731d": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-09T17:01:48Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796833950-731d",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796833950-731d",
+      "label": "g003-trace-and-measure-e2e",
+      "launched_at": "2026-12-09T16:32:30Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796833950-731d/log.txt",
+      "loop": "g003",
+      "pid": 2627919,
+      "result": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796833950-731d/result.json",
+      "start_ticks": 432820813,
+      "started_at": "2026-12-09T16:32:30Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796870421-7d60": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-10T02:41:36Z",
+      "gpus": [
+        {
+          "index": 0,
+          "name": "NVIDIA GeForce RTX 5060 Ti",
+          "uuid": "GPU-0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+        }
+      ],
+      "id": "j1796870421-7d60",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796870421-7d60",
+      "label": "profile-final-g003-verify-t6",
+      "launched_at": "2026-12-10T02:40:21Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796870421-7d60/log.txt",
+      "loop": null,
+      "pid": 2934044,
+      "result": "",
+      "start_ticks": 436467889,
+      "started_at": "2026-12-10T02:40:21Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    },
+    "j1796870575-c69c": {
+      "action": "command",
+      "error": "",
+      "exit_code": 0,
+      "finished_at": "2026-12-10T02:44:10Z",
+      "id": "j1796870575-c69c",
+      "job_file": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796870575-c69c",
+      "label": "prepare-curated-g003-artifacts",
+      "launched_at": "2026-12-10T02:42:55Z",
+      "log": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796870575-c69c/log.txt",
+      "loop": null,
+      "pid": 2935716,
+      "result": "",
+      "start_ticks": 436483312,
+      "started_at": "2026-12-10T02:42:55Z",
+      "status": "succeeded",
+      "worktree": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+    }
+  },
+  "kernel_archive": {
+    "fused_norm_q8_m6": {
+      "attempts": 1,
+      "attempts_loop": "g001",
+      "best": {
+        "at": "2026-12-09T07:14:53Z",
+        "attempt": 1,
+        "boundary": "64-layer + final_norm multi-row T=6 residual-add + RMSNorm + Q8_1 quantization total GPU kernel time per verify step (64x [2x (residual add + RMSNorm D=5120 + Q8_1 prepare K=5120)] + 1x [final RMSNorm D=5120 + Q8_1 prepare K=5120] at M=6, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-854b8e",
+        "job": "j1796799224-7f07",
+        "kernel": "fused_norm_q8_m6",
+        "kind": "kernel_result",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Pure Triton-TLE SM120 193-launch M=1..6 fused residual-add + RMSNorm + Q8_1 + fast norm_stats/norm_apply (0 spills, 0 convert_layout): 0.3791 ms median (31.70% faster than llama.cpp@aa631e0 0.5550 ms and 4.15x faster than strata@379f0950 1.5739 ms)",
+        "numerics": "pass",
+        "runs": [
+          0.3860835266113281,
+          0.3790793609619141,
+          0.37907966613769534,
+          0.3790793609619141,
+          0.37905887603759764
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 0.3790793609619141
+      },
+      "covers": [
+        "flagmega_main"
+      ],
+      "id": "fused_norm_q8_m6",
+      "latest": {
+        "at": "2026-12-09T07:14:53Z",
+        "attempt": 1,
+        "boundary": "64-layer + final_norm multi-row T=6 residual-add + RMSNorm + Q8_1 quantization total GPU kernel time per verify step (64x [2x (residual add + RMSNorm D=5120 + Q8_1 prepare K=5120)] + 1x [final RMSNorm D=5120 + Q8_1 prepare K=5120] at M=6, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-854b8e",
+        "job": "j1796799224-7f07",
+        "kernel": "fused_norm_q8_m6",
+        "kind": "kernel_result",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Pure Triton-TLE SM120 193-launch M=1..6 fused residual-add + RMSNorm + Q8_1 + fast norm_stats/norm_apply (0 spills, 0 convert_layout): 0.3791 ms median (31.70% faster than llama.cpp@aa631e0 0.5550 ms and 4.15x faster than strata@379f0950 1.5739 ms)",
+        "numerics": "pass",
+        "runs": [
+          0.3860835266113281,
+          0.3790793609619141,
+          0.37907966613769534,
+          0.3790793609619141,
+          0.37905887603759764
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 0.3790793609619141
+      },
+      "no_sota": false,
+      "no_sota_reason": "",
+      "note": "SOTA timing pending via sota_per_op_mtp_bench.py (faster of llama.cpp@aa631e0 add+rms_norm+mul+quantize_q8_1 and strata@379f0950 k_add+k_rms_norm+native_quantize_q8_1 at M=6, D=5120 across 64 layers + final_norm). Maps onto verify_t6 nn.add_rms_norm_q8_prepare, nn.norm_apply_q8_prepare, and tir.add_norm_stats.sm120_fast programs for kernel trace.",
+      "results": [
+        {
+          "at": "2026-12-09T07:14:53Z",
+          "attempt": 1,
+          "boundary": "64-layer + final_norm multi-row T=6 residual-add + RMSNorm + Q8_1 quantization total GPU kernel time per verify step (64x [2x (residual add + RMSNorm D=5120 + Q8_1 prepare K=5120)] + 1x [final RMSNorm D=5120 + Q8_1 prepare K=5120] at M=6, CUDA events)",
+          "direction": "lower",
+          "hardware": "NVIDIA GeForce RTX 5060 Ti",
+          "id": "kernel_result-854b8e",
+          "job": "j1796799224-7f07",
+          "kernel": "fused_norm_q8_m6",
+          "kind": "kernel_result",
+          "loop": "g001",
+          "metric": "latency_ms",
+          "note": "Pure Triton-TLE SM120 193-launch M=1..6 fused residual-add + RMSNorm + Q8_1 + fast norm_stats/norm_apply (0 spills, 0 convert_layout): 0.3791 ms median (31.70% faster than llama.cpp@aa631e0 0.5550 ms and 4.15x faster than strata@379f0950 1.5739 ms)",
+          "numerics": "pass",
+          "runs": [
+            0.3860835266113281,
+            0.3790793609619141,
+            0.37907966613769534,
+            0.3790793609619141,
+            0.37905887603759764
+          ],
+          "statistic": "median",
+          "status": "verified",
+          "unit": "ms",
+          "value": 0.3790793609619141
+        }
+      ],
+      "sota": {
+        "at": "2026-12-09T03:46:18Z",
+        "boundary": "64-layer + final_norm multi-row T=6 residual-add + RMSNorm + Q8_1 quantization total GPU kernel time per verify step (64x [2x (residual add + RMSNorm D=5120 + Q8_1 prepare K=5120)] + 1x [final RMSNorm D=5120 + Q8_1 prepare K=5120] at M=6, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "sota-g001-fused_norm_q8_m6",
+        "job": "j1796787225-a713",
+        "kernel": "fused_norm_q8_m6",
+        "kind": "sota_per_op",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Faster of llama.cpp@aa631e0 (0.5550079941749573 ms) vs strata@379f0950 (1.5738879442214966 ms) at T=6",
+        "numerics": "pass",
+        "runs": [
+          0.5529599785804749,
+          0.5570560097694397,
+          0.5550079941749573
+        ],
+        "runs_document": "runs_fused_norm_q8_m6.json",
+        "software": "llama.cpp@aa631e0",
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 0.5550079941749573
+      },
+      "spec": "64-layer + final_norm batch-1 multi-row T=6 (generalized M in 1..6) fused residual-add + RMSNorm + H003-N-v2 Q8_1 prepare (D=5120): nn.add_rms_norm_q8_prepare + nn.norm_apply_q8_prepare (dual_output on GDN input_norm) + tir.add_norm_stats.sm120_fast in 193 ordinary multi-CTA Triton-TLE launches/step (zero ttg.convert_layout; covers verify_t1..t6 and draft_mtp1 norms).",
+      "spec_sha": "\"64-layer + final_norm batch-1 multi-row T=6 (generalized M in 1..6) fused residual-add + RMSNorm + H003-N-v2 Q8_1 prepare (D=5120): nn.add_rms_norm_q8_prepare + nn.norm_apply_q8_prepare (dual_output on GDN input_norm) + tir.add_norm_stats.sm120_fast in 193 ordinary multi-CTA Triton-TLE launches/step (zero ttg.convert_layout; covers verify_t1..t6 and draft_mtp1 norms).\"",
+      "status": "qualified",
+      "trace": {
+        "artifact": {
+          "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/artifacts/g001_mtp_suite/verify_t6",
+          "sha256": "878ce56f257b13f1ec341c306a2a6fbb304e1d4561036c9165cd29907695e6bc"
+        },
+        "captured_at": "2026-12-09T09:32:54.128009Z",
+        "job": {
+          "dir": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796805351-e2cb",
+          "id": "j1796805351-e2cb"
+        },
+        "kernel": "fused_norm_q8_m6",
+        "launches": 194,
+        "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796805351-e2cb/traces/fused_norm_q8_m6/kernel-trace.json",
+        "programs": [
+          "flagmega_norm_stats_sm120_fast",
+          "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+          "flagmega_main_program_9_add_rms_norm_q8",
+          "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+          "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+          "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+          "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+          "flagmega_main_program_1_norm_apply_q8"
+        ],
+        "sha256": "5203e9193c02745dc94a1c77f450fcee8228022562a2636a996b748f1e98d186",
+        "window_ns": [
+          0,
+          59686524
+        ]
+      }
+    },
+    "fused_prologue_norm_m6": {
+      "attempts": 1,
+      "attempts_loop": "g002",
+      "best": {
+        "at": "2026-12-09T13:40:57Z",
+        "attempt": 1,
+        "boundary": "CUDA-event marginal cost of 64 layers and final norm at M=6 (64 add_rms_norm_q8 + 64 add_norm_stats + 65 norm_apply_q8, following N=5120 K=1024 draining projections), plus verified artifact embedding/RoPE/seed statistics, five NextN prologues through eh_proj and seed statistics, a full-accept KV sync (g001 T=6, candidate T=5), and GDN state-bank management. Component CUDA-event intervals are summed.",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-a2806d",
+        "job": "j1796819285-9e87",
+        "kernel": "fused_prologue_norm_m6",
+        "kind": "kernel_result",
+        "loop": "g002",
+        "metric": "latency_ms",
+        "note": "Wave-overlap multi-row norms + 1024-elem PTX-prmt IQ4_XS embedding (0.0123 ms vs 0.1988 ms) + fused dual_rms_norm_q8 NextN prologue & CACHE_MODE=4 M=1 mtp_eh_proj (0.3748 ms vs 0.5422 ms) + KV-only draft_kv_t5 (0.1392 ms vs 0.4476 ms) + ping-pong GDN state banks (0.0033 ms vs 0.7963 ms): 0.9360 ms median vs g001 2.4006 ms",
+        "numerics": "pass",
+        "runs": [
+          0.9360333299264312,
+          0.9460922672878951,
+          0.9087172413710505
+        ],
+        "runs_ms": [
+          0.9360333299264312,
+          0.9460922672878951,
+          0.9087172413710505
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 0.9360333299264312
+      },
+      "covers": [
+        "flagmega_main_program_9_add_rms_norm_q8"
+      ],
+      "id": "fused_prologue_norm_m6",
+      "latest": {
+        "at": "2026-12-09T13:40:57Z",
+        "attempt": 1,
+        "boundary": "CUDA-event marginal cost of 64 layers and final norm at M=6 (64 add_rms_norm_q8 + 64 add_norm_stats + 65 norm_apply_q8, following N=5120 K=1024 draining projections), plus verified artifact embedding/RoPE/seed statistics, five NextN prologues through eh_proj and seed statistics, a full-accept KV sync (g001 T=6, candidate T=5), and GDN state-bank management. Component CUDA-event intervals are summed.",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-a2806d",
+        "job": "j1796819285-9e87",
+        "kernel": "fused_prologue_norm_m6",
+        "kind": "kernel_result",
+        "loop": "g002",
+        "metric": "latency_ms",
+        "note": "Wave-overlap multi-row norms + 1024-elem PTX-prmt IQ4_XS embedding (0.0123 ms vs 0.1988 ms) + fused dual_rms_norm_q8 NextN prologue & CACHE_MODE=4 M=1 mtp_eh_proj (0.3748 ms vs 0.5422 ms) + KV-only draft_kv_t5 (0.1392 ms vs 0.4476 ms) + ping-pong GDN state banks (0.0033 ms vs 0.7963 ms): 0.9360 ms median vs g001 2.4006 ms",
+        "numerics": "pass",
+        "runs": [
+          0.9360333299264312,
+          0.9460922672878951,
+          0.9087172413710505
+        ],
+        "runs_ms": [
+          0.9360333299264312,
+          0.9460922672878951,
+          0.9087172413710505
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 0.9360333299264312
+      },
+      "no_sota": true,
+      "no_sota_reason": "Searched llama.cpp@aa631e0 (ggml/src/ggml-cuda/{norm.cu,getrows.cu,quantize.cu}, src/models/qwen35.cpp), strata@379f0950 (src/qwen35/{q36_kernels.cuh,q36_engine.cu}, src/kernels/cuda/iq_kernels.cu), vLLM, SGLang, and TensorRT-LLM. None provides a comparable standalone per-operator benchmark for this composite SM120 Triton-TLE unit combining wave-overlap multi-row add_rms_norm_q8/add_norm_stats_fast, parallel IQ4_XS embedding + rotary + fused in-register seed norm_stats, fused NextN enorm/hnorm->Q8_1 prologue + CACHE_MODE=4 M=1 mtp_eh_proj, KV-only NextN draft_kv (q_proj/paged_attention stripped, count-1 slot sync), and out-of-place ping-pong GDN state banks.",
+      "note": "Covers profiled hotspot flagmega_main_program_9_add_rms_norm_q8 (7.228 ms / 2.79% in j1796814219-592c; also prefix-matches flagmega_main_program_9_add_rms_norm_q8_decode_attention_1 2.462 ms / 0.95% in kernel trace) and bundles companion non-hotspot verify_t6/draft_mtp1/draft_kv/runtime bottlenecks (flagmega_main_program_0 2.115 ms / 0.82%, add_norm_stats_fast 1.108 ms / 0.43%, draft_mtp1 prologue + eh_proj, draft_kv, and gdn_backup.copy_).",
+      "results": [
+        {
+          "at": "2026-12-09T13:40:57Z",
+          "attempt": 1,
+          "boundary": "CUDA-event marginal cost of 64 layers and final norm at M=6 (64 add_rms_norm_q8 + 64 add_norm_stats + 65 norm_apply_q8, following N=5120 K=1024 draining projections), plus verified artifact embedding/RoPE/seed statistics, five NextN prologues through eh_proj and seed statistics, a full-accept KV sync (g001 T=6, candidate T=5), and GDN state-bank management. Component CUDA-event intervals are summed.",
+          "direction": "lower",
+          "hardware": "NVIDIA GeForce RTX 5060 Ti",
+          "id": "kernel_result-a2806d",
+          "job": "j1796819285-9e87",
+          "kernel": "fused_prologue_norm_m6",
+          "kind": "kernel_result",
+          "loop": "g002",
+          "metric": "latency_ms",
+          "note": "Wave-overlap multi-row norms + 1024-elem PTX-prmt IQ4_XS embedding (0.0123 ms vs 0.1988 ms) + fused dual_rms_norm_q8 NextN prologue & CACHE_MODE=4 M=1 mtp_eh_proj (0.3748 ms vs 0.5422 ms) + KV-only draft_kv_t5 (0.1392 ms vs 0.4476 ms) + ping-pong GDN state banks (0.0033 ms vs 0.7963 ms): 0.9360 ms median vs g001 2.4006 ms",
+          "numerics": "pass",
+          "runs": [
+            0.9360333299264312,
+            0.9460922672878951,
+            0.9087172413710505
+          ],
+          "runs_ms": [
+            0.9360333299264312,
+            0.9460922672878951,
+            0.9087172413710505
+          ],
+          "statistic": "median",
+          "status": "verified",
+          "unit": "ms",
+          "value": 0.9360333299264312
+        }
+      ],
+      "sota": null,
+      "spec": "S2 fused wave-overlap norm, prologue, NextN draft, KV-only sync, and ping-pong GDN bank unit (M in 1..6): (1) tune multi-row add_rms_norm_q8 / add_norm_stats_fast num_warps in-graph to eliminate the 32-warp full-SM wave-drain stall across verify_t2..t6; (2) replace 1-CTA 16-lane serial IQ4_XS embedding + workspace-reload seed norm_stats (flagmega_main_program_0) with a parallel multi-warp SM120 IQ4_XS embedding + rotary + fused in-register seed norm_stats kernel across verify_t1..t6 / draft_mtp1 / draft_kv; (3) fuse draft_mtp1 NextN prologue (embed+enorm+hnorm->Q8_1 without 1-CTA concat) and tune M=1 mtp_eh_proj (5120x10240) with CACHE_MODE=4 L1::no_allocate; (4) strip unused q_proj+q_norm+paged_attention from Qwen35MTPImporter(kv_sync=True) and skip draft_kv on count==1 while syncing only count-1 draft slots on count>=2; (5) use out-of-place ping-pong GDN state banks to eliminate unconditional per-step gdn_backup.copy_(live) DRAM traffic.",
+      "spec_sha": "\"S2 fused wave-overlap norm, prologue, NextN draft, KV-only sync, and ping-pong GDN bank unit (M in 1..6): (1) tune multi-row add_rms_norm_q8 / add_norm_stats_fast num_warps in-graph to eliminate the 32-warp full-SM wave-drain stall across verify_t2..t6; (2) replace 1-CTA 16-lane serial IQ4_XS embedding + workspace-reload seed norm_stats (flagmega_main_program_0) with a parallel multi-warp SM120 IQ4_XS embedding + rotary + fused in-register seed norm_stats kernel across verify_t1..t6 / draft_mtp1 / draft_kv; (3) fuse draft_mtp1 NextN prologue (embed+enorm+hnorm->Q8_1 without 1-CTA concat) and tune M=1 mtp_eh_proj (5120x10240) with CACHE_MODE=4 L1::no_allocate; (4) strip unused q_proj+q_norm+paged_attention from Qwen35MTPImporter(kv_sync=True) and skip draft_kv on count==1 while syncing only count-1 draft slots on count>=2; (5) use out-of-place ping-pong GDN state banks to eliminate unconditional per-step gdn_backup.copy_(live) DRAM traffic.\"",
+      "status": "measured",
+      "trace": {
+        "artifact": {
+          "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/artifacts/g002_mtp_suite/verify_t6",
+          "sha256": "202bd970e2ef31ec8d86ee59bedb2b931cb66b40a9c17f51349cad5c099b667e"
+        },
+        "captured_at": "2026-12-09T13:46:12.813260Z",
+        "job": {
+          "dir": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796823850-30a9",
+          "id": "j1796823850-30a9"
+        },
+        "kernel": "fused_prologue_norm_m6",
+        "launches": 194,
+        "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796823850-30a9/traces/fused_prologue_norm_m6/kernel-trace.json",
+        "programs": [
+          "flagmega_main_program_0",
+          "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+          "flagmega_main_program_9_add_rms_norm_q8",
+          "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+          "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+          "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+          "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+          "flagmega_main_program_1_norm_apply_q8"
+        ],
+        "sha256": "77a2de054f6f5c6e7513e3387f8bbc81fcd944e7f24364d35d6719f0dbc5a794",
+        "window_ns": [
+          0,
+          66532715
+        ]
+      }
+    },
+    "gdn_layer_core_m6": {
+      "attempts": 2,
+      "attempts_loop": "g001",
+      "best": {
+        "at": "2026-12-09T06:33:52Z",
+        "attempt": 2,
+        "boundary": "48-layer multi-row T=6 GDN core total GPU kernel time per verify step (48x [causal Conv1d+SiLU C=10240, K=4, T=6 + IQ4_XS a/b 48x5120, T=6 + Q/K L2-norm + fp32 state [48,128,128] 6-token delta-rule update + SiLU(z)-gated RMSNorm], 48 independent layer states reset outside timed window, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-c7cb56",
+        "job": "j1796796897-125e",
+        "kernel": "gdn_layer_core_m6",
+        "kind": "kernel_result",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Pure Triton-TLE SM120 2-launch register-resident M=1..6 GDN+Q8_1 (single state v4 load/store across 6 tokens, 0 spills, 0 convert_layout): 1.3752 ms median (32.34% faster than strata@379f0950 2.0326 ms and 2.93x faster than llama.cpp@aa631e0 4.0264 ms)",
+        "numerics": "pass",
+        "runs": [
+          1.3731839656829834,
+          1.3752319812774658,
+          1.3752319812774658
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 1.3752319812774658
+      },
+      "covers": [
+        "flagmega_main"
+      ],
+      "id": "gdn_layer_core_m6",
+      "latest": {
+        "at": "2026-12-09T06:33:52Z",
+        "attempt": 2,
+        "boundary": "48-layer multi-row T=6 GDN core total GPU kernel time per verify step (48x [causal Conv1d+SiLU C=10240, K=4, T=6 + IQ4_XS a/b 48x5120, T=6 + Q/K L2-norm + fp32 state [48,128,128] 6-token delta-rule update + SiLU(z)-gated RMSNorm], 48 independent layer states reset outside timed window, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-c7cb56",
+        "job": "j1796796897-125e",
+        "kernel": "gdn_layer_core_m6",
+        "kind": "kernel_result",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Pure Triton-TLE SM120 2-launch register-resident M=1..6 GDN+Q8_1 (single state v4 load/store across 6 tokens, 0 spills, 0 convert_layout): 1.3752 ms median (32.34% faster than strata@379f0950 2.0326 ms and 2.93x faster than llama.cpp@aa631e0 4.0264 ms)",
+        "numerics": "pass",
+        "runs": [
+          1.3731839656829834,
+          1.3752319812774658,
+          1.3752319812774658
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 1.3752319812774658
+      },
+      "no_sota": false,
+      "no_sota_reason": "",
+      "note": "SOTA timing pending via sota_per_op_mtp_bench.py (faster of llama.cpp@aa631e0 ssm_conv_f32+mmvq/mmq_few+gated_delta_net_cuda(n_tokens=6)+gated_rmsnorm and strata@379f0950 k_conv_seq+a/b+k_gdn_gb+k_gdn_seq(T=6)). Maps onto verify_t6 nn.gdn_fused_q8 prep_fused/core_fused programs for kernel trace.",
+      "results": [
+        {
+          "at": "2026-12-09T06:33:52Z",
+          "attempt": 2,
+          "boundary": "48-layer multi-row T=6 GDN core total GPU kernel time per verify step (48x [causal Conv1d+SiLU C=10240, K=4, T=6 + IQ4_XS a/b 48x5120, T=6 + Q/K L2-norm + fp32 state [48,128,128] 6-token delta-rule update + SiLU(z)-gated RMSNorm], 48 independent layer states reset outside timed window, CUDA events)",
+          "direction": "lower",
+          "hardware": "NVIDIA GeForce RTX 5060 Ti",
+          "id": "kernel_result-c7cb56",
+          "job": "j1796796897-125e",
+          "kernel": "gdn_layer_core_m6",
+          "kind": "kernel_result",
+          "loop": "g001",
+          "metric": "latency_ms",
+          "note": "Pure Triton-TLE SM120 2-launch register-resident M=1..6 GDN+Q8_1 (single state v4 load/store across 6 tokens, 0 spills, 0 convert_layout): 1.3752 ms median (32.34% faster than strata@379f0950 2.0326 ms and 2.93x faster than llama.cpp@aa631e0 4.0264 ms)",
+          "numerics": "pass",
+          "runs": [
+            1.3731839656829834,
+            1.3752319812774658,
+            1.3752319812774658
+          ],
+          "statistic": "median",
+          "status": "verified",
+          "unit": "ms",
+          "value": 1.3752319812774658
+        }
+      ],
+      "sota": {
+        "at": "2026-12-09T03:46:18Z",
+        "boundary": "48-layer multi-row T=6 GDN core total GPU kernel time per verify step (48x [causal Conv1d+SiLU C=10240, K=4, T=6 + IQ4_XS a/b 48x5120, T=6 + Q/K L2-norm + fp32 state [48,128,128] 6-token delta-rule update + SiLU(z)-gated RMSNorm], 48 independent layer states reset outside timed window, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "sota-g001-gdn_layer_core_m6",
+        "job": "j1796787225-a713",
+        "kernel": "gdn_layer_core_m6",
+        "kind": "sota_per_op",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Faster of strata@379f0950 (2.032639980316162 ms) vs llama.cpp@aa631e0 (4.026368141174316 ms) at T=6",
+        "numerics": "pass",
+        "runs": [
+          2.0346879959106445,
+          2.032639980316162,
+          2.0305919647216797
+        ],
+        "runs_document": "runs_gdn_layer_core_m6.json",
+        "software": "strata@379f0950",
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 2.032639980316162
+      },
+      "spec": "48-layer batch-1 multi-row T=6 (generalized M in 1..6) GDN core: causal 4-tap Conv1d+SiLU (C=10240) + IQ4_XS a/b gates (48x5120, weights read once across M rows) + Q/K L2-norm + single-load/single-store fp32 state [48,128,128] M-token register-resident delta-rule recurrence + SiLU(z)-gated RMSNorm (+ fused out_proj Q8_1 prepare via nn.gdn_fused_q8 in 2 ordinary launches/layer, zero ttg.convert_layout).",
+      "spec_sha": "\"48-layer batch-1 multi-row T=6 (generalized M in 1..6) GDN core: causal 4-tap Conv1d+SiLU (C=10240) + IQ4_XS a/b gates (48x5120, weights read once across M rows) + Q/K L2-norm + single-load/single-store fp32 state [48,128,128] M-token register-resident delta-rule recurrence + SiLU(z)-gated RMSNorm (+ fused out_proj Q8_1 prepare via nn.gdn_fused_q8 in 2 ordinary launches/layer, zero ttg.convert_layout).\"",
+      "status": "qualified",
+      "trace": {
+        "artifact": {
+          "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/artifacts/g001_mtp_suite/verify_t6",
+          "sha256": "878ce56f257b13f1ec341c306a2a6fbb304e1d4561036c9165cd29907695e6bc"
+        },
+        "captured_at": "2026-12-09T09:33:50.299317Z",
+        "job": {
+          "dir": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796805351-e2cb",
+          "id": "j1796805351-e2cb"
+        },
+        "kernel": "gdn_layer_core_m6",
+        "launches": 96,
+        "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796805351-e2cb/traces/gdn_layer_core_m6/kernel-trace.json",
+        "programs": [
+          "flagmega_main_program_6_prep_fused",
+          "flagmega_main_program_6_core_fused"
+        ],
+        "sha256": "fcc72148679bdb05f1fe4128c10a2ac2433aff784552ae87c024010dd44f125b",
+        "window_ns": [
+          0,
+          58260253
+        ]
+      }
+    },
+    "gqa_decode_attn_m6": {
+      "attempts": 1,
+      "attempts_loop": "g001",
+      "best": {
+        "at": "2026-12-09T06:53:43Z",
+        "attempt": 1,
+        "boundary": "16-layer multi-row T=6 causal GQA verification attention block total GPU kernel time per verify step at seq_len=96 (positions 96..101, 16x [per-head Q/K RMSNorm + partial NEOX RoPE 64/256 + 6-row KV cache store + causal GQA H_q=24, H_kv=4, D=256 + sigmoid gate mul], 16 independent layer KV caches, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-501523",
+        "job": "j1796798033-dbe8",
+        "kernel": "gqa_decode_attn_m6",
+        "kind": "kernel_result",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Pure Triton-TLE SM120 1-launch/layer fused M=1..6 causal GQA (17 launches total, 0 spills, 0 convert_layout, 0 hot-loop barriers): 0.1864 ms median (31.58% faster than llama.cpp@aa631e0 0.2724 ms and 4.47x faster than strata@379f0950 0.8335 ms)",
+        "numerics": "pass",
+        "runs": [
+          0.18636800348758698,
+          0.18636800348758698,
+          0.18636800348758698
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 0.18636800348758698
+      },
+      "covers": [
+        "flagmega_main"
+      ],
+      "id": "gqa_decode_attn_m6",
+      "latest": {
+        "at": "2026-12-09T06:53:43Z",
+        "attempt": 1,
+        "boundary": "16-layer multi-row T=6 causal GQA verification attention block total GPU kernel time per verify step at seq_len=96 (positions 96..101, 16x [per-head Q/K RMSNorm + partial NEOX RoPE 64/256 + 6-row KV cache store + causal GQA H_q=24, H_kv=4, D=256 + sigmoid gate mul], 16 independent layer KV caches, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-501523",
+        "job": "j1796798033-dbe8",
+        "kernel": "gqa_decode_attn_m6",
+        "kind": "kernel_result",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Pure Triton-TLE SM120 1-launch/layer fused M=1..6 causal GQA (17 launches total, 0 spills, 0 convert_layout, 0 hot-loop barriers): 0.1864 ms median (31.58% faster than llama.cpp@aa631e0 0.2724 ms and 4.47x faster than strata@379f0950 0.8335 ms)",
+        "numerics": "pass",
+        "runs": [
+          0.18636800348758698,
+          0.18636800348758698,
+          0.18636800348758698
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 0.18636800348758698
+      },
+      "no_sota": false,
+      "no_sota_reason": "",
+      "note": "SOTA timing pending via sota_per_op_mtp_bench.py (faster of llama.cpp@aa631e0 rms_norm+rope_ext+set_rows+fattn_mma_f16+sigmoid*mul and strata@379f0950 k_attn_prep+q36attn::part+q36attn::merge for T=6). Maps onto verify_t6 nn.gqa_decode_attn programs for kernel trace.",
+      "results": [
+        {
+          "at": "2026-12-09T06:53:43Z",
+          "attempt": 1,
+          "boundary": "16-layer multi-row T=6 causal GQA verification attention block total GPU kernel time per verify step at seq_len=96 (positions 96..101, 16x [per-head Q/K RMSNorm + partial NEOX RoPE 64/256 + 6-row KV cache store + causal GQA H_q=24, H_kv=4, D=256 + sigmoid gate mul], 16 independent layer KV caches, CUDA events)",
+          "direction": "lower",
+          "hardware": "NVIDIA GeForce RTX 5060 Ti",
+          "id": "kernel_result-501523",
+          "job": "j1796798033-dbe8",
+          "kernel": "gqa_decode_attn_m6",
+          "kind": "kernel_result",
+          "loop": "g001",
+          "metric": "latency_ms",
+          "note": "Pure Triton-TLE SM120 1-launch/layer fused M=1..6 causal GQA (17 launches total, 0 spills, 0 convert_layout, 0 hot-loop barriers): 0.1864 ms median (31.58% faster than llama.cpp@aa631e0 0.2724 ms and 4.47x faster than strata@379f0950 0.8335 ms)",
+          "numerics": "pass",
+          "runs": [
+            0.18636800348758698,
+            0.18636800348758698,
+            0.18636800348758698
+          ],
+          "statistic": "median",
+          "status": "verified",
+          "unit": "ms",
+          "value": 0.18636800348758698
+        }
+      ],
+      "sota": {
+        "at": "2026-12-09T03:46:18Z",
+        "boundary": "16-layer multi-row T=6 causal GQA verification attention block total GPU kernel time per verify step at seq_len=96 (positions 96..101, 16x [per-head Q/K RMSNorm + partial NEOX RoPE 64/256 + 6-row KV cache store + causal GQA H_q=24, H_kv=4, D=256 + sigmoid gate mul], 16 independent layer KV caches, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "sota-g001-gqa_decode_attn_m6",
+        "job": "j1796787225-a713",
+        "kernel": "gqa_decode_attn_m6",
+        "kind": "sota_per_op",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Faster of llama.cpp@aa631e0 (0.27238398790359497 ms) vs strata@379f0950 (0.8335360288619995 ms) at T=6",
+        "numerics": "pass",
+        "runs": [
+          0.27238398790359497,
+          0.27238398790359497,
+          0.27238398790359497
+        ],
+        "runs_document": "runs_gqa_decode_attn_m6.json",
+        "software": "llama.cpp@aa631e0",
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 0.27238398790359497
+      },
+      "spec": "16-layer batch-1 multi-row T=6 (generalized M in 1..6) causal GQA verification/decode attention at seq_len=96 (positions 96..101): per-head Q/K RMSNorm + partial NEOX RoPE (64/256) + M-row paged BF16 KV store + causal GQA (H_q=24, H_kv=4, D=256) sharing each KV cache load across M rows + sigmoid(gate) mul + advance_seq(M) in ordinary multi-CTA Triton-TLE launches (zero ttg.convert_layout; covers verify_t1..t6 and draft_mtp1 blk.64).",
+      "spec_sha": "\"16-layer batch-1 multi-row T=6 (generalized M in 1..6) causal GQA verification/decode attention at seq_len=96 (positions 96..101): per-head Q/K RMSNorm + partial NEOX RoPE (64/256) + M-row paged BF16 KV store + causal GQA (H_q=24, H_kv=4, D=256) sharing each KV cache load across M rows + sigmoid(gate) mul + advance_seq(M) in ordinary multi-CTA Triton-TLE launches (zero ttg.convert_layout; covers verify_t1..t6 and draft_mtp1 blk.64).\"",
+      "status": "qualified",
+      "trace": {
+        "artifact": {
+          "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/artifacts/g001_mtp_suite/verify_t6",
+          "sha256": "878ce56f257b13f1ec341c306a2a6fbb304e1d4561036c9165cd29907695e6bc"
+        },
+        "captured_at": "2026-12-09T09:35:14.657716Z",
+        "job": {
+          "dir": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796805351-e2cb",
+          "id": "j1796805351-e2cb"
+        },
+        "kernel": "gqa_decode_attn_m6",
+        "launches": 17,
+        "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796805351-e2cb/traces/gqa_decode_attn_m6/kernel-trace.json",
+        "programs": [
+          "flagmega_main_gqa_decode_attn_fused_m",
+          "flagmega_main_gqa_advance_seq"
+        ],
+        "sha256": "36a5744374138d7e88971146537486c1891ab02e2c11055d8097e60548b9382e",
+        "window_ns": [
+          0,
+          56205079
+        ]
+      }
+    },
+    "iq4_q8_attn_proj_m6": {
+      "attempts": 2,
+      "attempts_loop": "g001",
+      "best": {
+        "at": "2026-12-09T06:14:55Z",
+        "attempt": 2,
+        "boundary": "64-layer multi-row T=6 GDN+GQA IQ4_XS projection suite total GPU kernel time per verify step (shared Q8_1 prepare (M=6) + 48x[10240,5120] + 48x[6144,5120] + 64x[5120,6144] + 16x[12288,5120] + 32x[1024,5120] at M=6, >=128MB cold-DRAM rotating weights, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-4cd624",
+        "job": "j1796795493-79d9",
+        "kernel": "iq4_q8_attn_proj_m6",
+        "kind": "kernel_result",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Attempt 2: Pure Triton-TLE SM120 zero-SMEM DP4A (num_warps=2/4, rows_per_warp=2, cache_mode=4 L1::no_allocate without L2::256B, maxnreg=128, 0B SMEM, 0 spills, 0 convert_layout, all 18 M=1 cubins byte-identical): 9.5816 ms median, beating llama.cpp@aa631e0 9.7864 ms and strata@379f0950 10.6526 ms",
+        "numerics": "pass",
+        "runs": [
+          9.61023998260498,
+          9.581567764282227,
+          9.579520225524902
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 9.581567764282227
+      },
+      "covers": [
+        "flagmega_main"
+      ],
+      "id": "iq4_q8_attn_proj_m6",
+      "latest": {
+        "at": "2026-12-09T06:14:55Z",
+        "attempt": 2,
+        "boundary": "64-layer multi-row T=6 GDN+GQA IQ4_XS projection suite total GPU kernel time per verify step (shared Q8_1 prepare (M=6) + 48x[10240,5120] + 48x[6144,5120] + 64x[5120,6144] + 16x[12288,5120] + 32x[1024,5120] at M=6, >=128MB cold-DRAM rotating weights, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-4cd624",
+        "job": "j1796795493-79d9",
+        "kernel": "iq4_q8_attn_proj_m6",
+        "kind": "kernel_result",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Attempt 2: Pure Triton-TLE SM120 zero-SMEM DP4A (num_warps=2/4, rows_per_warp=2, cache_mode=4 L1::no_allocate without L2::256B, maxnreg=128, 0B SMEM, 0 spills, 0 convert_layout, all 18 M=1 cubins byte-identical): 9.5816 ms median, beating llama.cpp@aa631e0 9.7864 ms and strata@379f0950 10.6526 ms",
+        "numerics": "pass",
+        "runs": [
+          9.61023998260498,
+          9.581567764282227,
+          9.579520225524902
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 9.581567764282227
+      },
+      "no_sota": false,
+      "no_sota_reason": "",
+      "note": "SOTA timing pending via sota_per_op_mtp_bench.py (faster of llama.cpp@aa631e0 shared Q8_1 + mmq-few.cu at T=6 / mmvq.cu at T=1..5 and strata@379f0950 shared native_quantize_q8_1_il + native_mmvq_il/native_iq4_xs_mmvq). Maps onto verify_t6 math.iq4_xs_q8_1_matmul and nn.iq4_xs_q8_1_interleaved_projection programs for kernel trace.",
+      "results": [
+        {
+          "at": "2026-12-09T05:25:59Z",
+          "attempt": 1,
+          "boundary": "64-layer multi-row T=6 GDN+GQA IQ4_XS projection suite total GPU kernel time per verify step (shared Q8_1 prepare (M=6) + 48x[10240,5120] + 48x[6144,5120] + 64x[5120,6144] + 16x[12288,5120] + 32x[1024,5120] at M=6, >=128MB cold-DRAM rotating weights, CUDA events)",
+          "direction": "lower",
+          "hardware": "NVIDIA GeForce RTX 5060 Ti",
+          "id": "kernel_result-3279e1",
+          "job": "j1796792117-883d",
+          "kernel": "iq4_q8_attn_proj_m6",
+          "kind": "kernel_result",
+          "loop": "g001",
+          "metric": "latency_ms",
+          "note": "Attempt 1: 12.6771 ms median because MULTIROW_PROJECTION_CONFIGS kept placeholder (dp4a, rows_per_warp=1, cache_mode=3) instead of sweep.json winners (rows_per_warp=2, cache_mode=1 -> ~9.69 ms)",
+          "numerics": "pass",
+          "runs": [
+            12.677120208740234,
+            12.630016326904297,
+            12.737536430358887
+          ],
+          "statistic": "median",
+          "status": "verified",
+          "unit": "ms",
+          "value": 12.677120208740234
+        },
+        {
+          "at": "2026-12-09T06:14:55Z",
+          "attempt": 2,
+          "boundary": "64-layer multi-row T=6 GDN+GQA IQ4_XS projection suite total GPU kernel time per verify step (shared Q8_1 prepare (M=6) + 48x[10240,5120] + 48x[6144,5120] + 64x[5120,6144] + 16x[12288,5120] + 32x[1024,5120] at M=6, >=128MB cold-DRAM rotating weights, CUDA events)",
+          "direction": "lower",
+          "hardware": "NVIDIA GeForce RTX 5060 Ti",
+          "id": "kernel_result-4cd624",
+          "job": "j1796795493-79d9",
+          "kernel": "iq4_q8_attn_proj_m6",
+          "kind": "kernel_result",
+          "loop": "g001",
+          "metric": "latency_ms",
+          "note": "Attempt 2: Pure Triton-TLE SM120 zero-SMEM DP4A (num_warps=2/4, rows_per_warp=2, cache_mode=4 L1::no_allocate without L2::256B, maxnreg=128, 0B SMEM, 0 spills, 0 convert_layout, all 18 M=1 cubins byte-identical): 9.5816 ms median, beating llama.cpp@aa631e0 9.7864 ms and strata@379f0950 10.6526 ms",
+          "numerics": "pass",
+          "runs": [
+            9.61023998260498,
+            9.581567764282227,
+            9.579520225524902
+          ],
+          "statistic": "median",
+          "status": "verified",
+          "unit": "ms",
+          "value": 9.581567764282227
+        }
+      ],
+      "sota": {
+        "at": "2026-12-09T03:46:18Z",
+        "boundary": "64-layer multi-row T=6 GDN+GQA IQ4_XS projection suite total GPU kernel time per verify step (shared Q8_1 prepare (M=6) + 48x[10240,5120] + 48x[6144,5120] + 64x[5120,6144] + 16x[12288,5120] + 32x[1024,5120] at M=6, >=128MB cold-DRAM rotating weights, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "sota-g001-iq4_q8_attn_proj_m6",
+        "job": "j1796787225-a713",
+        "kernel": "iq4_q8_attn_proj_m6",
+        "kind": "sota_per_op",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Faster of llama.cpp@aa631e0 (9.786368370056152 ms) vs strata@379f0950 (10.652640342712402 ms) at T=6",
+        "numerics": "pass",
+        "runs": [
+          9.790464401245117,
+          9.786368370056152,
+          9.782272338867188
+        ],
+        "runs_document": "runs_iq4_q8_attn_proj_m6.json",
+        "software": "llama.cpp@aa631e0",
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 9.786368370056152
+      },
+      "spec": "64-layer batch-1 multi-row T=6 (generalized M in 1..6) GDN+GQA IQ4_XS projection suite: shared Q8_1 prepare (K=5120/6144) + 48x[10240,5120] + 48x[6144,5120] + 64x[5120,6144] + 16x[12288,5120] interleaved Q+gate + 32x[1024,5120] (plus [5120,10240] mtp_eh_proj in draft_mtp1) in ordinary multi-CTA Triton-TLE launches (zero ttg.convert_layout).",
+      "spec_sha": "\"64-layer batch-1 multi-row T=6 (generalized M in 1..6) GDN+GQA IQ4_XS projection suite: shared Q8_1 prepare (K=5120/6144) + 48x[10240,5120] + 48x[6144,5120] + 64x[5120,6144] + 16x[12288,5120] interleaved Q+gate + 32x[1024,5120] (plus [5120,10240] mtp_eh_proj in draft_mtp1) in ordinary multi-CTA Triton-TLE launches (zero ttg.convert_layout).\"",
+      "status": "qualified",
+      "trace": {
+        "artifact": {
+          "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/artifacts/g001_mtp_suite/verify_t6",
+          "sha256": "878ce56f257b13f1ec341c306a2a6fbb304e1d4561036c9165cd29907695e6bc"
+        },
+        "captured_at": "2026-12-09T09:33:22.190283Z",
+        "job": {
+          "dir": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796805351-e2cb",
+          "id": "j1796805351-e2cb"
+        },
+        "kernel": "iq4_q8_attn_proj_m6",
+        "launches": 288,
+        "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796805351-e2cb/traces/iq4_q8_attn_proj_m6/kernel-trace.json",
+        "programs": [
+          "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+          "flagmega_main_program_3",
+          "flagmega_main_program_4",
+          "flagmega_main_program_6",
+          "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+          "flagmega_main_program_13",
+          "flagmega_main_program_14",
+          "flagmega_main_program_15",
+          "flagmega_main_program_17",
+          "flagmega_main_program_18"
+        ],
+        "sha256": "26949a909d4f711a1d6f5ef8143d518f29f00121f9d65d13ffdaa767f2e82e76",
+        "window_ns": [
+          0,
+          59643554
+        ]
+      }
+    },
+    "iq4_q8_lm_head_m6": {
+      "attempts": 1,
+      "attempts_loop": "g001",
+      "best": {
+        "at": "2026-12-09T05:45:57Z",
+        "attempt": 1,
+        "boundary": "multi-row T=6 vocab LM-head IQ4_XS projection GPU kernel time per verify step (1x [Q8_1 prepare K=5120, M=6 + IQ4_XS 248320x5120, M=6 -> fp32], cold-DRAM 675.4MB weight buffer + 64 MB L2 flush outside the timed window, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-abd86f",
+        "job": "j1796794021-bbe9",
+        "kernel": "iq4_q8_lm_head_m6",
+        "kind": "kernel_result",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Pure Triton-TLE SM120 zero-SMEM DP4A (4 warps, 2 vocab rows/warp, maxnreg=128, 0B SMEM, 0 spills, 0 convert_layout) + greedy_sample sm120_two_pass M=1..6: 1.6271 ms median (93.49% DRAM BW), beating strata@379f0950 1.6640 ms and llama.cpp@aa631e0 1.6660 ms",
+        "numerics": "pass",
+        "runs": [
+          1.628159999847412,
+          1.627135992050171,
+          1.627135992050171
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 1.627135992050171
+      },
+      "covers": [
+        "flagmega_main"
+      ],
+      "id": "iq4_q8_lm_head_m6",
+      "latest": {
+        "at": "2026-12-09T05:45:57Z",
+        "attempt": 1,
+        "boundary": "multi-row T=6 vocab LM-head IQ4_XS projection GPU kernel time per verify step (1x [Q8_1 prepare K=5120, M=6 + IQ4_XS 248320x5120, M=6 -> fp32], cold-DRAM 675.4MB weight buffer + 64 MB L2 flush outside the timed window, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-abd86f",
+        "job": "j1796794021-bbe9",
+        "kernel": "iq4_q8_lm_head_m6",
+        "kind": "kernel_result",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Pure Triton-TLE SM120 zero-SMEM DP4A (4 warps, 2 vocab rows/warp, maxnreg=128, 0B SMEM, 0 spills, 0 convert_layout) + greedy_sample sm120_two_pass M=1..6: 1.6271 ms median (93.49% DRAM BW), beating strata@379f0950 1.6640 ms and llama.cpp@aa631e0 1.6660 ms",
+        "numerics": "pass",
+        "runs": [
+          1.628159999847412,
+          1.627135992050171,
+          1.627135992050171
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 1.627135992050171
+      },
+      "no_sota": false,
+      "no_sota_reason": "",
+      "note": "SOTA timing pending via sota_per_op_mtp_bench.py (faster of llama.cpp@aa631e0 mmq-few.cu at T=6 / mmvq.cu at T=1..5 and strata@379f0950 native_mmvq_il/native_iq4_xs_mmvq after 64MB L2 flush). Maps onto verify_t6 logits math.iq4_xs_q8_1_matmul program for kernel trace.",
+      "results": [
+        {
+          "at": "2026-12-09T05:45:57Z",
+          "attempt": 1,
+          "boundary": "multi-row T=6 vocab LM-head IQ4_XS projection GPU kernel time per verify step (1x [Q8_1 prepare K=5120, M=6 + IQ4_XS 248320x5120, M=6 -> fp32], cold-DRAM 675.4MB weight buffer + 64 MB L2 flush outside the timed window, CUDA events)",
+          "direction": "lower",
+          "hardware": "NVIDIA GeForce RTX 5060 Ti",
+          "id": "kernel_result-abd86f",
+          "job": "j1796794021-bbe9",
+          "kernel": "iq4_q8_lm_head_m6",
+          "kind": "kernel_result",
+          "loop": "g001",
+          "metric": "latency_ms",
+          "note": "Pure Triton-TLE SM120 zero-SMEM DP4A (4 warps, 2 vocab rows/warp, maxnreg=128, 0B SMEM, 0 spills, 0 convert_layout) + greedy_sample sm120_two_pass M=1..6: 1.6271 ms median (93.49% DRAM BW), beating strata@379f0950 1.6640 ms and llama.cpp@aa631e0 1.6660 ms",
+          "numerics": "pass",
+          "runs": [
+            1.628159999847412,
+            1.627135992050171,
+            1.627135992050171
+          ],
+          "statistic": "median",
+          "status": "verified",
+          "unit": "ms",
+          "value": 1.627135992050171
+        }
+      ],
+      "sota": {
+        "at": "2026-12-09T03:46:18Z",
+        "boundary": "multi-row T=6 vocab LM-head IQ4_XS projection GPU kernel time per verify step (1x [Q8_1 prepare K=5120, M=6 + IQ4_XS 248320x5120, M=6 -> fp32], cold-DRAM 675.4MB weight buffer + 64 MB L2 flush outside the timed window, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "sota-g001-iq4_q8_lm_head_m6",
+        "job": "j1796787225-a713",
+        "kernel": "iq4_q8_lm_head_m6",
+        "kind": "sota_per_op",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Faster of strata@379f0950 (1.6640000343322754 ms) vs llama.cpp@aa631e0 (1.6660480499267578 ms) at T=6",
+        "numerics": "pass",
+        "runs": [
+          1.6660480499267578,
+          1.6640000343322754,
+          1.6640000343322754
+        ],
+        "runs_document": "runs_iq4_q8_lm_head_m6.json",
+        "software": "strata@379f0950",
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 1.6640000343322754
+      },
+      "spec": "Batch-1 multi-row T=6 (generalized M in 1..6) vocab LM-head IQ4_XS projection: Q8_1 prepare (K=5120) + IQ4_XS (248320x5120) -> fp32 [M, 248320] in ordinary multi-CTA Triton-TLE launches (zero ttg.convert_layout; covers verify_t1..t6 and draft_mtp1; paired at integration with M in 1..6 greedy_sample sm120_two_pass).",
+      "spec_sha": "\"Batch-1 multi-row T=6 (generalized M in 1..6) vocab LM-head IQ4_XS projection: Q8_1 prepare (K=5120) + IQ4_XS (248320x5120) -> fp32 [M, 248320] in ordinary multi-CTA Triton-TLE launches (zero ttg.convert_layout; covers verify_t1..t6 and draft_mtp1; paired at integration with M in 1..6 greedy_sample sm120_two_pass).\"",
+      "status": "qualified",
+      "trace": {
+        "artifact": {
+          "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/artifacts/g001_mtp_suite/verify_t6",
+          "sha256": "878ce56f257b13f1ec341c306a2a6fbb304e1d4561036c9165cd29907695e6bc"
+        },
+        "captured_at": "2026-12-09T09:35:42.975517Z",
+        "job": {
+          "dir": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796805351-e2cb",
+          "id": "j1796805351-e2cb"
+        },
+        "kernel": "iq4_q8_lm_head_m6",
+        "launches": 4,
+        "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796805351-e2cb/traces/iq4_q8_lm_head_m6/kernel-trace.json",
+        "programs": [
+          "flagmega_main_program_1_norm_apply_q8",
+          "flagmega_main_program_25",
+          "flagmega_main_program_26_partials",
+          "flagmega_main_program_26_finalize"
+        ],
+        "sha256": "3628337f854b11bc07cf98bc28ab5f0272135cf7582af3a05e2664d1cebf936a",
+        "window_ns": [
+          0,
+          1714843
+        ]
+      }
+    },
+    "iq4_q8_mlp_down_m6": {
+      "attempts": 3,
+      "attempts_loop": "g002",
+      "best": {
+        "at": "2026-12-09T12:27:10Z",
+        "attempt": 3,
+        "boundary": "64-layer multi-row T=6 MLP down total GPU kernel time per verify step (64x [Q8_1 prepare K=17408, M=6 + IQ4_XS 5120x17408, M=6 + residual add -> fp32], >=128MB cold-DRAM rotating weights, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-f6c73b",
+        "job": "j1796817082-62b3",
+        "kernel": "iq4_q8_mlp_down_m6",
+        "kind": "kernel_result",
+        "loop": "g002",
+        "metric": "latency_ms",
+        "note": "Zero-SMEM wpr_dp4a + vote-guarded fast q8_prepare_mlp_down (M=2..6, 0 spills, 0 convert_layout, 0B SMEM): T=6 7.5961 ms FP32 / 7.4363 ms BF16, strictly beating llama.cpp@aa631e0 7.7240 ms and strata@379f0950 8.1326 ms and unifying M=1..6 DP4A rounding",
+        "numerics": "pass",
+        "runs": [
+          7.605760097503662,
+          7.593984127044678,
+          7.59606409072876
+        ],
+        "runs_ms": [
+          7.605760097503662,
+          7.593984127044678,
+          7.59606409072876
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 7.59606409072876
+      },
+      "covers": [
+        "flagmega_main_program_9",
+        "flagmega_main_program_21"
+      ],
+      "id": "iq4_q8_mlp_down_m6",
+      "latest": {
+        "at": "2026-12-09T12:27:10Z",
+        "attempt": 3,
+        "boundary": "64-layer multi-row T=6 MLP down total GPU kernel time per verify step (64x [Q8_1 prepare K=17408, M=6 + IQ4_XS 5120x17408, M=6 + residual add -> fp32], >=128MB cold-DRAM rotating weights, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-f6c73b",
+        "job": "j1796817082-62b3",
+        "kernel": "iq4_q8_mlp_down_m6",
+        "kind": "kernel_result",
+        "loop": "g002",
+        "metric": "latency_ms",
+        "note": "Zero-SMEM wpr_dp4a + vote-guarded fast q8_prepare_mlp_down (M=2..6, 0 spills, 0 convert_layout, 0B SMEM): T=6 7.5961 ms FP32 / 7.4363 ms BF16, strictly beating llama.cpp@aa631e0 7.7240 ms and strata@379f0950 8.1326 ms and unifying M=1..6 DP4A rounding",
+        "numerics": "pass",
+        "runs": [
+          7.605760097503662,
+          7.593984127044678,
+          7.59606409072876
+        ],
+        "runs_ms": [
+          7.605760097503662,
+          7.593984127044678,
+          7.59606409072876
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 7.59606409072876
+      },
+      "no_sota": false,
+      "no_sota_reason": "",
+      "note": "Prior g001 verified SOTA is sota-g001-iq4_q8_mlp_down_m6 = 7.724031925201416 ms median (runs [7.719935894012451, 7.724031925201416, 7.732223987579346], llama.cpp@aa631e0 vs strata@379f0950 8.132608413696289 ms, job j1796787225-a713 / runs_iq4_q8_mlp_down_m6.json); g001 candidate kernel_result-9afedb was 8.130559921264648 ms. Because state._job_evidence requires verified sota_per_op measurements pinned in g002 to cite a g002 job (rejecting g001 job j1796787225-a713), sota is omitted here (legal in S2) and a single-op g002 re-timing command is provided in result.json measure_requests so the orchestrator can pin sota_per_op in g002 if desired. Covers verify_t6 programs flagmega_main_program_9 (48x GDN layers) and flagmega_main_program_21 (16x GQA layers) plus their companion q8_1_prepare programs flagmega_main_program_8 and flagmega_main_program_20.",
+      "results": [
+        {
+          "at": "2026-12-09T12:27:10Z",
+          "attempt": 3,
+          "boundary": "64-layer multi-row T=6 MLP down total GPU kernel time per verify step (64x [Q8_1 prepare K=17408, M=6 + IQ4_XS 5120x17408, M=6 + residual add -> fp32], >=128MB cold-DRAM rotating weights, CUDA events)",
+          "direction": "lower",
+          "hardware": "NVIDIA GeForce RTX 5060 Ti",
+          "id": "kernel_result-f6c73b",
+          "job": "j1796817082-62b3",
+          "kernel": "iq4_q8_mlp_down_m6",
+          "kind": "kernel_result",
+          "loop": "g002",
+          "metric": "latency_ms",
+          "note": "Zero-SMEM wpr_dp4a + vote-guarded fast q8_prepare_mlp_down (M=2..6, 0 spills, 0 convert_layout, 0B SMEM): T=6 7.5961 ms FP32 / 7.4363 ms BF16, strictly beating llama.cpp@aa631e0 7.7240 ms and strata@379f0950 8.1326 ms and unifying M=1..6 DP4A rounding",
+          "numerics": "pass",
+          "runs": [
+            7.605760097503662,
+            7.593984127044678,
+            7.59606409072876
+          ],
+          "runs_ms": [
+            7.605760097503662,
+            7.593984127044678,
+            7.59606409072876
+          ],
+          "statistic": "median",
+          "status": "verified",
+          "unit": "ms",
+          "value": 7.59606409072876
+        }
+      ],
+      "sota": {
+        "at": "2026-12-09T12:27:09Z",
+        "boundary": "64-layer multi-row T=6 MLP down total GPU kernel time per verify step (64x [Q8_1 prepare K=17408, M=6 + IQ4_XS 5120x17408, M=6 + residual add -> fp32], >=128MB cold-DRAM rotating weights, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "sota_per_op-9ba7fa",
+        "job": "j1796787225-a713",
+        "kernel": "iq4_q8_mlp_down_m6",
+        "kind": "sota_per_op",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "llama.cpp@aa631e0 64x(5120x17408) IQ4_XSxQ8_1 T=6 MLP down + residual add -> fp32 (7.7240 ms median vs strata@379f0950 8.1326 ms)",
+        "runs": [
+          7.719935894012451,
+          7.724031925201416,
+          7.732223987579346
+        ],
+        "runs_document": "runs_iq4_q8_mlp_down_m6.json",
+        "software": "llama.cpp@aa631e0 (beats strata@379f0950 8.1326 ms)",
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 7.724031925201416
+      },
+      "spec": "64-layer batch-1 multi-row T=6 (generalized M in 2..6) MLP down projection: replace M=2..4 SMEM-Q DP4A and M=5..6 K_SPLIT=2 INT8 MMA with zero-SMEM warp_row_m DP4A (L1::no_allocate.v2.u32 without L2::256B over-prefetch, rolled K-loop, shared L1/L2 Q8_1 reads, 0B SMEM, 0 spills, 0 ttg.convert_layout) + fast q8_1_prepare (K=17408), beating llama.cpp@aa631e0 & strata@379f0950 on 64x(5120x17408) and unifying DP4A rounding across M=1..6 so T=5,6 follow the high-acceptance greedy trajectory.",
+      "spec_sha": "\"64-layer batch-1 multi-row T=6 (generalized M in 2..6) MLP down projection: replace M=2..4 SMEM-Q DP4A and M=5..6 K_SPLIT=2 INT8 MMA with zero-SMEM warp_row_m DP4A (L1::no_allocate.v2.u32 without L2::256B over-prefetch, rolled K-loop, shared L1/L2 Q8_1 reads, 0B SMEM, 0 spills, 0 ttg.convert_layout) + fast q8_1_prepare (K=17408), beating llama.cpp@aa631e0 & strata@379f0950 on 64x(5120x17408) and unifying DP4A rounding across M=1..6 so T=5,6 follow the high-acceptance greedy trajectory.\"",
+      "status": "qualified",
+      "trace": {
+        "artifact": {
+          "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/artifacts/g002_mtp_suite/verify_t6",
+          "sha256": "202bd970e2ef31ec8d86ee59bedb2b931cb66b40a9c17f51349cad5c099b667e"
+        },
+        "captured_at": "2026-12-09T13:45:42.272969Z",
+        "job": {
+          "dir": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796823850-30a9",
+          "id": "j1796823850-30a9"
+        },
+        "kernel": "iq4_q8_mlp_down_m6",
+        "launches": 128,
+        "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796823850-30a9/traces/iq4_q8_mlp_down_m6/kernel-trace.json",
+        "programs": [
+          "flagmega_main_program_8",
+          "flagmega_main_program_9",
+          "flagmega_main_program_20",
+          "flagmega_main_program_21"
+        ],
+        "sha256": "a2da0affc047ca71802c2bfd9de79437b449c9a73989e3c647e41e6ff621a16c",
+        "window_ns": [
+          0,
+          64920898
+        ]
+      }
+    },
+    "iq4_q8_mlp_glu_m6": {
+      "attempts": 1,
+      "attempts_loop": "g001",
+      "best": {
+        "at": "2026-12-09T04:28:01Z",
+        "attempt": 1,
+        "boundary": "64-layer multi-row T=6 MLP SwiGLU total GPU kernel time per verify step (64x [Q8_1 prepare K=5120, M=6 + IQ4_XS gate+up 17408x5120, M=6 + SiLU*mul -> fp32], >=128MB cold-DRAM rotating weights, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-d2b188",
+        "job": "j1796788666-431d",
+        "kernel": "iq4_q8_mlp_glu_m6",
+        "kind": "kernel_result",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Pure Triton-TLE SM120 warp-per-row fused M=6 SwiGLU (4 warps, 0B SMEM, 0 bar.sync, 0 spills, 0 convert_layout): 14.5234 ms median (93.59% DRAM BW) vs llama.cpp 15.2228 ms and strata 15.3559 ms",
+        "numerics": "pass",
+        "runs": [
+          14.523391723632812,
+          14.531583786010742,
+          14.523391723632812
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 14.523391723632812
+      },
+      "covers": [
+        "flagmega_main"
+      ],
+      "id": "iq4_q8_mlp_glu_m6",
+      "latest": {
+        "at": "2026-12-09T04:28:01Z",
+        "attempt": 1,
+        "boundary": "64-layer multi-row T=6 MLP SwiGLU total GPU kernel time per verify step (64x [Q8_1 prepare K=5120, M=6 + IQ4_XS gate+up 17408x5120, M=6 + SiLU*mul -> fp32], >=128MB cold-DRAM rotating weights, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-d2b188",
+        "job": "j1796788666-431d",
+        "kernel": "iq4_q8_mlp_glu_m6",
+        "kind": "kernel_result",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Pure Triton-TLE SM120 warp-per-row fused M=6 SwiGLU (4 warps, 0B SMEM, 0 bar.sync, 0 spills, 0 convert_layout): 14.5234 ms median (93.59% DRAM BW) vs llama.cpp 15.2228 ms and strata 15.3559 ms",
+        "numerics": "pass",
+        "runs": [
+          14.523391723632812,
+          14.531583786010742,
+          14.523391723632812
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 14.523391723632812
+      },
+      "no_sota": false,
+      "no_sota_reason": "",
+      "note": "SOTA timing pending via sota_per_op_mtp_bench.py (faster of llama.cpp@aa631e0 mmq-few.cu+swiglu at T=6 / mmvq.cu at T=1..5 and strata@379f0950 native_mmvq_il/native_iq4_xs_mmvq+k_swiglu). Maps onto verify_t6 nn.iq4_xs_q8_1_glu programs for kernel trace.",
+      "results": [
+        {
+          "at": "2026-12-09T04:28:01Z",
+          "attempt": 1,
+          "boundary": "64-layer multi-row T=6 MLP SwiGLU total GPU kernel time per verify step (64x [Q8_1 prepare K=5120, M=6 + IQ4_XS gate+up 17408x5120, M=6 + SiLU*mul -> fp32], >=128MB cold-DRAM rotating weights, CUDA events)",
+          "direction": "lower",
+          "hardware": "NVIDIA GeForce RTX 5060 Ti",
+          "id": "kernel_result-d2b188",
+          "job": "j1796788666-431d",
+          "kernel": "iq4_q8_mlp_glu_m6",
+          "kind": "kernel_result",
+          "loop": "g001",
+          "metric": "latency_ms",
+          "note": "Pure Triton-TLE SM120 warp-per-row fused M=6 SwiGLU (4 warps, 0B SMEM, 0 bar.sync, 0 spills, 0 convert_layout): 14.5234 ms median (93.59% DRAM BW) vs llama.cpp 15.2228 ms and strata 15.3559 ms",
+          "numerics": "pass",
+          "runs": [
+            14.523391723632812,
+            14.531583786010742,
+            14.523391723632812
+          ],
+          "statistic": "median",
+          "status": "verified",
+          "unit": "ms",
+          "value": 14.523391723632812
+        }
+      ],
+      "sota": {
+        "at": "2026-12-09T03:46:18Z",
+        "boundary": "64-layer multi-row T=6 MLP SwiGLU total GPU kernel time per verify step (64x [Q8_1 prepare K=5120, M=6 + IQ4_XS gate+up 17408x5120, M=6 + SiLU*mul -> fp32], >=128MB cold-DRAM rotating weights, CUDA events)",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "sota-g001-iq4_q8_mlp_glu_m6",
+        "job": "j1796787225-a713",
+        "kernel": "iq4_q8_mlp_glu_m6",
+        "kind": "sota_per_op",
+        "loop": "g001",
+        "metric": "latency_ms",
+        "note": "Faster of llama.cpp@aa631e0 (15.222784042358398 ms) vs strata@379f0950 (15.355903625488281 ms) at T=6",
+        "numerics": "pass",
+        "runs": [
+          15.222784042358398,
+          15.222784042358398,
+          15.210495948791504
+        ],
+        "runs_document": "runs_iq4_q8_mlp_glu_m6.json",
+        "software": "llama.cpp@aa631e0",
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 15.222784042358398
+      },
+      "spec": "64-layer batch-1 multi-row T=6 (generalized M in 1..6) MLP SwiGLU: Q8_1 prepare (K=5120) + fused IQ4_XS gate+up (17408x5120) + SiLU*mul -> bf16 in 1 ordinary multi-CTA Triton-TLE launch/layer (zero weight reload across M rows, zero ttg.convert_layout; covers verify_t1..t6 and draft_mtp1 blk.64).",
+      "spec_sha": "\"64-layer batch-1 multi-row T=6 (generalized M in 1..6) MLP SwiGLU: Q8_1 prepare (K=5120) + fused IQ4_XS gate+up (17408x5120) + SiLU*mul -> bf16 in 1 ordinary multi-CTA Triton-TLE launch/layer (zero weight reload across M rows, zero ttg.convert_layout; covers verify_t1..t6 and draft_mtp1 blk.64).\"",
+      "status": "qualified",
+      "trace": {
+        "artifact": {
+          "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/artifacts/g001_mtp_suite/verify_t6",
+          "sha256": "878ce56f257b13f1ec341c306a2a6fbb304e1d4561036c9165cd29907695e6bc"
+        },
+        "captured_at": "2026-12-09T09:34:18.547225Z",
+        "job": {
+          "dir": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796805351-e2cb",
+          "id": "j1796805351-e2cb"
+        },
+        "kernel": "iq4_q8_mlp_glu_m6",
+        "launches": 128,
+        "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796805351-e2cb/traces/iq4_q8_mlp_glu_m6/kernel-trace.json",
+        "programs": [
+          "flagmega_main_program_9_add_rms_norm_q8",
+          "flagmega_main_program_8",
+          "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+          "flagmega_main_program_20"
+        ],
+        "sha256": "7adcb7d8a6d85ddc24e6e8e9d3126c75dc30451844bfdc792653da2ebd8f14e1",
+        "window_ns": [
+          0,
+          58296875
+        ]
+      }
+    }
+  },
+  "kernels": {
+    "gdn_prefix_commit_and_draft_proj_m6": {
+      "attempts": 1,
+      "attempts_loop": "g003",
+      "best": {
+        "at": "2026-12-09T16:30:56Z",
+        "attempt": 1,
+        "boundary": "GPU CUDA-event milliseconds per composite step: 48x M=6 GDN prep, one 48-layer COUNT=3 prefix commit, 5x M=1 draft Q/K/V/O, and 1x M=4 draft EH",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-999a46",
+        "job": "j1796829964-cf86",
+        "kernel": "gdn_prefix_commit_and_draft_proj_m6",
+        "kind": "kernel_result",
+        "loop": "g003",
+        "metric": "latency_ms",
+        "note": "68-CTA AB-first hoisted GDN prep_fused (0.3177->0.1979 ms) + Q-skip GdnPrefixCommit prep (0.0809->0.0558 ms) + tuned M=1/M=4 draft/KV projections: 1.8245 ms median vs 2.0122 ms g002 baseline (-0.1876 ms)",
+        "numerics": "pass",
+        "runs": [
+          1.8245199918746948,
+          1.8234879970550537,
+          1.824512004852295
+        ],
+        "runs_ms": [
+          1.8245199918746948,
+          1.8234879970550537,
+          1.824512004852295
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 1.824512004852295
+      },
+      "covers": [
+        "flagmega_main_program_6_prep_fused"
+      ],
+      "id": "gdn_prefix_commit_and_draft_proj_m6",
+      "latest": {
+        "at": "2026-12-09T16:30:56Z",
+        "attempt": 1,
+        "boundary": "GPU CUDA-event milliseconds per composite step: 48x M=6 GDN prep, one 48-layer COUNT=3 prefix commit, 5x M=1 draft Q/K/V/O, and 1x M=4 draft EH",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-999a46",
+        "job": "j1796829964-cf86",
+        "kernel": "gdn_prefix_commit_and_draft_proj_m6",
+        "kind": "kernel_result",
+        "loop": "g003",
+        "metric": "latency_ms",
+        "note": "68-CTA AB-first hoisted GDN prep_fused (0.3177->0.1979 ms) + Q-skip GdnPrefixCommit prep (0.0809->0.0558 ms) + tuned M=1/M=4 draft/KV projections: 1.8245 ms median vs 2.0122 ms g002 baseline (-0.1876 ms)",
+        "numerics": "pass",
+        "runs": [
+          1.8245199918746948,
+          1.8234879970550537,
+          1.824512004852295
+        ],
+        "runs_ms": [
+          1.8245199918746948,
+          1.8234879970550537,
+          1.824512004852295
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 1.824512004852295
+      },
+      "no_sota": true,
+      "no_sota_reason": "Searched llama.cpp@aa631e0 (ggml/src/ggml-cuda/{gated_delta_net.cu,ssm-conv.cu,mmvq.cu}, src/models/qwen35.cpp), strata@379f0950 (src/qwen35/q36_engine.cu k_conv_seq/k_gdn_seq, src/kernels/cuda/native_mmvq.cu), vLLM, SGLang, and TensorRT-LLM. None provides a comparable standalone per-operator benchmark for this composite SM120 Triton-TLE unit combining verify_t6 _gdn_prep_fused_q8_kernel, batched 48-layer ping-pong partial-accept GdnPrefixCommit (conv_history shift + streaming 302 MB state commit), and draft_mtp1/draft_kv IQ4_XS projection schedules.",
+      "note": "Covers profiled verify_t6 hotspot flagmega_main_program_6_prep_fused (8.041 ms / 2.99% across 6 steps in j1796825775-1f9a; IR node decode_linear_0_recurrent.fused_q8) and bundles the companion partial-accept GdnPrefixCommit kernels (_gdn_commit_prefix_prep_kernel and _gdn_commit_prefix_kernel in gdn_sm120_kernels.py / numerics_mtp.py) plus M=1 draft_mtp1 and M=2..5 draft_kv IQ4_XS projection configs in iq4_q8_warp_row_renderer.py.",
+      "results": [
+        {
+          "at": "2026-12-09T16:30:56Z",
+          "attempt": 1,
+          "boundary": "GPU CUDA-event milliseconds per composite step: 48x M=6 GDN prep, one 48-layer COUNT=3 prefix commit, 5x M=1 draft Q/K/V/O, and 1x M=4 draft EH",
+          "direction": "lower",
+          "hardware": "NVIDIA GeForce RTX 5060 Ti",
+          "id": "kernel_result-999a46",
+          "job": "j1796829964-cf86",
+          "kernel": "gdn_prefix_commit_and_draft_proj_m6",
+          "kind": "kernel_result",
+          "loop": "g003",
+          "metric": "latency_ms",
+          "note": "68-CTA AB-first hoisted GDN prep_fused (0.3177->0.1979 ms) + Q-skip GdnPrefixCommit prep (0.0809->0.0558 ms) + tuned M=1/M=4 draft/KV projections: 1.8245 ms median vs 2.0122 ms g002 baseline (-0.1876 ms)",
+          "numerics": "pass",
+          "runs": [
+            1.8245199918746948,
+            1.8234879970550537,
+            1.824512004852295
+          ],
+          "runs_ms": [
+            1.8245199918746948,
+            1.8234879970550537,
+            1.824512004852295
+          ],
+          "statistic": "median",
+          "status": "verified",
+          "unit": "ms",
+          "value": 1.824512004852295
+        }
+      ],
+      "sota": null,
+      "spec": "Composite SM120 Triton-TLE GDN prep/partial-accept prefix-commit and draft/KV projection unit (M in 1..6): (1) optimize _gdn_prep_fused_q8_kernel (flagmega_main_program_6_prep_fused, 8.041 ms / 2.99% in j1796825775-1f9a) by scheduling _ab_gates before _conv (avoiding 48-CTA tail wave), hoisting IQ4 byte->fp32 unpack outside the M-row loop, vectorizing BF16 projection_input loads, and tuning num_warps/maxnreg/ptx_options; (2) accelerate partial-accept GdnPrefixCommit (executed on most mtp=5 steps: 94/185 accepted across 37 steps in j1796823850-30a9) by benchmarking direct persistence/trace of verify-computed (normalized_qkv, beta, gate) + lightweight 3-tap conv_history shift (eliminating 12.53 MB wa/wb IQ4_XS weight + 2.95 MB projection_input + conv1d/SiLU/L2-norm recomputation on partial commits, with fallback to Q-skipping optimized _gdn_commit_prefix_prep_kernel) paired with streaming ld.global.nc.L1::no_allocate.v4.f32 loads, st.global.cs.v4.f32 non-L2-polluting stores, and SM120 geometry/CTA-order sweep (TILE_V, NUM_WARPS, maxnreg, min_ctas) on _gdn_commit_prefix_kernel (302 MB cold DRAM traffic/partial commit); (3) sweep CACHE_MODE=4 (ld.global.nc.L1::no_allocate), rows_per_warp, num_warps, maxnreg, and pipelined on the remaining untuned M=1 PROJECTION_CONFIGS ((12288,5120,2), (5120,6144,0), (1024,5120,0)) executed 5x/step by draft_mtp1 and M=2..5 MULTIROW_PROJECTION_CONFIGS[(5120,10240,0)] used by draft_kv_t2..t5, preserving 0 spills, 0 ttg.convert_layout, and bit-exact audit_commit GDN trace parity.",
+      "spec_sha": "\"Composite SM120 Triton-TLE GDN prep/partial-accept prefix-commit and draft/KV projection unit (M in 1..6): (1) optimize _gdn_prep_fused_q8_kernel (flagmega_main_program_6_prep_fused, 8.041 ms / 2.99% in j1796825775-1f9a) by scheduling _ab_gates before _conv (avoiding 48-CTA tail wave), hoisting IQ4 byte->fp32 unpack outside the M-row loop, vectorizing BF16 projection_input loads, and tuning num_warps/maxnreg/ptx_options; (2) accelerate partial-accept GdnPrefixCommit (executed on most mtp=5 steps: 94/185 accepted across 37 steps in j1796823850-30a9) by benchmarking direct persistence/trace of verify-computed (normalized_qkv, beta, gate) + lightweight 3-tap conv_history shift (eliminating 12.53 MB wa/wb IQ4_XS weight + 2.95 MB projection_input + conv1d/SiLU/L2-norm recomputation on partial commits, with fallback to Q-skipping optimized _gdn_commit_prefix_prep_kernel) paired with streaming ld.global.nc.L1::no_allocate.v4.f32 loads, st.global.cs.v4.f32 non-L2-polluting stores, and SM120 geometry/CTA-order sweep (TILE_V, NUM_WARPS, maxnreg, min_ctas) on _gdn_commit_prefix_kernel (302 MB cold DRAM traffic/partial commit); (3) sweep CACHE_MODE=4 (ld.global.nc.L1::no_allocate), rows_per_warp, num_warps, maxnreg, and pipelined on the remaining untuned M=1 PROJECTION_CONFIGS ((12288,5120,2), (5120,6144,0), (1024,5120,0)) executed 5x/step by draft_mtp1 and M=2..5 MULTIROW_PROJECTION_CONFIGS[(5120,10240,0)] used by draft_kv_t2..t5, preserving 0 spills, 0 ttg.convert_layout, and bit-exact audit_commit GDN trace parity.\"",
+      "status": "measured",
+      "trace": {
+        "artifact": {
+          "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796829964-cf86/candidate-suite/verify_t6",
+          "sha256": "3f45bc30fc7134e0159ad4657df908fda0b66652359c6f904eebda052a951bc9"
+        },
+        "captured_at": "2026-12-09T16:34:06.610505Z",
+        "job": {
+          "dir": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796833950-731d",
+          "id": "j1796833950-731d"
+        },
+        "kernel": "gdn_prefix_commit_and_draft_proj_m6",
+        "launches": 48,
+        "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796833950-731d/traces/gdn_prefix_commit_and_draft_proj_m6/kernel-trace.json",
+        "programs": [
+          "flagmega_main_program_6_prep_fused"
+        ],
+        "sha256": "4d9cd8075d281e0d8565abb4d3ef30c586152a7b1e2b42fc4a54ae6c71670485",
+        "window_ns": [
+          0,
+          61565918
+        ]
+      }
+    },
+    "iq4_q8_lm_head_mtp_m6": {
+      "attempts": 2,
+      "attempts_loop": "g003",
+      "best": {
+        "at": "2026-12-09T15:26:03Z",
+        "attempt": 2,
+        "boundary": "CUDA-event ms for one CUDA graph: 5x [M=1 IQ4_XS x Q8_1 LM head + greedy partials + greedy finalize] + 1x [M=6 LM head + greedy partials + greedy finalize], N=248320, K=5120, two 675430400-byte weights in order 0,1,0,1,0,1; three warmup replays and a 64 MB L2 flush before each timed replay",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-613eee",
+        "job": "j1796828531-d914",
+        "kernel": "iq4_q8_lm_head_mtp_m6",
+        "kind": "kernel_result",
+        "loop": "g003",
+        "metric": "latency_ms",
+        "note": "M=1 upgraded to (4 warps, 2 rows/warp, no_allocate, maxnreg=128, loop_mode=2) halving CTA count (62080->31040) at 93.5% GDDR7 ceiling (9.5877 ms composite median, 8907 CPU tests passed)",
+        "numerics": "pass",
+        "runs": [
+          9.587712287902832,
+          9.583616256713867,
+          9.589759826660156
+        ],
+        "runs_ms": [
+          9.587712287902832,
+          9.583616256713867,
+          9.589759826660156
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 9.587712287902832
+      },
+      "covers": [
+        "flagmega_main_program_24"
+      ],
+      "id": "iq4_q8_lm_head_mtp_m6",
+      "latest": {
+        "at": "2026-12-09T15:26:03Z",
+        "attempt": 2,
+        "boundary": "CUDA-event ms for one CUDA graph: 5x [M=1 IQ4_XS x Q8_1 LM head + greedy partials + greedy finalize] + 1x [M=6 LM head + greedy partials + greedy finalize], N=248320, K=5120, two 675430400-byte weights in order 0,1,0,1,0,1; three warmup replays and a 64 MB L2 flush before each timed replay",
+        "direction": "lower",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "kernel_result-613eee",
+        "job": "j1796828531-d914",
+        "kernel": "iq4_q8_lm_head_mtp_m6",
+        "kind": "kernel_result",
+        "loop": "g003",
+        "metric": "latency_ms",
+        "note": "M=1 upgraded to (4 warps, 2 rows/warp, no_allocate, maxnreg=128, loop_mode=2) halving CTA count (62080->31040) at 93.5% GDDR7 ceiling (9.5877 ms composite median, 8907 CPU tests passed)",
+        "numerics": "pass",
+        "runs": [
+          9.587712287902832,
+          9.583616256713867,
+          9.589759826660156
+        ],
+        "runs_ms": [
+          9.587712287902832,
+          9.583616256713867,
+          9.589759826660156
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "ms",
+        "value": 9.587712287902832
+      },
+      "no_sota": true,
+      "no_sota_reason": "Searched llama.cpp@aa631e0 (ggml/src/ggml-cuda/{mmvq.cu,mmq-few.cu}), strata@379f0950 (src/kernels/cuda/native_mmvq.cu), vLLM, SGLang, and TensorRT-LLM. None provides a comparable standalone per-operator benchmark for this composite mtp=5 speculative LM-head workload combining 5x M=1 draft_mtp1 vocabulary projections (3.38 GB/step cold-DRAM output.weight) plus 1x M=6 verify_t6 vocabulary projection (675.4 MB/step) paired with two-pass greedy_sample argmax across M=1..6. Pure M=6 verify_t6 standalone LM-head SOTA remains recorded in g001 sota-g001-iq4_q8_lm_head_m6 (1.6640 ms strata@379f0950 vs g001 kernel_result-abd86f 1.6271 ms) and serves as a non-regression guard for the M=6 component.",
+      "note": "Covers profiled verify_t6 hotspot flagmega_main_program_24 (9.973 ms / 3.71% across 6 steps in j1796825775-1f9a; IR node logits, lm_head_warp_row_m_v1) and simultaneously upgrades its M=1 draft_mtp1 sibling flagmega_main_program_17 (IR node logits, lm_head_warp_row_v1), which executes 5x per mtp=5 step (74.95% of draft_mtp1 weight bytes, 310,400 CTAs/step) still using legacy DEFAULT_CONFIG=(4,1,1,0,64,''). Keep tests/compiler/test_iq4_q8_lm_head.py updated in lockstep if DEFAULT_CONFIG or LAUNCH_GEOMETRY changes.",
+      "results": [
+        {
+          "at": "2026-12-09T15:26:03Z",
+          "attempt": 2,
+          "boundary": "CUDA-event ms for one CUDA graph: 5x [M=1 IQ4_XS x Q8_1 LM head + greedy partials + greedy finalize] + 1x [M=6 LM head + greedy partials + greedy finalize], N=248320, K=5120, two 675430400-byte weights in order 0,1,0,1,0,1; three warmup replays and a 64 MB L2 flush before each timed replay",
+          "direction": "lower",
+          "hardware": "NVIDIA GeForce RTX 5060 Ti",
+          "id": "kernel_result-613eee",
+          "job": "j1796828531-d914",
+          "kernel": "iq4_q8_lm_head_mtp_m6",
+          "kind": "kernel_result",
+          "loop": "g003",
+          "metric": "latency_ms",
+          "note": "M=1 upgraded to (4 warps, 2 rows/warp, no_allocate, maxnreg=128, loop_mode=2) halving CTA count (62080->31040) at 93.5% GDDR7 ceiling (9.5877 ms composite median, 8907 CPU tests passed)",
+          "numerics": "pass",
+          "runs": [
+            9.587712287902832,
+            9.583616256713867,
+            9.589759826660156
+          ],
+          "runs_ms": [
+            9.587712287902832,
+            9.583616256713867,
+            9.589759826660156
+          ],
+          "statistic": "median",
+          "status": "verified",
+          "unit": "ms",
+          "value": 9.587712287902832
+        }
+      ],
+      "sota": null,
+      "spec": "Composite SM120 Triton-TLE speculative MTP vocabulary projection unit (5x M=1 draft_mtp1 + 1x M=6 verify_t6, generalized M in 1..6, 248320x5120 IQ4_XS x Q8_1 -> fp32 logits + greedy_sample sm120_two_pass): (1) upgrade M=1 lm_head_warp_row_v1 (iq4_q8_lm_head_renderer.py DEFAULT_CONFIG/LAUNCH_GEOMETRY and iq4_q8_lm_head.py) from rows_per_warp=1 / grid=[62080,1,1] / L1-allocating CACHE_MOD='' / maxnreg=64 to rows_per_warp in {2,4} (halving/quartering CTA count and Q8_1 reloads across 5x draft proposals/step = 3.38 GB/step), CACHE_MODE=4 (ld.global.nc.L1::no_allocate.v2.u32 / .u64 without .L2::256B over-prefetch), paired butterfly reduction (_reduce_glu), optional st.global.cs.f32 streaming logit store, wider maxnreg (64..128), and rolled/pipelined K-loop sweep; (2) add CACHE_MODE=4 (ld.global.nc.L1::no_allocate.v2.u32 without .L2::256B over-prefetch) and sweep ROWS_PER_WARP in {2,4}, NUM_WARPS in {2,4,8}, min_ctas, UNROLL, PIPELINED, and STREAM_STORE on M=2..6 lm_head_warp_row_m_v1 (verify_t2..t6) with 0B SMEM, 0 spills, and 0 ttg.convert_layout, preserving exact H003-N-v2 DP4A rounding and greedy argmax parity across M=1..6.",
+      "spec_sha": "\"Composite SM120 Triton-TLE speculative MTP vocabulary projection unit (5x M=1 draft_mtp1 + 1x M=6 verify_t6, generalized M in 1..6, 248320x5120 IQ4_XS x Q8_1 -> fp32 logits + greedy_sample sm120_two_pass): (1) upgrade M=1 lm_head_warp_row_v1 (iq4_q8_lm_head_renderer.py DEFAULT_CONFIG/LAUNCH_GEOMETRY and iq4_q8_lm_head.py) from rows_per_warp=1 / grid=[62080,1,1] / L1-allocating CACHE_MOD='' / maxnreg=64 to rows_per_warp in {2,4} (halving/quartering CTA count and Q8_1 reloads across 5x draft proposals/step = 3.38 GB/step), CACHE_MODE=4 (ld.global.nc.L1::no_allocate.v2.u32 / .u64 without .L2::256B over-prefetch), paired butterfly reduction (_reduce_glu), optional st.global.cs.f32 streaming logit store, wider maxnreg (64..128), and rolled/pipelined K-loop sweep; (2) add CACHE_MODE=4 (ld.global.nc.L1::no_allocate.v2.u32 without .L2::256B over-prefetch) and sweep ROWS_PER_WARP in {2,4}, NUM_WARPS in {2,4,8}, min_ctas, UNROLL, PIPELINED, and STREAM_STORE on M=2..6 lm_head_warp_row_m_v1 (verify_t2..t6) with 0B SMEM, 0 spills, and 0 ttg.convert_layout, preserving exact H003-N-v2 DP4A rounding and greedy argmax parity across M=1..6.\"",
+      "status": "measured",
+      "trace": {
+        "artifact": {
+          "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796829964-cf86/candidate-suite/verify_t6",
+          "sha256": "3f45bc30fc7134e0159ad4657df908fda0b66652359c6f904eebda052a951bc9"
+        },
+        "captured_at": "2026-12-09T16:33:36.939123Z",
+        "job": {
+          "dir": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796833950-731d",
+          "id": "j1796833950-731d"
+        },
+        "kernel": "iq4_q8_lm_head_mtp_m6",
+        "launches": 3,
+        "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796833950-731d/traces/iq4_q8_lm_head_mtp_m6/kernel-trace.json",
+        "programs": [
+          "flagmega_main_program_24",
+          "flagmega_main_program_25_partials",
+          "flagmega_main_program_25_finalize"
+        ],
+        "sha256": "75a0b70bfd5fd8affa1d693623102eb29724851b389933d0d45d1eb233ce42e6",
+        "window_ns": [
+          0,
+          1687988
+        ]
+      }
+    }
+  },
+  "loop": null,
+  "loop_seq": 3,
+  "measurements": {
+    "baseline": {
+      "artifact_sha256": "0be8bfe61ddd8ffcf3fa6a90958a663f41cc55cc01d7970e19ffad6d84cf9654",
+      "at": "2026-12-09T03:17:05Z",
+      "boundary": "batch-1 greedy speculative MTP decode sweep over mtp=1..5 (k in {1,2,3,4,5} built-in blk.64 NextN draft tokens/step, batched T=k+1 in {2,3,4,5,6} target verification rows/step) generating 128 output tokens after 32-token shared prompt prefill (127 timed host-visible tokens, including draft proposals, batched target verify, greedy prefix acceptance, state commit, draft KV sync, and host readback, excluding load/JIT/CUDA-graph capture/warmup/prefill); per-k physical DRAM weight bandwidth utilization BW_util(k)(%) = 100 * (14298102272 + k * 901145248) / ((step_ms(k) * 1e-3) * 448e9) on RTX 5060 Ti 16GB (448 GB/s GDDR7 peak); primary run value = min_{k in 1..5} BW_util(k) (so >=90.0% proves ALL mtp=1..5 reach >=90.0% physical DRAM BW), runs_ms = mean_{k in 1..5} (elapsed_ms(k) / 127) (harmonic-mean tok/s across mtp=1..5), and candidate gate additionally requires FlagMega tok/s(k) > llama.cpp tok/s(k) for every k in 1..5",
+      "direction": "higher",
+      "hardware": "NVIDIA GeForce RTX 5060 Ti",
+      "id": "baseline-1b6a38",
+      "job": "j1796783663-7a92",
+      "kind": "baseline",
+      "metric": "bandwidth_utilization",
+      "note": "Out-of-the-box FlagMega Triton-TLE (default 32-CTA SIMT megakernel + rollback replay) mtp=1..5 baseline: tok/s = [1.43, 1.05, 0.85, 0.66, 0.65], BW_util(%) = [2.82, 1.75, 1.35, 1.15, 1.06], min_k BW_util = 1.0578%",
+      "runs": [
+        1.0577958738819846,
+        1.057721226746341
+      ],
+      "runs_ms": [
+        1172.1235124362206,
+        1171.8501728330707
+      ],
+      "statistic": "median",
+      "status": "verified",
+      "unit": "%",
+      "value": 1.0577585503141629
+    },
+    "best": {
+      "artifact_sha256": "3f45bc30fc7134e0159ad4657df908fda0b66652359c6f904eebda052a951bc9",
+      "at": "2026-12-09T17:03:04Z",
+      "boundary": "batch-1 greedy speculative MTP decode sweep over mtp=1..5 (k in {1,2,3,4,5} built-in blk.64 NextN draft tokens/step, batched T=k+1 in {2,3,4,5,6} target verification rows/step) generating 128 output tokens after 32-token shared prompt prefill (127 timed host-visible tokens, including draft proposals, batched target verify, greedy prefix acceptance, state commit, draft KV sync, and host readback, excluding load/JIT/CUDA-graph capture/warmup/prefill); per-k physical DRAM weight bandwidth utilization BW_util(k)(%) = 100 * (14298102272 + k * 901145248) / ((step_ms(k) * 1e-3) * 448e9) on RTX 5060 Ti 16GB (448 GB/s GDDR7 peak); primary run value = min_{k in 1..5} BW_util(k) (so >=90.0% proves ALL mtp=1..5 reach >=90.0% physical DRAM BW), runs_ms = mean_{k in 1..5} (elapsed_ms(k) / 127) (harmonic-mean tok/s across mtp=1..5), and candidate gate additionally requires FlagMega tok/s(k) > llama.cpp tok/s(k) for every k in 1..5",
+      "direction": "higher",
+      "hardware": "NVIDIA GeForce RTX 5060 Ti",
+      "id": "candidate-f53863",
+      "job": "j1796833950-731d",
+      "kind": "candidate",
+      "loop": "g003",
+      "metric": "bandwidth_utilization",
+      "note": "g003 SM120 Triton-TLE MTP suite: min_k BW_util 90.0477% median (92.99/92.21/91.49/90.51/90.05% across mtp=1..5), tok/s = [50.45, 62.67, 68.04, 70.16, 73.64], all >=90% BW and strictly faster than llama.cpp & strata",
+      "numerics": "pass",
+      "runs": [
+        90.16067236921626,
+        89.98879187847454,
+        90.04766943124497
+      ],
+      "runs_ms": [
+        15.672525798425198,
+        15.664047311811023,
+        15.647562237795276
+      ],
+      "statistic": "median",
+      "status": "verified",
+      "unit": "%",
+      "value": 90.04766943124497
+    },
+    "candidates": [
+      {
+        "artifact_sha256": "58130db40fdd54a4033b345bbdfd27de5e8cb1f647d68ce313b6323ddafd658d",
+        "at": "2026-12-09T11:03:06Z",
+        "boundary": "batch-1 greedy speculative MTP decode sweep over mtp=1..5 (k in {1,2,3,4,5} built-in blk.64 NextN draft tokens/step, batched T=k+1 in {2,3,4,5,6} target verification rows/step) generating 128 output tokens after 32-token shared prompt prefill (127 timed host-visible tokens, including draft proposals, batched target verify, greedy prefix acceptance, state commit, draft KV sync, and host readback, excluding load/JIT/CUDA-graph capture/warmup/prefill); per-k physical DRAM weight bandwidth utilization BW_util(k)(%) = 100 * (14298102272 + k * 901145248) / ((step_ms(k) * 1e-3) * 448e9) on RTX 5060 Ti 16GB (448 GB/s GDDR7 peak); primary run value = min_{k in 1..5} BW_util(k) (so >=90.0% proves ALL mtp=1..5 reach >=90.0% physical DRAM BW), runs_ms = mean_{k in 1..5} (elapsed_ms(k) / 127) (harmonic-mean tok/s across mtp=1..5), and candidate gate additionally requires FlagMega tok/s(k) > llama.cpp tok/s(k) for every k in 1..5",
+        "direction": "higher",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "candidate-89b831",
+        "job": "j1796811538-ab9f",
+        "kind": "candidate",
+        "loop": "g001",
+        "metric": "bandwidth_utilization",
+        "note": "g001 integrated SM120 Triton-TLE MTP=1..5 suite (7/7 multi-row kernels + fused seed norm_stats + headless draft_kv + zero-replay GDN prefix commit): min_k BW_util 86.1191% median (89.30/88.68/87.83/86.45/86.12%), tok/s = [48.45, 59.13, 68.35, 49.06, 50.11], exceeding sota_e2e 81.4006%",
+        "numerics": "pass",
+        "runs": [
+          86.21304070344799,
+          86.07303024382145,
+          86.11911003786135
+        ],
+        "runs_document": "runs.json",
+        "runs_ms": [
+          18.512152861417324,
+          18.508465154330707,
+          18.473219840944882
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "%",
+        "value": 86.11911003786135
+      },
+      {
+        "artifact_sha256": "202bd970e2ef31ec8d86ee59bedb2b931cb66b40a9c17f51349cad5c099b667e",
+        "at": "2026-12-09T14:15:47Z",
+        "boundary": "batch-1 greedy speculative MTP decode sweep over mtp=1..5 (k in {1,2,3,4,5} built-in blk.64 NextN draft tokens/step, batched T=k+1 in {2,3,4,5,6} target verification rows/step) generating 128 output tokens after 32-token shared prompt prefill (127 timed host-visible tokens, including draft proposals, batched target verify, greedy prefix acceptance, state commit, draft KV sync, and host readback, excluding load/JIT/CUDA-graph capture/warmup/prefill); per-k physical DRAM weight bandwidth utilization BW_util(k)(%) = 100 * (14298102272 + k * 901145248) / ((step_ms(k) * 1e-3) * 448e9) on RTX 5060 Ti 16GB (448 GB/s GDDR7 peak); primary run value = min_{k in 1..5} BW_util(k) (so >=90.0% proves ALL mtp=1..5 reach >=90.0% physical DRAM BW), runs_ms = mean_{k in 1..5} (elapsed_ms(k) / 127) (harmonic-mean tok/s across mtp=1..5), and candidate gate additionally requires FlagMega tok/s(k) > llama.cpp tok/s(k) for every k in 1..5",
+        "direction": "higher",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "candidate-2d4cc7",
+        "job": "j1796823850-30a9",
+        "kind": "candidate",
+        "loop": "g002",
+        "metric": "bandwidth_utilization",
+        "note": "g002 integrated SM120 Triton-TLE MTP suite (zero-SMEM wpr_dp4a mlp_down + fused dual_rms_norm_q8 NextN prologue + KV-only draft_kv + ping-pong GDN state banks): min_k BW_util 89.5450% median (92.86/92.00/91.27/90.70/89.54%), tok/s = [50.38, 62.52, 67.87, 70.31, 73.23]",
+        "numerics": "pass",
+        "runs": [
+          89.3500643309974,
+          89.54497691157728,
+          89.73835086910405
+        ],
+        "runs_ms": [
+          15.715314874015746,
+          15.694174124409447,
+          15.68277276062992
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "%",
+        "value": 89.54497691157728
+      },
+      {
+        "artifact_sha256": "3f45bc30fc7134e0159ad4657df908fda0b66652359c6f904eebda052a951bc9",
+        "at": "2026-12-09T17:03:04Z",
+        "boundary": "batch-1 greedy speculative MTP decode sweep over mtp=1..5 (k in {1,2,3,4,5} built-in blk.64 NextN draft tokens/step, batched T=k+1 in {2,3,4,5,6} target verification rows/step) generating 128 output tokens after 32-token shared prompt prefill (127 timed host-visible tokens, including draft proposals, batched target verify, greedy prefix acceptance, state commit, draft KV sync, and host readback, excluding load/JIT/CUDA-graph capture/warmup/prefill); per-k physical DRAM weight bandwidth utilization BW_util(k)(%) = 100 * (14298102272 + k * 901145248) / ((step_ms(k) * 1e-3) * 448e9) on RTX 5060 Ti 16GB (448 GB/s GDDR7 peak); primary run value = min_{k in 1..5} BW_util(k) (so >=90.0% proves ALL mtp=1..5 reach >=90.0% physical DRAM BW), runs_ms = mean_{k in 1..5} (elapsed_ms(k) / 127) (harmonic-mean tok/s across mtp=1..5), and candidate gate additionally requires FlagMega tok/s(k) > llama.cpp tok/s(k) for every k in 1..5",
+        "direction": "higher",
+        "hardware": "NVIDIA GeForce RTX 5060 Ti",
+        "id": "candidate-f53863",
+        "job": "j1796833950-731d",
+        "kind": "candidate",
+        "loop": "g003",
+        "metric": "bandwidth_utilization",
+        "note": "g003 SM120 Triton-TLE MTP suite: min_k BW_util 90.0477% median (92.99/92.21/91.49/90.51/90.05% across mtp=1..5), tok/s = [50.45, 62.67, 68.04, 70.16, 73.64], all >=90% BW and strictly faster than llama.cpp & strata",
+        "numerics": "pass",
+        "runs": [
+          90.16067236921626,
+          89.98879187847454,
+          90.04766943124497
+        ],
+        "runs_ms": [
+          15.672525798425198,
+          15.664047311811023,
+          15.647562237795276
+        ],
+        "statistic": "median",
+        "status": "verified",
+        "unit": "%",
+        "value": 90.04766943124497
+      }
+    ],
+    "sota_e2e": {
+      "at": "2026-12-09T01:55:06Z",
+      "boundary": "batch-1 greedy speculative MTP decode sweep over mtp=1..5 (k in {1,2,3,4,5} built-in blk.64 NextN draft tokens/step, batched T=k+1 in {2,3,4,5,6} target verification rows/step) generating 128 output tokens after 32-token shared prompt prefill (127 timed host-visible tokens, including draft proposals, batched target verify, greedy prefix acceptance, state commit, draft KV sync, and host readback, excluding load/JIT/CUDA-graph capture/warmup/prefill); per-k physical DRAM weight bandwidth utilization BW_util(k)(%) = 100 * (14298102272 + k * 901145248) / ((step_ms(k) * 1e-3) * 448e9) on RTX 5060 Ti 16GB (448 GB/s GDDR7 peak); primary run value = min_{k in 1..5} BW_util(k) (so >=90.0% proves ALL mtp=1..5 reach >=90.0% physical DRAM BW), runs_ms = mean_{k in 1..5} (elapsed_ms(k) / 127) (harmonic-mean tok/s across mtp=1..5), and candidate gate additionally requires FlagMega tok/s(k) > llama.cpp tok/s(k) for every k in 1..5",
+      "direction": "higher",
+      "hardware": "NVIDIA GeForce RTX 5060 Ti",
+      "id": "sota_e2e-bdb369",
+      "job": "j1796780945-76db",
+      "kind": "sota_e2e",
+      "metric": "bandwidth_utilization",
+      "note": "llama.cpp@aa631e0 CUDA SM120 built-in qwen35 NextN MTP (BF16 KV cache, CUDA graphs, greedy, 32-prompt + 127 timed tokens) sweep over mtp=1..5: median tok/s = [43.07, 50.85, 50.52, 63.10, 48.11], median step_ms = [39.32, 42.33, 45.71, 49.09, 50.76], median BW_util(%) = [86.29, 84.90, 83.03, 81.40, 82.68], min_k BW_util median = 81.4006% (note: Q4_0-KV variant j1796779086-c1f8 also measured at min_k BW_util 81.6402%, max tok/s [47.63, 55.66, 65.84, 63.28, 69.09]); Strata CLI exits 2 on dense qwen35",
+      "runs": [
+        81.39920426819023,
+        81.40055463880309,
+        82.0134946060225
+      ],
+      "runs_ms": [
+        19.861390092913386,
+        19.862870341732286,
+        19.838318370078742
+      ],
+      "software": "llama.cpp@aa631e0",
+      "statistic": "median",
+      "status": "verified",
+      "unit": "%",
+      "value": 81.40055463880309
+    },
+    "top": {
+      "artifact_sha256": "3f45bc30fc7134e0159ad4657df908fda0b66652359c6f904eebda052a951bc9",
+      "at": "2026-12-09T17:03:04Z",
+      "boundary": "batch-1 greedy speculative MTP decode sweep over mtp=1..5 (k in {1,2,3,4,5} built-in blk.64 NextN draft tokens/step, batched T=k+1 in {2,3,4,5,6} target verification rows/step) generating 128 output tokens after 32-token shared prompt prefill (127 timed host-visible tokens, including draft proposals, batched target verify, greedy prefix acceptance, state commit, draft KV sync, and host readback, excluding load/JIT/CUDA-graph capture/warmup/prefill); per-k physical DRAM weight bandwidth utilization BW_util(k)(%) = 100 * (14298102272 + k * 901145248) / ((step_ms(k) * 1e-3) * 448e9) on RTX 5060 Ti 16GB (448 GB/s GDDR7 peak); primary run value = min_{k in 1..5} BW_util(k) (so >=90.0% proves ALL mtp=1..5 reach >=90.0% physical DRAM BW), runs_ms = mean_{k in 1..5} (elapsed_ms(k) / 127) (harmonic-mean tok/s across mtp=1..5), and candidate gate additionally requires FlagMega tok/s(k) > llama.cpp tok/s(k) for every k in 1..5",
+      "direction": "higher",
+      "hardware": "NVIDIA GeForce RTX 5060 Ti",
+      "id": "candidate-f53863",
+      "job": "j1796833950-731d",
+      "kind": "candidate",
+      "loop": "g003",
+      "metric": "bandwidth_utilization",
+      "note": "g003 SM120 Triton-TLE MTP suite: min_k BW_util 90.0477% median (92.99/92.21/91.49/90.51/90.05% across mtp=1..5), tok/s = [50.45, 62.67, 68.04, 70.16, 73.64], all >=90% BW and strictly faster than llama.cpp & strata",
+      "numerics": "pass",
+      "runs": [
+        90.16067236921626,
+        89.98879187847454,
+        90.04766943124497
+      ],
+      "runs_ms": [
+        15.672525798425198,
+        15.664047311811023,
+        15.647562237795276
+      ],
+      "statistic": "median",
+      "status": "verified",
+      "unit": "%",
+      "value": 90.04766943124497
+    }
+  },
+  "phase": "DONE",
+  "plan": {
+    "at": "2026-12-09T14:38:33Z",
+    "document": {
+      "findings": {},
+      "kernels": [
+        {
+          "covers": [
+            "flagmega_main_program_24"
+          ],
+          "id": "iq4_q8_lm_head_mtp_m6",
+          "no_sota": true,
+          "no_sota_reason": "Searched llama.cpp@aa631e0 (ggml/src/ggml-cuda/{mmvq.cu,mmq-few.cu}), strata@379f0950 (src/kernels/cuda/native_mmvq.cu), vLLM, SGLang, and TensorRT-LLM. None provides a comparable standalone per-operator benchmark for this composite mtp=5 speculative LM-head workload combining 5x M=1 draft_mtp1 vocabulary projections (3.38 GB/step cold-DRAM output.weight) plus 1x M=6 verify_t6 vocabulary projection (675.4 MB/step) paired with two-pass greedy_sample argmax across M=1..6. Pure M=6 verify_t6 standalone LM-head SOTA remains recorded in g001 sota-g001-iq4_q8_lm_head_m6 (1.6640 ms strata@379f0950 vs g001 kernel_result-abd86f 1.6271 ms) and serves as a non-regression guard for the M=6 component.",
+          "note": "Covers profiled verify_t6 hotspot flagmega_main_program_24 (9.973 ms / 3.71% across 6 steps in j1796825775-1f9a; IR node logits, lm_head_warp_row_m_v1) and simultaneously upgrades its M=1 draft_mtp1 sibling flagmega_main_program_17 (IR node logits, lm_head_warp_row_v1), which executes 5x per mtp=5 step (74.95% of draft_mtp1 weight bytes, 310,400 CTAs/step) still using legacy DEFAULT_CONFIG=(4,1,1,0,64,''). Keep tests/compiler/test_iq4_q8_lm_head.py updated in lockstep if DEFAULT_CONFIG or LAUNCH_GEOMETRY changes.",
+          "spec": "Composite SM120 Triton-TLE speculative MTP vocabulary projection unit (5x M=1 draft_mtp1 + 1x M=6 verify_t6, generalized M in 1..6, 248320x5120 IQ4_XS x Q8_1 -> fp32 logits + greedy_sample sm120_two_pass): (1) upgrade M=1 lm_head_warp_row_v1 (iq4_q8_lm_head_renderer.py DEFAULT_CONFIG/LAUNCH_GEOMETRY and iq4_q8_lm_head.py) from rows_per_warp=1 / grid=[62080,1,1] / L1-allocating CACHE_MOD='' / maxnreg=64 to rows_per_warp in {2,4} (halving/quartering CTA count and Q8_1 reloads across 5x draft proposals/step = 3.38 GB/step), CACHE_MODE=4 (ld.global.nc.L1::no_allocate.v2.u32 / .u64 without .L2::256B over-prefetch), paired butterfly reduction (_reduce_glu), optional st.global.cs.f32 streaming logit store, wider maxnreg (64..128), and rolled/pipelined K-loop sweep; (2) add CACHE_MODE=4 (ld.global.nc.L1::no_allocate.v2.u32 without .L2::256B over-prefetch) and sweep ROWS_PER_WARP in {2,4}, NUM_WARPS in {2,4,8}, min_ctas, UNROLL, PIPELINED, and STREAM_STORE on M=2..6 lm_head_warp_row_m_v1 (verify_t2..t6) with 0B SMEM, 0 spills, and 0 ttg.convert_layout, preserving exact H003-N-v2 DP4A rounding and greedy argmax parity across M=1..6."
+        },
+        {
+          "covers": [
+            "flagmega_main_program_6_prep_fused"
+          ],
+          "id": "gdn_prefix_commit_and_draft_proj_m6",
+          "no_sota": true,
+          "no_sota_reason": "Searched llama.cpp@aa631e0 (ggml/src/ggml-cuda/{gated_delta_net.cu,ssm-conv.cu,mmvq.cu}, src/models/qwen35.cpp), strata@379f0950 (src/qwen35/q36_engine.cu k_conv_seq/k_gdn_seq, src/kernels/cuda/native_mmvq.cu), vLLM, SGLang, and TensorRT-LLM. None provides a comparable standalone per-operator benchmark for this composite SM120 Triton-TLE unit combining verify_t6 _gdn_prep_fused_q8_kernel, batched 48-layer ping-pong partial-accept GdnPrefixCommit (conv_history shift + streaming 302 MB state commit), and draft_mtp1/draft_kv IQ4_XS projection schedules.",
+          "note": "Covers profiled verify_t6 hotspot flagmega_main_program_6_prep_fused (8.041 ms / 2.99% across 6 steps in j1796825775-1f9a; IR node decode_linear_0_recurrent.fused_q8) and bundles the companion partial-accept GdnPrefixCommit kernels (_gdn_commit_prefix_prep_kernel and _gdn_commit_prefix_kernel in gdn_sm120_kernels.py / numerics_mtp.py) plus M=1 draft_mtp1 and M=2..5 draft_kv IQ4_XS projection configs in iq4_q8_warp_row_renderer.py.",
+          "spec": "Composite SM120 Triton-TLE GDN prep/partial-accept prefix-commit and draft/KV projection unit (M in 1..6): (1) optimize _gdn_prep_fused_q8_kernel (flagmega_main_program_6_prep_fused, 8.041 ms / 2.99% in j1796825775-1f9a) by scheduling _ab_gates before _conv (avoiding 48-CTA tail wave), hoisting IQ4 byte->fp32 unpack outside the M-row loop, vectorizing BF16 projection_input loads, and tuning num_warps/maxnreg/ptx_options; (2) accelerate partial-accept GdnPrefixCommit (executed on most mtp=5 steps: 94/185 accepted across 37 steps in j1796823850-30a9) by benchmarking direct persistence/trace of verify-computed (normalized_qkv, beta, gate) + lightweight 3-tap conv_history shift (eliminating 12.53 MB wa/wb IQ4_XS weight + 2.95 MB projection_input + conv1d/SiLU/L2-norm recomputation on partial commits, with fallback to Q-skipping optimized _gdn_commit_prefix_prep_kernel) paired with streaming ld.global.nc.L1::no_allocate.v4.f32 loads, st.global.cs.v4.f32 non-L2-polluting stores, and SM120 geometry/CTA-order sweep (TILE_V, NUM_WARPS, maxnreg, min_ctas) on _gdn_commit_prefix_kernel (302 MB cold DRAM traffic/partial commit); (3) sweep CACHE_MODE=4 (ld.global.nc.L1::no_allocate), rows_per_warp, num_warps, maxnreg, and pipelined on the remaining untuned M=1 PROJECTION_CONFIGS ((12288,5120,2), (5120,6144,0), (1024,5120,0)) executed 5x/step by draft_mtp1 and M=2..5 MULTIROW_PROJECTION_CONFIGS[(5120,10240,0)] used by draft_kv_t2..t5, preserving 0 spills, 0 ttg.convert_layout, and bit-exact audit_commit GDN trace parity."
+        }
+      ],
+      "unplanned": {
+        "flagmega_main_program_12": "16x GQA interleaved q_proj+gate (12288x5120, 9.698 ms / 3.61% in j1796825775-1f9a): part of g001 iq4_q8_attn_proj_m6 kernel_result-4cd624 (9.5816 ms median, >=92.5% DRAM BW, zero-SMEM DP4A with CACHE_MODE=4), beating sota-g001-iq4_q8_attn_proj_m6 llama.cpp@aa631e0 (9.7864 ms) and strata@379f0950 (10.6526 ms).",
+        "flagmega_main_program_19": "16x GQA-layer MLP SwiGLU (17408x5120, 23.484 ms / 8.74% in j1796825775-1f9a): same verified iq4_q8_mlp_glu_m6 implementation as flagmega_main_program_7, already DRAM-BW-saturated at 93.59% physical DRAM BW in g001 kernel_result-d2b188 (14.5234 ms median) beating sota-g001-iq4_q8_mlp_glu_m6 (15.2228 ms).",
+        "flagmega_main_program_2": "48x GDN in_proj_qkv (10240x5120, 25.963 ms / 9.67% in j1796825775-1f9a): already DRAM-BW-saturated in g001 iq4_q8_attn_proj_m6 kernel_result-4cd624 (9.5816 ms median across the full 64-layer projection suite, >=92.5% DRAM BW, zero-SMEM DP4A with CACHE_MODE=4 L1::no_allocate, 0 spills, 0 convert_layout), beating sota-g001-iq4_q8_attn_proj_m6 llama.cpp@aa631e0 (9.7864 ms) and strata@379f0950 (10.6526 ms).",
+        "flagmega_main_program_21": "16x GQA-layer MLP down projection (5120x17408, 11.339 ms / 4.22% in j1796825775-1f9a): same verified iq4_q8_mlp_down_m6 implementation as flagmega_main_program_9, already DRAM-BW-saturated in g002 kernel_result-f6c73b (7.5961 ms FP32 / 7.4363 ms BF16 median), beating sota_per_op-9ba7fa / sota-g001-iq4_q8_mlp_down_m6 llama.cpp@aa631e0 (7.7240 ms).",
+        "flagmega_main_program_3": "48x GDN in_proj_z (6144x5120, 15.239 ms / 5.67% in j1796825775-1f9a): part of g001 iq4_q8_attn_proj_m6 kernel_result-4cd624 (9.5816 ms median, >=92.5% DRAM BW, zero-SMEM DP4A with CACHE_MODE=4), beating sota-g001-iq4_q8_attn_proj_m6 llama.cpp@aa631e0 (9.7864 ms) and strata@379f0950 (10.6526 ms).",
+        "flagmega_main_program_5": "48x GDN out_proj (5120x6144, 18.662 ms / 6.95% in j1796825775-1f9a): part of g001 iq4_q8_attn_proj_m6 kernel_result-4cd624 (9.5816 ms median, >=92.5% DRAM BW, zero-SMEM DP4A with CACHE_MODE=4), beating sota-g001-iq4_q8_attn_proj_m6 llama.cpp@aa631e0 (9.7864 ms) and strata@379f0950 (10.6526 ms).",
+        "flagmega_main_program_6_core_fused": "48x GDN register-resident 6-token delta-rule recurrence + SiLU(z)-gated RMSNorm + Q8_1 prepare (11.419 ms / 4.25% in j1796825775-1f9a): already single-pass state-BW-saturated in g001 kernel_result-c7cb56 (1.3752 ms median across 48 layers, 0 spills, 0 convert_layout), 32.34% faster than sota-g001-gdn_layer_core_m6 strata@379f0950 (2.0326 ms) and 2.93x faster than llama.cpp@aa631e0 (4.0264 ms), with ping-pong out-of-place state-bank binding verified in g002 kernel_result-a2806d.",
+        "flagmega_main_program_7": "48x GDN-layer MLP SwiGLU (17408x5120, 70.518 ms / 26.25% in j1796825775-1f9a): already DRAM-BW-saturated at 93.59% physical DRAM BW in g001 kernel_result-d2b188 (14.5234 ms median across all 64 layers, 0B SMEM, 0 spills, 0 convert_layout), beating sota-g001-iq4_q8_mlp_glu_m6 llama.cpp@aa631e0 (15.2228 ms) and strata@379f0950 (15.3559 ms).",
+        "flagmega_main_program_9": "48x GDN-layer MLP down projection (5120x17408, 33.731 ms / 12.56% in j1796825775-1f9a): already DRAM-BW-saturated in g002 kernel_result-f6c73b (7.5961 ms FP32 / 7.4363 ms BF16 median across all 64 layers with zero-SMEM CACHE_MODE=4 wpr_dp4a + fast q8_prepare_mlp_down, 0B SMEM, 0 spills, 0 convert_layout), strictly beating sota_per_op-9ba7fa / sota-g001-iq4_q8_mlp_down_m6 llama.cpp@aa631e0 (7.7240 ms) and strata@379f0950 (8.1326 ms).",
+        "flagmega_main_program_9_add_rms_norm_q8": "48x GDN fused residual-add + RMSNorm + Q8_1 prepare (D=5120, 7.316 ms / 2.72% in j1796825775-1f9a): already qualified in g001 kernel_result-854b8e (0.3791 ms standalone across all 193 norm launches, 31.70% faster than sota-g001-fused_norm_q8_m6 llama.cpp@aa631e0 0.5550 ms) and wave-overlap swept behind draining wpr_dp4a projections in g002 kernel_result-a2806d (j1796819285-9e87/norm-sweep.json confirmed num_warps=32 remains optimal for add_rms_norm_q8 while tuning add_norm_stats_fast to 16 warps)."
+      }
+    },
+    "kernels": [
+      "iq4_q8_lm_head_mtp_m6",
+      "gdn_prefix_commit_and_draft_proj_m6"
+    ]
+  },
+  "policy": {
+    "boundary": "batch-1 greedy speculative MTP decode sweep over mtp=1..5 (k in {1,2,3,4,5} built-in blk.64 NextN draft tokens/step, batched T=k+1 in {2,3,4,5,6} target verification rows/step) generating 128 output tokens after 32-token shared prompt prefill (127 timed host-visible tokens, including draft proposals, batched target verify, greedy prefix acceptance, state commit, draft KV sync, and host readback, excluding load/JIT/CUDA-graph capture/warmup/prefill); per-k physical DRAM weight bandwidth utilization BW_util(k)(%) = 100 * (14298102272 + k * 901145248) / ((step_ms(k) * 1e-3) * 448e9) on RTX 5060 Ti 16GB (448 GB/s GDDR7 peak); primary run value = min_{k in 1..5} BW_util(k) (so >=90.0% proves ALL mtp=1..5 reach >=90.0% physical DRAM BW), runs_ms = mean_{k in 1..5} (elapsed_ms(k) / 127) (harmonic-mean tok/s across mtp=1..5), and candidate gate additionally requires FlagMega tok/s(k) > llama.cpp tok/s(k) for every k in 1..5",
+    "device": {
+      "count": 1,
+      "model": "NVIDIA GeForce RTX 5060 Ti",
+      "vendor": "nvidia"
+    },
+    "direction": "higher",
+    "max_attempts_per_kernel": 6,
+    "max_big_loops": 12,
+    "max_hours": 96.0,
+    "max_parallel_jobs": 2,
+    "metric": "bandwidth_utilization",
+    "no_gain_rounds": 3,
+    "noise_pct": 0.25,
+    "precision": "iq4_xs",
+    "ratio": 0.95,
+    "stage1_hours": 24.0,
+    "stage2_hours": 72.0,
+    "target": 90.0,
+    "unit": "%",
+    "verifier": "async",
+    "workload": {
+      "batch": 1,
+      "gen_len": 128,
+      "mode": "decode",
+      "prompt_len": 32
+    }
+  },
+  "profile": {
+    "artifact_path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796829964-cf86/candidate-suite/verify_t6",
+    "artifact_sha256": "3f45bc30fc7134e0159ad4657df908fda0b66652359c6f904eebda052a951bc9",
+    "at": "2026-12-10T02:41:54Z",
+    "captured_at": "2026-12-10T02:41:31.194461Z",
+    "device": "NVIDIA GeForce RTX 5060 Ti",
+    "graph_evidence": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796870421-7d60/profile/graph-trace.json",
+    "hotspots": [
+      "flagmega_main_program_7",
+      "flagmega_main_program_9",
+      "flagmega_main_program_2",
+      "flagmega_main_program_19",
+      "flagmega_main_program_5",
+      "flagmega_main_program_3",
+      "flagmega_main_program_6_core_fused",
+      "flagmega_main_program_21",
+      "flagmega_main_program_24",
+      "flagmega_main_program_12",
+      "flagmega_main_program_9_add_rms_norm_q8",
+      "flagmega_main_program_6_prep_fused"
+    ],
+    "job": "j1796870421-7d60",
+    "loop": "g003",
+    "overhead_pct": 34.38983009648609,
+    "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796870421-7d60/profile/profile.json",
+    "sha256": "154b86f6ec5415ace46c27918299a06f78e27644d0b34d21c007fd84a81f9308",
+    "steps": 6,
+    "summary": "267.617 ms of device time across 29 operator(s); 12 hotspot(s) cover 91.3%; top: flagmega_main_program_7 (26.3%)",
+    "threshold": 90.0,
+    "top": 20,
+    "ttgir_evidence": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796870421-7d60/profile/ttgir",
+    "warmup": 2
+  },
+  "questions": [],
+  "report": {
+    "at": "2026-12-10T04:32:26Z",
+    "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/README.md",
+    "sha256": "a0d1e35eb98beeb92891c28e581f0caa4f6c9f356de635d2f020a32b6b9a42be",
+    "verdict": "target_met"
+  },
+  "revision": 257,
+  "schema": "flagmega.optimize.run/v2",
+  "stage": null,
+  "stop_kind": "target_met",
+  "stop_reason": "target_met",
+  "task": "qwen3.8-27b-iq4-rtx5060ti-triton-tle-mtp1-5",
+  "task_sha256": "5eae18a6dc60116abc144f510d609cf9be6a241a15985c501cedf25a5264cab9",
+  "trace_waivers": [],
+  "updated_at": "2026-12-10T04:32:26Z",
+  "waivers": {},
+  "work_dir": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti"
+}

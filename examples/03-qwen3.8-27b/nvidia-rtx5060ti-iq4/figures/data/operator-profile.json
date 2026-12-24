@@ -1,0 +1,577 @@
+{
+  "artifact": {
+    "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796829964-cf86/candidate-suite/verify_t6",
+    "sha256": "3f45bc30fc7134e0159ad4657df908fda0b66652359c6f904eebda052a951bc9"
+  },
+  "command": [
+    "/mnt/home-nas/work/repo/FlagMega/src/flagmega/__main__.py",
+    "opt",
+    "profile",
+    "capture",
+    "--work-dir",
+    "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti",
+    "--artifact",
+    "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/artifacts/g003_mtp_suite/verify_t6",
+    "--input",
+    "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/cache/profile_input_g003_t6.pt",
+    "--steps",
+    "6",
+    "--warmup",
+    "2",
+    "--json"
+  ],
+  "control": {
+    "overhead_pct": 34.38983009648609,
+    "profiled": {
+      "median_ms": 59.034173376858234,
+      "runs": [
+        7639.7397900000215,
+        59.442863799631596,
+        59.066698886454105,
+        59.00164786726236,
+        58.893995359539986,
+        57.695998810231686
+      ],
+      "steps": 6
+    },
+    "unprofiled": {
+      "median_ms": 43.92756009474397,
+      "runs": [
+        7275.914803147316,
+        43.67056395858526,
+        42.69383288919926,
+        44.46588549762964,
+        43.807790614664555,
+        44.04732957482338
+      ],
+      "steps": 6
+    }
+  },
+  "created_at": "2026-12-10T02:41:31.194461Z",
+  "device": {
+    "capability": "12.0",
+    "cuda": "12.8",
+    "model": "NVIDIA GeForce RTX 5060 Ti",
+    "torch": "2.8.0+cu128",
+    "triton": "3.6.0",
+    "uuid": "0427b8bc-de76-f285-2e6b-c4f4ff1b4531"
+  },
+  "graph": {
+    "clock": {
+      "resolution_ns": 500,
+      "source": "CUDA events on NVIDIA GeForce RTX 5060 Ti"
+    },
+    "launches": 726,
+    "path": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796870421-7d60/profile/graph-trace.json",
+    "sha256": "63b25de61613fb14d6338f7120bd22b2a16e359e46a56dd343458707987e73eb",
+    "step": 1,
+    "steps": 1,
+    "window_ns": [
+      0,
+      65485352
+    ]
+  },
+  "hotspots": [
+    "flagmega_main_program_7",
+    "flagmega_main_program_9",
+    "flagmega_main_program_2",
+    "flagmega_main_program_19",
+    "flagmega_main_program_5",
+    "flagmega_main_program_3",
+    "flagmega_main_program_6_core_fused",
+    "flagmega_main_program_21",
+    "flagmega_main_program_24",
+    "flagmega_main_program_12",
+    "flagmega_main_program_9_add_rms_norm_q8",
+    "flagmega_main_program_6_prep_fused"
+  ],
+  "inputs": [
+    "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/cache/profile_input_g003_t6.pt"
+  ],
+  "job": {
+    "dir": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796870421-7d60",
+    "id": "j1796870421-7d60"
+  },
+  "operators": [
+    {
+      "calls": 288,
+      "device_ms": 70.49273593723774,
+      "name": "flagmega_main_program_7",
+      "percent": 26.340892
+    },
+    {
+      "calls": 288,
+      "device_ms": 33.57628773897886,
+      "name": "flagmega_main_program_9",
+      "percent": 12.54639
+    },
+    {
+      "calls": 288,
+      "device_ms": 25.821440041065216,
+      "name": "flagmega_main_program_2",
+      "percent": 9.64865
+    },
+    {
+      "calls": 96,
+      "device_ms": 23.46646399796009,
+      "name": "flagmega_main_program_19",
+      "percent": 8.768671
+    },
+    {
+      "calls": 288,
+      "device_ms": 18.826719984412193,
+      "name": "flagmega_main_program_5",
+      "percent": 7.034946
+    },
+    {
+      "calls": 288,
+      "device_ms": 15.216287977993488,
+      "name": "flagmega_main_program_3",
+      "percent": 5.685843
+    },
+    {
+      "calls": 288,
+      "device_ms": 11.472607959061861,
+      "name": "flagmega_main_program_6_core_fused",
+      "percent": 4.286948
+    },
+    {
+      "calls": 96,
+      "device_ms": 11.27814395725727,
+      "name": "flagmega_main_program_21",
+      "percent": 4.214283
+    },
+    {
+      "calls": 6,
+      "device_ms": 9.932736039161682,
+      "name": "flagmega_main_program_24",
+      "percent": 3.711547
+    },
+    {
+      "calls": 96,
+      "device_ms": 9.728544048964977,
+      "name": "flagmega_main_program_12",
+      "percent": 3.635247
+    },
+    {
+      "calls": 288,
+      "device_ms": 7.35020799934864,
+      "name": "flagmega_main_program_9_add_rms_norm_q8",
+      "percent": 2.746539
+    },
+    {
+      "calls": 288,
+      "device_ms": 7.2489919885993,
+      "name": "flagmega_main_program_6_prep_fused",
+      "percent": 2.708718
+    },
+    {
+      "calls": 96,
+      "device_ms": 5.968384005129337,
+      "name": "flagmega_main_program_17",
+      "percent": 2.230195
+    },
+    {
+      "calls": 96,
+      "device_ms": 3.2095679976046085,
+      "name": "flagmega_main_gqa_decode_attn_fused_m",
+      "percent": 1.199313
+    },
+    {
+      "calls": 96,
+      "device_ms": 3.1718079950660467,
+      "name": "flagmega_main_program_14",
+      "percent": 1.185204
+    },
+    {
+      "calls": 96,
+      "device_ms": 2.440831996500492,
+      "name": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+      "percent": 0.912061
+    },
+    {
+      "calls": 96,
+      "device_ms": 2.343424007296562,
+      "name": "flagmega_main_program_16",
+      "percent": 0.875663
+    },
+    {
+      "calls": 288,
+      "device_ms": 1.2785280013922602,
+      "name": "flagmega_main_program_8",
+      "percent": 0.477745
+    },
+    {
+      "calls": 288,
+      "device_ms": 1.2030720182228833,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+      "percent": 0.44955
+    },
+    {
+      "calls": 96,
+      "device_ms": 1.0524479998275638,
+      "name": "flagmega_main_program_13",
+      "percent": 0.393266
+    },
+    {
+      "calls": 288,
+      "device_ms": 0.8011519939173013,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+      "percent": 0.299365
+    },
+    {
+      "calls": 6,
+      "device_ms": 0.46063999831676483,
+      "name": "flagmega_main_program_0",
+      "percent": 0.172127
+    },
+    {
+      "calls": 96,
+      "device_ms": 0.4229760009329766,
+      "name": "flagmega_main_program_20",
+      "percent": 0.158053
+    },
+    {
+      "calls": 96,
+      "device_ms": 0.34950400656089187,
+      "name": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+      "percent": 0.130599
+    },
+    {
+      "calls": 96,
+      "device_ms": 0.2701439985539764,
+      "name": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+      "percent": 0.100944
+    },
+    {
+      "calls": 6,
+      "device_ms": 0.15200000070035458,
+      "name": "flagmega_main_gqa_advance_seq",
+      "percent": 0.056798
+    },
+    {
+      "calls": 6,
+      "device_ms": 0.03804799960926175,
+      "name": "flagmega_main_program_25_partials",
+      "percent": 0.014217
+    },
+    {
+      "calls": 6,
+      "device_ms": 0.021888000424951315,
+      "name": "flagmega_main_program_25_finalize",
+      "percent": 0.008179
+    },
+    {
+      "calls": 6,
+      "device_ms": 0.021536000072956085,
+      "name": "flagmega_main_program_1_norm_apply_q8",
+      "percent": 0.008047
+    }
+  ],
+  "schema": "flagmega.profile/v1",
+  "steps": 6,
+  "summary": "267.617 ms of device time across 29 operator(s); 12 hotspot(s) cover 91.3%; top: flagmega_main_program_7 (26.3%)",
+  "threshold": 90.0,
+  "top": 20,
+  "total_device_ms": 267.6171196901705,
+  "ttgir": {
+    "artifact": "/mnt/home-nas/work/repo/FlagMega/examples/03-qwen3.8-27b-iq4/nvidia-rtx5060ti/.local/optimize/jobs/j1796829964-cf86/candidate-suite/verify_t6",
+    "entries": [
+      {
+        "kind": "ttgir",
+        "num_warps": 1,
+        "path": "flagmega_main_gqa_advance_seq.ttgir",
+        "primary": true,
+        "sha256": "d7e95a933d26cea7a7d38b2ffd51b5d5ee2b79688b51f5b2356e74f1f7b78457",
+        "source": "prepared/flagmega_main_gqa_advance_seq.ttgir",
+        "symbol": "flagmega_main_gqa_advance_seq",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 4,
+        "path": "flagmega_main_gqa_decode_attn_fused_m.ttgir",
+        "primary": true,
+        "sha256": "3168f98b005346bdb7cf83f81f59c9581fb925d8396b19ee1bb9ae462192743b",
+        "source": "prepared/flagmega_main_gqa_decode_attn_fused_m.ttgir",
+        "symbol": "flagmega_main_gqa_decode_attn_fused_m",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 4,
+        "path": "flagmega_main_program_0.ttgir",
+        "primary": true,
+        "sha256": "f352861e06daa6b299f5bfb87ea4103af9d2ac89babac38b256551cd7f82c8ae",
+        "source": "prepared/flagmega_main_program_0.ttgir",
+        "symbol": "flagmega_main_program_0",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 2,
+        "path": "flagmega_main_program_12.ttgir",
+        "primary": true,
+        "sha256": "f9e9c1ca276abeae8a929fbfeff3466c9070f7f1f2af628a3b18b5a2ec43873f",
+        "source": "prepared/flagmega_main_program_12.ttgir",
+        "symbol": "flagmega_main_program_12",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 8,
+        "path": "flagmega_main_program_13.ttgir",
+        "primary": true,
+        "sha256": "bc160302469363e1a8d7262b3bab9bce72852bcc95f7d4112bc32a8356503542",
+        "source": "prepared/flagmega_main_program_13.ttgir",
+        "symbol": "flagmega_main_program_13",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 8,
+        "path": "flagmega_main_program_14.ttgir",
+        "primary": true,
+        "sha256": "dbe97b4cdd77f8fd9fccf15fa01c1fa25e712af5c5caddab67bac130b99b52bc",
+        "source": "prepared/flagmega_main_program_14.ttgir",
+        "symbol": "flagmega_main_program_14",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 16,
+        "path": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1.ttgir",
+        "primary": true,
+        "sha256": "0ab7855b6bb308e144fc5ecfc5922a17a3ef2cd9a61d2b11868563fd1c1136c0",
+        "source": "prepared/flagmega_main_program_15_add_norm_stats_fast_decode_attention_1.ttgir",
+        "symbol": "flagmega_main_program_15_add_norm_stats_fast_decode_attention_1",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 16,
+        "path": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0.ttgir",
+        "primary": true,
+        "sha256": "9e2e2ba07d68f52bae334fdb93c3f238305e06bd9b417dcb52dcc81bc1d9bdeb",
+        "source": "prepared/flagmega_main_program_15_add_norm_stats_fast_decode_linear_0.ttgir",
+        "symbol": "flagmega_main_program_15_add_norm_stats_fast_decode_linear_0",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 8,
+        "path": "flagmega_main_program_16.ttgir",
+        "primary": true,
+        "sha256": "181dbdc626a8933b10554821eb88b10944df26601135f3b4c1698a99ffe7411e",
+        "source": "prepared/flagmega_main_program_16.ttgir",
+        "symbol": "flagmega_main_program_16",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 2,
+        "path": "flagmega_main_program_17.ttgir",
+        "primary": true,
+        "sha256": "878ad98cef167d4fd306d3fa05486ebd0421908fee58a7f649d5898b745be424",
+        "source": "prepared/flagmega_main_program_17.ttgir",
+        "symbol": "flagmega_main_program_17",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 4,
+        "path": "flagmega_main_program_19.ttgir",
+        "primary": true,
+        "sha256": "132e80662aecafb1213b00dfafd9581d8348b2e876fb6697ef664dbf1e4c9e29",
+        "source": "prepared/flagmega_main_program_19.ttgir",
+        "symbol": "flagmega_main_program_19",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 4,
+        "path": "flagmega_main_program_1_norm_apply_q8.ttgir",
+        "primary": true,
+        "sha256": "3318336632529e575bfe583a6e7f2c6b4499b8ab9262ad90b36fe486de656a53",
+        "source": "prepared/flagmega_main_program_1_norm_apply_q8.ttgir",
+        "symbol": "flagmega_main_program_1_norm_apply_q8",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 4,
+        "path": "flagmega_main_program_1_norm_apply_q8_decode_attention_1.ttgir",
+        "primary": true,
+        "sha256": "99e4ce625252d6ea27a8732e62dd52545e5f3de1eab3e6a8bcdf6dd579ac9766",
+        "source": "prepared/flagmega_main_program_1_norm_apply_q8_decode_attention_1.ttgir",
+        "symbol": "flagmega_main_program_1_norm_apply_q8_decode_attention_1",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 4,
+        "path": "flagmega_main_program_1_norm_apply_q8_decode_linear_0.ttgir",
+        "primary": true,
+        "sha256": "4448025b681e839b71497bc3d0cdb28c0a05b796f8b288654508619fe7724194",
+        "source": "prepared/flagmega_main_program_1_norm_apply_q8_decode_linear_0.ttgir",
+        "symbol": "flagmega_main_program_1_norm_apply_q8_decode_linear_0",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 2,
+        "path": "flagmega_main_program_2.ttgir",
+        "primary": true,
+        "sha256": "77d830eeb487070b69ff81dfbd39ff07a41497e220915d3db5696db8013f63b0",
+        "source": "prepared/flagmega_main_program_2.ttgir",
+        "symbol": "flagmega_main_program_2",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 4,
+        "path": "flagmega_main_program_20.ttgir",
+        "primary": true,
+        "sha256": "c442558bb246407721efbe1041858833fac852d090cc255b8db6757639506227",
+        "source": "prepared/flagmega_main_program_20.ttgir",
+        "symbol": "flagmega_main_program_20",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 8,
+        "path": "flagmega_main_program_21.ttgir",
+        "primary": true,
+        "sha256": "beb54b3c0a4ff0bf1a6cde58c3ab25c85da408d6fb308fda83e8c9fb8905258b",
+        "source": "prepared/flagmega_main_program_21.ttgir",
+        "symbol": "flagmega_main_program_21",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 4,
+        "path": "flagmega_main_program_24.ttgir",
+        "primary": true,
+        "sha256": "859d3848bff6d0d99dfb978dd88c893acf27e99df9b5a338a144d6c85ecc67f3",
+        "source": "prepared/flagmega_main_program_24.ttgir",
+        "symbol": "flagmega_main_program_24",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 4,
+        "path": "flagmega_main_program_25_finalize.ttgir",
+        "primary": true,
+        "sha256": "f4eb9cb9ccc19354274f604ee00efb8dba34e2740ab4afa5eb9110ee9cd5edf8",
+        "source": "prepared/flagmega_main_program_25_finalize.ttgir",
+        "symbol": "flagmega_main_program_25_finalize",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 4,
+        "path": "flagmega_main_program_25_partials.ttgir",
+        "primary": true,
+        "sha256": "d7f7073eb3d2d68a27f833cdcb0a7bb482902e51cb2cb7b791cab8d8e3cf5f08",
+        "source": "prepared/flagmega_main_program_25_partials.ttgir",
+        "symbol": "flagmega_main_program_25_partials",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 2,
+        "path": "flagmega_main_program_3.ttgir",
+        "primary": true,
+        "sha256": "424e68a1f186ebeb629eadae6bf55d3cb8d8a1707cdb9e7478a51199674ea9ea",
+        "source": "prepared/flagmega_main_program_3.ttgir",
+        "symbol": "flagmega_main_program_3",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 2,
+        "path": "flagmega_main_program_5.ttgir",
+        "primary": true,
+        "sha256": "5fd0d62a4683beae38eae91d8833544e23ff290c78dee248b69182c1223bbb8d",
+        "source": "prepared/flagmega_main_program_5.ttgir",
+        "symbol": "flagmega_main_program_5",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 4,
+        "path": "flagmega_main_program_6_core_fused.ttgir",
+        "primary": true,
+        "sha256": "c398bf7e7005798a0a4396e552a47995bf2705677638b890519f6dc86cdbf976",
+        "source": "prepared/flagmega_main_program_6_core_fused.ttgir",
+        "symbol": "flagmega_main_program_6_core_fused",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 4,
+        "path": "flagmega_main_program_6_prep_fused.ttgir",
+        "primary": true,
+        "sha256": "b9f8d0eabf82f34a3a7716c9c5b1a3ea844e5b6f71920f53691e8b356c99d96c",
+        "source": "prepared/flagmega_main_program_6_prep_fused.ttgir",
+        "symbol": "flagmega_main_program_6_prep_fused",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 4,
+        "path": "flagmega_main_program_7.ttgir",
+        "primary": true,
+        "sha256": "6b008f38906f509bd68c47be4fcf303f2baba5370841154f4df8ad7b27a513a0",
+        "source": "prepared/flagmega_main_program_7.ttgir",
+        "symbol": "flagmega_main_program_7",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 4,
+        "path": "flagmega_main_program_8.ttgir",
+        "primary": true,
+        "sha256": "1829ae8b36e483177d87f9d3ee3d15fdade633a4469cb0cbd1280abaad15977f",
+        "source": "prepared/flagmega_main_program_8.ttgir",
+        "symbol": "flagmega_main_program_8",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 8,
+        "path": "flagmega_main_program_9.ttgir",
+        "primary": true,
+        "sha256": "4977d6b1f9939b556422d0639bf2a95534fffc6a8758de6762210c4c26a890e4",
+        "source": "prepared/flagmega_main_program_9.ttgir",
+        "symbol": "flagmega_main_program_9",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 32,
+        "path": "flagmega_main_program_9_add_rms_norm_q8.ttgir",
+        "primary": true,
+        "sha256": "bd3010d4d95701d2a77830f1614768640726cc387b0192ff7bdb2e8e8275f1b9",
+        "source": "prepared/flagmega_main_program_9_add_rms_norm_q8.ttgir",
+        "symbol": "flagmega_main_program_9_add_rms_norm_q8",
+        "target": "cuda:120"
+      },
+      {
+        "kind": "ttgir",
+        "num_warps": 32,
+        "path": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1.ttgir",
+        "primary": true,
+        "sha256": "e8c9d968ab0527e417336c219ce708f4dd6b33d12e3d7e4e9df8efc5a6d26b1d",
+        "source": "prepared/flagmega_main_program_9_add_rms_norm_q8_decode_attention_1.ttgir",
+        "symbol": "flagmega_main_program_9_add_rms_norm_q8_decode_attention_1",
+        "target": "cuda:120"
+      }
+    ],
+    "manifest_sha256": "3f45bc30fc7134e0159ad4657df908fda0b66652359c6f904eebda052a951bc9",
+    "schema": "flagmega.ttgir-evidence/v1",
+    "target": "nvidia-sm120",
+    "triton_target": "cuda:120"
+  },
+  "warmup": 2
+}

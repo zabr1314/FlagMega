@@ -1,0 +1,200 @@
+{
+  "chart_role": "revision_history",
+  "cohort": "qwen3.8-27b-iq4-rtx5060ti-triton-tle-mtp1-5: NVIDIA GeForce RTX 5060 Ti, decode batch 1; batch-1 greedy speculative MTP decode sweep over mtp=1..5 (k in {1,2,3,4,5} built-in blk.64 NextN draft tokens/step, batched T=k+1 in {2,3,4,5,6} target verification rows/step) generating 128 output tokens after 32-token shared prompt prefill (127 timed host-visible tokens, including draft proposals, batched target verify, greedy prefix acceptance, state commit, draft KV sync, and host readback, excluding load/JIT/CUDA-graph capture/warmup/prefill); per-k physical DRAM weight bandwidth utilization BW_util(k)(%) = 100 * (14298102272 + k * 901145248) / ((step_ms(k) * 1e-3) * 448e9) on RTX 5060 Ti 16GB (448 GB/s GDDR7 peak); primary run value = min_{k in 1..5} BW_util(k) (so >=90.0% proves ALL mtp=1..5 reach >=90.0% physical DRAM BW), runs_ms = mean_{k in 1..5} (elapsed_ms(k) / 127) (harmonic-mean tok/s across mtp=1..5), and candidate gate additionally requires FlagMega tok/s(k) > llama.cpp tok/s(k) for every k in 1..5",
+  "direction": "higher",
+  "kind": "series",
+  "metric": "Decode throughput",
+  "milestones": [
+    {
+      "baseline_id": "baseline",
+      "baseline_point_x": 0,
+      "baseline_value": 0.8532519113872938,
+      "main_improvement": "g001 integrated SM120 Triton-TLE MTP=1..5 suite (7/7 multi-row kernels + fused seed norm_stats + headless draft_kv + zero-replay GDN prefix commit): min_k BW_util 86.1191% median (89.30/88.68/87.83/86.45/86.12%), tok/s = [48.45, 59.13, 68.35, 49.06, 50.11], exceeding sota_e2e 81.4006% | kernels: fused_norm_q8_m6 (Pure Triton-TLE SM120 193-launch M=1..6 fused residual-add + RMSNorm + Q8_1 + fast norm_stats/norm_apply (0 spills, 0 convert_layout): 0.3791 ms median (31.70% faster than llama.cpp@aa631e0 0.5550 ms and 4.15x faster than strata@379f0950 1.5739 ms)); gdn_layer_core_m6 (Pure Triton-TLE SM120 2-launch register-resident M=1..6 GDN+Q8_1 (single state v4 load/store across 6 tokens, 0 spills, 0 convert_layout): 1.3752 ms median (32.34% faster than strata@379f0950 2.0326 ms and 2.93x faster than llama.cpp@aa631e0 4.0264 ms)); gqa_decode_attn_m6 (Pure Triton-TLE SM120 1-launch/layer fused M=1..6 causal GQA (17 launches total, 0 spills, 0 convert_layout, 0 hot-loop barriers): 0.1864 ms median (31.58% faster than llama.cpp@aa631e0 0.2724 ms and 4.47x faster than strata@379f0950 0.8335 ms)); iq4_q8_attn_proj_m6 (Pure Triton-TLE SM120 zero-SMEM DP4A (num_warps=2/4, rows_per_warp=2, cache_mode=4 L1::no_allocate without L2::256B, maxnreg=128, 0B SMEM, 0 spills, 0 convert_layout, all 18 M=1 cubins byte-identical): 9.5816 ms median, beating llama.cpp@aa631e0 9.7864 ms and strata@379f0950 10.6526 ms); iq4_q8_lm_head_m6 (Pure Triton-TLE SM120 zero-SMEM DP4A (4 warps, 2 vocab rows/warp, maxnreg=128, 0B SMEM, 0 spills, 0 convert_layout) + greedy_sample sm120_two_pass M=1..6: 1.6271 ms median (93.49% DRAM BW), beating strata@379f0950 1.6640 ms and llama.cpp@aa631e0 1.6660 ms); iq4_q8_mlp_glu_m6 (Pure Triton-TLE SM120 warp-per-row fused M=6 SwiGLU (4 warps, 0B SMEM, 0 bar.sync, 0 spills, 0 convert_layout): 14.5234 ms median (93.59% DRAM BW) vs llama.cpp 15.2228 ms and strata 15.3559 ms)",
+      "milestone_id": "m000",
+      "point_x": 1,
+      "revision_id": "r001",
+      "series": "best verified",
+      "status": "achieved",
+      "value": 54.02933153352345
+    },
+    {
+      "baseline_id": "g001",
+      "baseline_point_x": 1,
+      "baseline_value": 54.02933153352345,
+      "main_improvement": "g002 integrated SM120 Triton-TLE MTP suite (zero-SMEM wpr_dp4a mlp_down + fused dual_rms_norm_q8 NextN prologue + KV-only draft_kv + ping-pong GDN state banks): min_k BW_util 89.5450% median (92.86/92.00/91.27/90.70/89.54%), tok/s = [50.38, 62.52, 67.87, 70.31, 73.23] | kernels: fused_prologue_norm_m6 (Wave-overlap multi-row norms + 1024-elem PTX-prmt IQ4_XS embedding (0.0123 ms vs 0.1988 ms) + fused dual_rms_norm_q8 NextN prologue & CACHE_MODE=4 M=1 mtp_eh_proj (0.3748 ms vs 0.5422 ms) + KV-only draft_kv_t5 (0.1392 ms vs 0.4476 ms) + ping-pong GDN state banks (0.0033 ms vs 0.7963 ms): 0.9360 ms median vs g001 2.4006 ms); iq4_q8_mlp_down_m6 (Zero-SMEM wpr_dp4a + vote-guarded fast q8_prepare_mlp_down (M=2..6, 0 spills, 0 convert_layout, 0B SMEM): T=6 7.5961 ms FP32 / 7.4363 ms BF16, strictly beating llama.cpp@aa631e0 7.7240 ms and strata@379f0950 8.1326 ms and unifying M=1..6 DP4A rounding)",
+      "milestone_id": "m001",
+      "point_x": 2,
+      "revision_id": "r002",
+      "series": "best verified",
+      "status": "achieved",
+      "value": 63.717911632233076
+    },
+    {
+      "baseline_id": "g002",
+      "baseline_point_x": 2,
+      "baseline_value": 63.717911632233076,
+      "main_improvement": "g003 SM120 Triton-TLE MTP suite: min_k BW_util 90.0477% median (92.99/92.21/91.49/90.51/90.05% across mtp=1..5), tok/s = [50.45, 62.67, 68.04, 70.16, 73.64], all >=90% BW and strictly faster than llama.cpp & strata | kernels: gdn_prefix_commit_and_draft_proj_m6 (68-CTA AB-first hoisted GDN prep_fused (0.3177->0.1979 ms) + Q-skip GdnPrefixCommit prep (0.0809->0.0558 ms) + tuned M=1/M=4 draft/KV projections: 1.8245 ms median vs 2.0122 ms g002 baseline (-0.1876 ms)); iq4_q8_lm_head_mtp_m6 (M=1 upgraded to (4 warps, 2 rows/warp, no_allocate, maxnreg=128, loop_mode=2) halving CTA count (62080->31040) at 93.5% GDDR7 ceiling (9.5877 ms composite median, 8907 CPU tests passed))",
+      "milestone_id": "m002",
+      "point_x": 3,
+      "revision_id": "r003",
+      "series": "best verified",
+      "status": "achieved",
+      "value": 63.8404609034843
+    }
+  ],
+  "provenance": [
+    {
+      "path": "../snapshots/state-63caad41b350.json",
+      "sha256": "63caad41b350033f26753d3aac8dfe7f8e7d4e7ebb549847f96aee985374e18c"
+    }
+  ],
+  "revision_table": [
+    {
+      "main_improvement": "Out-of-the-box FlagMega Triton-TLE (default 32-CTA SIMT megakernel + rollback replay) mtp=1..5 baseline: tok/s = [1.43, 1.05, 0.85, 0.66, 0.65], BW_util(%) = [2.82, 1.75, 1.35, 1.15, 1.06], min_k BW_util = 1.0578%",
+      "measurement_ids": [
+        "baseline-1b6a38"
+      ],
+      "point_id": "baseline",
+      "value": 0.8532519113872938
+    },
+    {
+      "main_improvement": "g001 integrated SM120 Triton-TLE MTP=1..5 suite (7/7 multi-row kernels + fused seed norm_stats + headless draft_kv + zero-replay GDN prefix commit): min_k BW_util 86.1191% median (89.30/88.68/87.83/86.45/86.12%), tok/s = [48.45, 59.13, 68.35, 49.06, 50.11], exceeding sota_e2e 81.4006% | kernels: fused_norm_q8_m6 (Pure Triton-TLE SM120 193-launch M=1..6 fused residual-add + RMSNorm + Q8_1 + fast norm_stats/norm_apply (0 spills, 0 convert_layout): 0.3791 ms median (31.70% faster than llama.cpp@aa631e0 0.5550 ms and 4.15x faster than strata@379f0950 1.5739 ms)); gdn_layer_core_m6 (Pure Triton-TLE SM120 2-launch register-resident M=1..6 GDN+Q8_1 (single state v4 load/store across 6 tokens, 0 spills, 0 convert_layout): 1.3752 ms median (32.34% faster than strata@379f0950 2.0326 ms and 2.93x faster than llama.cpp@aa631e0 4.0264 ms)); gqa_decode_attn_m6 (Pure Triton-TLE SM120 1-launch/layer fused M=1..6 causal GQA (17 launches total, 0 spills, 0 convert_layout, 0 hot-loop barriers): 0.1864 ms median (31.58% faster than llama.cpp@aa631e0 0.2724 ms and 4.47x faster than strata@379f0950 0.8335 ms)); iq4_q8_attn_proj_m6 (Pure Triton-TLE SM120 zero-SMEM DP4A (num_warps=2/4, rows_per_warp=2, cache_mode=4 L1::no_allocate without L2::256B, maxnreg=128, 0B SMEM, 0 spills, 0 convert_layout, all 18 M=1 cubins byte-identical): 9.5816 ms median, beating llama.cpp@aa631e0 9.7864 ms and strata@379f0950 10.6526 ms); iq4_q8_lm_head_m6 (Pure Triton-TLE SM120 zero-SMEM DP4A (4 warps, 2 vocab rows/warp, maxnreg=128, 0B SMEM, 0 spills, 0 convert_layout) + greedy_sample sm120_two_pass M=1..6: 1.6271 ms median (93.49% DRAM BW), beating strata@379f0950 1.6640 ms and llama.cpp@aa631e0 1.6660 ms); iq4_q8_mlp_glu_m6 (Pure Triton-TLE SM120 warp-per-row fused M=6 SwiGLU (4 warps, 0B SMEM, 0 bar.sync, 0 spills, 0 convert_layout): 14.5234 ms median (93.59% DRAM BW) vs llama.cpp 15.2228 ms and strata 15.3559 ms)",
+      "measurement_ids": [
+        "candidate-89b831"
+      ],
+      "point_id": "g001",
+      "value": 54.02933153352345
+    },
+    {
+      "main_improvement": "g002 integrated SM120 Triton-TLE MTP suite (zero-SMEM wpr_dp4a mlp_down + fused dual_rms_norm_q8 NextN prologue + KV-only draft_kv + ping-pong GDN state banks): min_k BW_util 89.5450% median (92.86/92.00/91.27/90.70/89.54%), tok/s = [50.38, 62.52, 67.87, 70.31, 73.23] | kernels: fused_prologue_norm_m6 (Wave-overlap multi-row norms + 1024-elem PTX-prmt IQ4_XS embedding (0.0123 ms vs 0.1988 ms) + fused dual_rms_norm_q8 NextN prologue & CACHE_MODE=4 M=1 mtp_eh_proj (0.3748 ms vs 0.5422 ms) + KV-only draft_kv_t5 (0.1392 ms vs 0.4476 ms) + ping-pong GDN state banks (0.0033 ms vs 0.7963 ms): 0.9360 ms median vs g001 2.4006 ms); iq4_q8_mlp_down_m6 (Zero-SMEM wpr_dp4a + vote-guarded fast q8_prepare_mlp_down (M=2..6, 0 spills, 0 convert_layout, 0B SMEM): T=6 7.5961 ms FP32 / 7.4363 ms BF16, strictly beating llama.cpp@aa631e0 7.7240 ms and strata@379f0950 8.1326 ms and unifying M=1..6 DP4A rounding)",
+      "measurement_ids": [
+        "candidate-2d4cc7"
+      ],
+      "point_id": "g002",
+      "value": 63.717911632233076
+    },
+    {
+      "main_improvement": "g003 SM120 Triton-TLE MTP suite: min_k BW_util 90.0477% median (92.99/92.21/91.49/90.51/90.05% across mtp=1..5), tok/s = [50.45, 62.67, 68.04, 70.16, 73.64], all >=90% BW and strictly faster than llama.cpp & strata | kernels: gdn_prefix_commit_and_draft_proj_m6 (68-CTA AB-first hoisted GDN prep_fused (0.3177->0.1979 ms) + Q-skip GdnPrefixCommit prep (0.0809->0.0558 ms) + tuned M=1/M=4 draft/KV projections: 1.8245 ms median vs 2.0122 ms g002 baseline (-0.1876 ms)); iq4_q8_lm_head_mtp_m6 (M=1 upgraded to (4 warps, 2 rows/warp, no_allocate, maxnreg=128, loop_mode=2) halving CTA count (62080->31040) at 93.5% GDDR7 ceiling (9.5877 ms composite median, 8907 CPU tests passed))",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "point_id": "g003",
+      "value": 63.8404609034843
+    }
+  ],
+  "rows": [
+    {
+      "derivation": {
+        "kind": "throughput",
+        "runs_ms": [
+          1172.1235124362206,
+          1171.8501728330707
+        ],
+        "source_metric": "bandwidth_utilization",
+        "source_unit": "%",
+        "source_value": 1.0577585503141629,
+        "statistic": "median",
+        "tokens_per_step": 1.0
+      },
+      "label": "best verified",
+      "main_improvement": "Out-of-the-box FlagMega Triton-TLE (default 32-CTA SIMT megakernel + rollback replay) mtp=1..5 baseline: tok/s = [1.43, 1.05, 0.85, 0.66, 0.65], BW_util(%) = [2.82, 1.75, 1.35, 1.15, 1.06], min_k BW_util = 1.0578%",
+      "measurement_ids": [
+        "baseline-1b6a38"
+      ],
+      "point_id": "baseline",
+      "status": "measured",
+      "value": 0.8532519113872938,
+      "x": 0
+    },
+    {
+      "derivation": {
+        "kind": "throughput",
+        "runs_ms": [
+          18.512152861417324,
+          18.508465154330707,
+          18.473219840944882
+        ],
+        "source_metric": "bandwidth_utilization",
+        "source_unit": "%",
+        "source_value": 86.11911003786135,
+        "statistic": "median",
+        "tokens_per_step": 1.0
+      },
+      "label": "best verified",
+      "main_improvement": "g001 integrated SM120 Triton-TLE MTP=1..5 suite (7/7 multi-row kernels + fused seed norm_stats + headless draft_kv + zero-replay GDN prefix commit): min_k BW_util 86.1191% median (89.30/88.68/87.83/86.45/86.12%), tok/s = [48.45, 59.13, 68.35, 49.06, 50.11], exceeding sota_e2e 81.4006% | kernels: fused_norm_q8_m6 (Pure Triton-TLE SM120 193-launch M=1..6 fused residual-add + RMSNorm + Q8_1 + fast norm_stats/norm_apply (0 spills, 0 convert_layout): 0.3791 ms median (31.70% faster than llama.cpp@aa631e0 0.5550 ms and 4.15x faster than strata@379f0950 1.5739 ms)); gdn_layer_core_m6 (Pure Triton-TLE SM120 2-launch register-resident M=1..6 GDN+Q8_1 (single state v4 load/store across 6 tokens, 0 spills, 0 convert_layout): 1.3752 ms median (32.34% faster than strata@379f0950 2.0326 ms and 2.93x faster than llama.cpp@aa631e0 4.0264 ms)); gqa_decode_attn_m6 (Pure Triton-TLE SM120 1-launch/layer fused M=1..6 causal GQA (17 launches total, 0 spills, 0 convert_layout, 0 hot-loop barriers): 0.1864 ms median (31.58% faster than llama.cpp@aa631e0 0.2724 ms and 4.47x faster than strata@379f0950 0.8335 ms)); iq4_q8_attn_proj_m6 (Pure Triton-TLE SM120 zero-SMEM DP4A (num_warps=2/4, rows_per_warp=2, cache_mode=4 L1::no_allocate without L2::256B, maxnreg=128, 0B SMEM, 0 spills, 0 convert_layout, all 18 M=1 cubins byte-identical): 9.5816 ms median, beating llama.cpp@aa631e0 9.7864 ms and strata@379f0950 10.6526 ms); iq4_q8_lm_head_m6 (Pure Triton-TLE SM120 zero-SMEM DP4A (4 warps, 2 vocab rows/warp, maxnreg=128, 0B SMEM, 0 spills, 0 convert_layout) + greedy_sample sm120_two_pass M=1..6: 1.6271 ms median (93.49% DRAM BW), beating strata@379f0950 1.6640 ms and llama.cpp@aa631e0 1.6660 ms); iq4_q8_mlp_glu_m6 (Pure Triton-TLE SM120 warp-per-row fused M=6 SwiGLU (4 warps, 0B SMEM, 0 bar.sync, 0 spills, 0 convert_layout): 14.5234 ms median (93.59% DRAM BW) vs llama.cpp 15.2228 ms and strata 15.3559 ms)",
+      "measurement_ids": [
+        "candidate-89b831"
+      ],
+      "point_id": "g001",
+      "status": "achieved",
+      "value": 54.02933153352345,
+      "x": 1
+    },
+    {
+      "derivation": {
+        "kind": "throughput",
+        "runs_ms": [
+          15.715314874015746,
+          15.694174124409447,
+          15.68277276062992
+        ],
+        "source_metric": "bandwidth_utilization",
+        "source_unit": "%",
+        "source_value": 89.54497691157728,
+        "statistic": "median",
+        "tokens_per_step": 1.0
+      },
+      "label": "best verified",
+      "main_improvement": "g002 integrated SM120 Triton-TLE MTP suite (zero-SMEM wpr_dp4a mlp_down + fused dual_rms_norm_q8 NextN prologue + KV-only draft_kv + ping-pong GDN state banks): min_k BW_util 89.5450% median (92.86/92.00/91.27/90.70/89.54%), tok/s = [50.38, 62.52, 67.87, 70.31, 73.23] | kernels: fused_prologue_norm_m6 (Wave-overlap multi-row norms + 1024-elem PTX-prmt IQ4_XS embedding (0.0123 ms vs 0.1988 ms) + fused dual_rms_norm_q8 NextN prologue & CACHE_MODE=4 M=1 mtp_eh_proj (0.3748 ms vs 0.5422 ms) + KV-only draft_kv_t5 (0.1392 ms vs 0.4476 ms) + ping-pong GDN state banks (0.0033 ms vs 0.7963 ms): 0.9360 ms median vs g001 2.4006 ms); iq4_q8_mlp_down_m6 (Zero-SMEM wpr_dp4a + vote-guarded fast q8_prepare_mlp_down (M=2..6, 0 spills, 0 convert_layout, 0B SMEM): T=6 7.5961 ms FP32 / 7.4363 ms BF16, strictly beating llama.cpp@aa631e0 7.7240 ms and strata@379f0950 8.1326 ms and unifying M=1..6 DP4A rounding)",
+      "measurement_ids": [
+        "candidate-2d4cc7"
+      ],
+      "point_id": "g002",
+      "status": "achieved",
+      "value": 63.717911632233076,
+      "x": 2
+    },
+    {
+      "derivation": {
+        "kind": "throughput",
+        "runs_ms": [
+          15.672525798425198,
+          15.664047311811023,
+          15.647562237795276
+        ],
+        "source_metric": "bandwidth_utilization",
+        "source_unit": "%",
+        "source_value": 90.04766943124497,
+        "statistic": "median",
+        "tokens_per_step": 1.0
+      },
+      "label": "best verified",
+      "main_improvement": "g003 SM120 Triton-TLE MTP suite: min_k BW_util 90.0477% median (92.99/92.21/91.49/90.51/90.05% across mtp=1..5), tok/s = [50.45, 62.67, 68.04, 70.16, 73.64], all >=90% BW and strictly faster than llama.cpp & strata | kernels: gdn_prefix_commit_and_draft_proj_m6 (68-CTA AB-first hoisted GDN prep_fused (0.3177->0.1979 ms) + Q-skip GdnPrefixCommit prep (0.0809->0.0558 ms) + tuned M=1/M=4 draft/KV projections: 1.8245 ms median vs 2.0122 ms g002 baseline (-0.1876 ms)); iq4_q8_lm_head_mtp_m6 (M=1 upgraded to (4 warps, 2 rows/warp, no_allocate, maxnreg=128, loop_mode=2) halving CTA count (62080->31040) at 93.5% GDDR7 ceiling (9.5877 ms composite median, 8907 CPU tests passed))",
+      "measurement_ids": [
+        "candidate-f53863"
+      ],
+      "point_id": "g003",
+      "status": "achieved",
+      "value": 63.8404609034843,
+      "x": 3
+    }
+  ],
+  "schema_version": 1,
+  "synthetic": false,
+  "template_binding": {
+    "renderer_sha256": "f1de90a788607eb08988c2a8057d29238cb46e23ce794c4a38f7f7ab75e8bf6b",
+    "sha256": "25acfad4c83730cf28ee078cb25ae376cb7c85554c1b13f265c751552d86ce9f",
+    "source": "package",
+    "template_id": "history"
+  },
+  "title": "End-to-end result per big loop",
+  "uncertainty_method": "Each point is its measurement's statistic of tokens per step over the recorded times; a gain within 0.25% of the task metric is no-gain",
+  "unit": "tokens/s",
+  "x_axis": "milestone",
+  "x_labels": {
+    "0": "baseline",
+    "1": "g001",
+    "2": "g002",
+    "3": "g003"
+  }
+}
