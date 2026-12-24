@@ -1,11 +1,12 @@
 # Copyright 2025- FlagOS Contributors
 # SPDX-License-Identifier: Apache-2.0
-"""Typed AMD RDNA machine capabilities used by selection and verification.
+"""Typed AMD GPU machine capabilities used by selection and verification.
 
-FlagMega-on-Radeon T0: capability descriptors for Radeon PRO W7900 (RDNA3 /
-gfx1100) and Radeon AI PRO R9700 (RDNA4 / gfx1201). Mirrors the NVIDIA SM90
-descriptor surface (``features`` / ``missing`` / ``supports`` / ``to_data`` /
-``from_data``) so the backend-agnostic selection policy can consume it.
+Capability descriptors for Radeon PRO W7900 (RDNA3 / gfx1100), Radeon AI PRO
+R9700 (RDNA4 / gfx1201), and Instinct MI300X / MI325X (CDNA3 / gfx942). Mirrors
+the NVIDIA SM90 descriptor surface (``features`` / ``missing`` / ``supports`` /
+``to_data`` / ``from_data``) so the backend-agnostic selection policy can
+consume it.
 """
 
 from __future__ import annotations
@@ -147,4 +148,33 @@ def gfx1201_capability() -> AmdCapability:
     return AmdCapability(gfx_arch="gfx1201", supports_fp8=True, supports_fp8_mma=True)
 
 
-__all__ = ["AmdCapability", "gfx1100_capability", "gfx1151_capability", "gfx1201_capability"]
+def gfx942_capability() -> AmdCapability:
+    """Instinct MI300X / MI308X / MI325X — CDNA3, wave64, 64 KB LDS, 512 KB regfile, MFMA.
+
+    CDNA3 hardware FP8 uses e4m3fnuz rather than FlagMega's OCP float8_e4m3fn
+    (tl.float8e4nv), so OCP fp8 / fp8_mma remain disabled until fnuz lowering
+    is wired; CUDA-style cp.async (supports_async_copy) is also disabled so
+    wave32 async-copy BlockEncoding templates are never admitted on wave64.
+    BF16/FP16 MFMA (via Triton tl.dot) and portable GGUF kernels run natively.
+    """
+    return AmdCapability(
+        gfx_arch="gfx942",
+        warp_size=64,
+        max_threads_per_block=1024,
+        max_threads_per_sm=2048,
+        max_registers_per_sm=131072,
+        max_shared_memory_bytes=65536,
+        supports_wmma=True,
+        supports_fp8=False,
+        supports_fp8_mma=False,
+        supports_async_copy=False,
+    )
+
+
+__all__ = [
+    "AmdCapability",
+    "gfx942_capability",
+    "gfx1100_capability",
+    "gfx1151_capability",
+    "gfx1201_capability",
+]

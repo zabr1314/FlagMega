@@ -7,7 +7,7 @@ import pytest
 NVIDIA_SM90_REASON = "requires an NVIDIA SM90 GPU"
 
 _NVIDIA_TARGETS = {(9, 0): "nvidia-sm90", (12, 0): "nvidia-sm120"}
-_AMD_TARGETS = {"gfx1100": "amd-gfx1100", "gfx1201": "amd-gfx1201"}
+_AMD_TARGETS = {"gfx942": "amd-gfx942", "gfx1100": "amd-gfx1100", "gfx1201": "amd-gfx1201"}
 
 
 def _cuda_torch():

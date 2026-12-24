@@ -93,11 +93,30 @@ ASCEND_910C_24AIC = DeviceTopologyProfile("ascend-910c-24aic", 24, 201_326_592, 
 # Defaults from FlagTree's Ascend 910B cost model. Live detection can replace L2.
 ASCEND_910B_24AIC = DeviceTopologyProfile("ascend-910b-24aic", 24, 201_326_592, 1638.4, 1850)
 ASCEND_910B_20AIC = replace(ASCEND_910B_24AIC, profile_id="ascend-910b-20aic", sm_count=20)
+AMD_MI300X_304CU = DeviceTopologyProfile(
+    "amd-mi300x", 304, 256 << 20, 5300.0, 2100,
+    tensor_core_mac_per_sm_cycle=1024,
+    inter_chip_bandwidth_gbps=448.0,
+    inter_chip_collective_latency_cycles=8400,
+)
+# AMD Instinct MI308X (CDNA3 gfx942, 80 CUs, 192 GB HBM3, 256 MiB MALL, 1420 MHz).
+AMD_MI308X_80CU = DeviceTopologyProfile(
+    "amd-mi308x", 80, 256 << 20, 4000.0, 1420,
+    tensor_core_mac_per_sm_cycle=1024,
+    inter_chip_bandwidth_gbps=448.0,
+    inter_chip_collective_latency_cycles=5680,
+)
 
 _PRESETS = {profile.profile_id: profile for profile in (
     H800_SXM_132SM, H20_SXM_78SM, RTX_4090_128SM, RTX_5060TI_36SM, RTX_5090_170SM,
     ASCEND_910C_24AIC, ASCEND_910B_24AIC, ASCEND_910B_20AIC,
+    AMD_MI300X_304CU, AMD_MI308X_80CU,
 )}
+
+_AMD_PRESET_BY_ARCH_AND_CU: dict[tuple[str, int], tuple[str, DeviceTopologyProfile]] = {
+    ("gfx942", 304): (r"\bmi300x\b", AMD_MI300X_304CU),
+    ("gfx942", 80): (r"\bmi308x\b", AMD_MI308X_80CU),
+}
 
 _NVIDIA_PRESET_BY_CC_AND_SM: dict[tuple[int, int, int], tuple[str, DeviceTopologyProfile]] = {
     (9, 0, 132): ("h800", H800_SXM_132SM),
@@ -124,6 +143,8 @@ def detect_device_topology(
     """Resolve a preset or fill in a profile from live device properties."""
     if expected_platform == "ascend":
         return _detect_ascend_topology(device, target_name, default_profile)
+    if expected_platform == "amd":
+        return _detect_amd_topology(device, target_name, default_profile)
     unavailable = "Automatic topology detection (--topology auto) requires an available CUDA device."
     try:
         import torch
@@ -166,6 +187,60 @@ def detect_device_topology(
     )
 
 
+def _detect_amd_topology(device, target_name, default_profile) -> DeviceTopologyProfile:
+    unavailable = "Automatic topology detection (--topology auto) requires an available ROCm/HIP device."
+    try:
+        import torch
+    except ImportError as error:
+        raise StageError(unavailable) from error
+    if getattr(getattr(torch, "version", None), "hip", None) is None:
+        raise StageError(unavailable)
+    selected_device = 0 if device is None else device
+    try:
+        available = torch.cuda.is_available()
+        props = torch.cuda.get_device_properties(selected_device) if available else None
+    except (RuntimeError, AssertionError, ValueError, TypeError, OSError) as error:
+        raise StageError(f"Could not query ROCm device {selected_device!r} for --topology auto: {error}") from error
+    if props is None:
+        raise StageError(unavailable)
+
+    arch = str(getattr(props, "gcnArchName", "") or "").split(":")[0].strip().casefold()
+    if target_name and target_name.startswith("amd-"):
+        expected_arch = target_name.removeprefix("amd-")
+        if arch != expected_arch:
+            raise StageError(
+                f"Live ROCm device architecture ({arch or 'unknown'!r}) does not match "
+                f"target {target_name!r} ({expected_arch!r})."
+            )
+    cu_count = int(getattr(props, "multi_processor_count", 0) or 0)
+    l2 = int(getattr(props, "L2_cache_size", 0) or 0)
+    preset = _AMD_PRESET_BY_ARCH_AND_CU.get((arch, cu_count))
+    if preset is not None:
+        pattern, profile = preset
+        name = re.sub(r"[\W_]+", " ", str(getattr(props, "name", "") or "").casefold())
+        if re.search(pattern, name):
+            return profile if l2 <= profile.l2_cache_bytes else replace(profile, l2_cache_bytes=l2)
+    if default_profile is not None:
+        fallback = default_profile
+    elif arch == "gfx942":
+        fallback = AMD_MI300X_304CU
+    else:
+        raise StageError(
+            f"Automatic topology detection (--topology auto) has no default profile for AMD architecture "
+            f"{arch or 'unknown'!r}."
+        )
+    count = cu_count if cu_count > 0 else fallback.sm_count
+    resolved_l2 = (
+        max(l2, fallback.l2_cache_bytes) if arch == "gfx942" else (l2 if l2 > 0 else fallback.l2_cache_bytes)
+    )
+    return replace(
+        fallback,
+        profile_id=f"auto-{target_name or 'amd'}-{count}cu",
+        sm_count=count,
+        l2_cache_bytes=resolved_l2,
+    )
+
+
 def _detect_ascend_topology(device, target_name, default_profile) -> DeviceTopologyProfile:
     unavailable = "Automatic topology detection (--topology auto) requires an available Ascend NPU."
     selected_device = 0 if device is None else device
@@ -199,12 +274,13 @@ def _detect_ascend_topology(device, target_name, default_profile) -> DeviceTopol
 def detect_device_topology_for_target(target, *, device: int | str | None = None) -> DeviceTopologyProfile:
     machine = getattr(target, "machine", None)
     capability = getattr(machine, "capability", None) or getattr(target, "capability", None)
+    default_profile = getattr(machine, "topology", None) or getattr(machine, "roofline_topology", None)
     return detect_device_topology(
         device=device,
         target_name=getattr(target, "name", None),
         expected_platform=getattr(target, "codegen_platform", None),
         expected_compute_capability=getattr(capability, "compute_capability", None),
-        default_profile=getattr(machine, "topology", None),
+        default_profile=default_profile,
     )
 
 
@@ -307,6 +383,8 @@ def cost_model_from_topology(
 
 
 __all__ = [
+    "AMD_MI300X_304CU",
+    "AMD_MI308X_80CU",
     "ASCEND_910B_20AIC",
     "ASCEND_910B_24AIC",
     "ASCEND_910C_24AIC",

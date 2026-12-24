@@ -128,10 +128,35 @@ __all__ = ["RDNA_LDS_BYTES_PER_WGP", "RESIDENT_LAUNCH_ENVIRONMENT", "RdnaLaunchA
 
 class AmdDeviceHal(BaseDeviceHal):
     platform = "amd"
-    shared_memory_limits = {"amd-gfx1100": 65536, "amd-gfx1151": 65536, "amd-gfx1201": 65536}
+    shared_memory_limits = {"amd-gfx1100": 65536, "amd-gfx1151": 65536, "amd-gfx1201": 65536, "amd-gfx942": 65536}
+    _CDNA_TARGETS = frozenset({"amd-gfx942"})
+
+    def _warp_size_for_target(self, target: str, snapshot=None) -> int:
+        value = (snapshot or {}).get("warp_size")
+        if type(value) is int and value > 0:
+            return value
+        return 64 if target in self._CDNA_TARGETS else self.warp_size
 
     def supports_target(self, target):
         return target.startswith("amd-")
+
+    def query_device_properties(self, device, target):
+        import torch
+
+        properties = super().query_device_properties(device, target)
+        props = torch.cuda.get_device_properties(device)
+        threads_per_sm = int(
+            getattr(props, "max_threads_per_multi_processor", 0)
+            or getattr(props, "max_threads_per_multiprocessor", 0)
+            or (2048 if target in self._CDNA_TARGETS else properties.max_threads_per_sm)
+        )
+        shared_bytes = properties.max_shared_memory_bytes or self.shared_memory_capacity(target)
+        return replace(
+            properties,
+            warp_size=self._warp_size_for_target(target),
+            max_shared_memory_bytes=shared_bytes,
+            max_threads_per_sm=threads_per_sm,
+        )
 
     def validate_device(self, torch, device, target):
         super().validate_device(torch, device, target)
@@ -149,9 +174,19 @@ class AmdDeviceHal(BaseDeviceHal):
         return
 
     def build_resource_contract(self, codegen, target, **kwargs):
-        return replace(super().build_resource_contract(codegen, target, **kwargs),
-                       forbid_spills=False, reports_ptxas_resource_fields=False,
-                       registers_per_thread_limit=256)
+        snapshot = kwargs.get("capability_snapshot")
+        is_cdna = target in self._CDNA_TARGETS
+        register_capacity = (snapshot or {}).get("max_registers_per_sm")
+        if type(register_capacity) is not int or register_capacity <= 0:
+            register_capacity = 131072 if is_cdna else 65536
+        return replace(
+            super().build_resource_contract(codegen, target, **kwargs),
+            warp_size=self._warp_size_for_target(target, snapshot),
+            register_file_capacity_per_sm=register_capacity,
+            forbid_spills=False,
+            reports_ptxas_resource_fields=False,
+            registers_per_thread_limit=512 if is_cdna else 256,
+        )
 
     @contextmanager
     def compilation_knobs(self, target):

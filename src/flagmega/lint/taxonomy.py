@@ -155,7 +155,7 @@ TRANSFORM_VERB_PREFIX = "taxonomy/transform-verb-prefix"
 
 _ALLOWED_VENDORS: Mapping[str, frozenset[str]] = {
     "nvidia": frozenset({"sm89", "sm90", "sm120", "common"}),
-    "amd": frozenset({"gfx1100", "gfx1151", "gfx1201", "common"}),
+    "amd": frozenset({"gfx942", "gfx1100", "gfx1151", "gfx1201", "common"}),
     "ascend": frozenset({"c220", "common"}),
     "enflame": frozenset({"gcu400", "common"}),
     "iluvatar": frozenset({"bi_v150", "common"}),
@@ -169,7 +169,7 @@ _ALLOWED_VENDORS: Mapping[str, frozenset[str]] = {
 _DEPRECATED_PLATFORM_TOKENS = frozenset({"corex", "ascend_910"})
 _PLATFORM_TOKENS = frozenset({
     "nvidia", "amd", "ascend", "enflame", "iluvatar", "corex", "espressif", "esp32p4", "spacemit", "k3",
-    "sm89", "sm90", "sm120", "gfx1100", "gfx1151", "gfx1201", "c220", "gcu400", "bi_v150",
+    "sm89", "sm90", "sm120", "gfx942", "gfx1100", "gfx1151", "gfx1201", "c220", "gcu400", "bi_v150",
 })
 _VENDOR_DIRS = frozenset(_ALLOWED_VENDORS)
 _ARCHITECTURES = frozenset().union(*_ALLOWED_VENDORS.values())

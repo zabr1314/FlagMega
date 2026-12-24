@@ -28,12 +28,20 @@ from flagmega.passes.distributed.materialize.realization import SameChipParamete
 from flagmega.passes.graph.norm.form_norm_stats import fold_widening_norm_stats_casts
 from flagmega.targets.amd.capability import (
     AmdCapability,
+    gfx942_capability,
     gfx1100_capability,
     gfx1151_capability,
     gfx1201_capability,
 )
 from flagmega.targets.core.selection import CapabilitySelectionPolicy
-from flagmega.targets.core.topology import DeviceTopologyProfile, bound_transfer_pipeline_to_shared_memory
+from flagmega.targets.core.topology import (
+    AMD_MI300X_304CU,
+    DeviceTopologyProfile,
+    bound_transfer_pipeline_to_shared_memory,
+    cost_model_from_topology,
+    default_cooperative_placement,
+    resolve_device_topology,
+)
 from flagmega.targets.ftt.options import FttTargetOptions
 from flagmega.targets.nvidia.launch import (
     sm90_launch_parameters as _placeholder_launch_parameters,
@@ -222,7 +230,11 @@ class _AmdRdnaMachine:
 
     def annotate_workspaces(self, node, candidates, module, *, mesh_hierarchy):
         return attach_workspace_requirements(
-            node, candidates, module, mesh_hierarchy=mesh_hierarchy
+            node,
+            candidates,
+            module,
+            mesh_hierarchy=mesh_hierarchy,
+            topology=getattr(self, "topology", None),
         )
 
     def plan_launch(self, module, kernel_nodes) -> dict[str, object]:
@@ -325,4 +337,36 @@ class AmdGfx1201Machine(_AmdRdnaMachine):
         super().__init__(capability or gfx1201_capability(), implementation_model=implementation_model)
 
 
-__all__ = ["AmdGfx1100Machine", "AmdGfx1151Machine", "AmdGfx1201Machine"]
+class AmdGfx942Machine(_AmdRdnaMachine):
+    """Physical services for an AMD CDNA3 (gfx942 / Instinct MI300X & MI308X) device."""
+
+    def __init__(
+        self,
+        capability: AmdCapability | None = None,
+        *,
+        topology: DeviceTopologyProfile | str | None = None,
+        implementation_model=None,
+    ) -> None:
+        self.topology = resolve_device_topology(
+            topology, default=AMD_MI300X_304CU, expected_platform=self.codegen_platform,
+        )
+        super().__init__(capability or gfx942_capability(), implementation_model=implementation_model)
+
+    @property
+    def roofline_topology(self):
+        return self.topology
+
+    def default_ftt_options(self) -> FttTargetOptions:
+        return FttTargetOptions(
+            placements=(default_cooperative_placement(self.topology),),
+            vector_lane_bytes=16,
+            vector_max_axes=1,
+            packing_vector_bytes=16,
+            packing_k_pack=2,
+        )
+
+    def distributed_operation_cost_model(self):
+        return cost_model_from_topology(self.topology)
+
+
+__all__ = ["AmdGfx942Machine", "AmdGfx1100Machine", "AmdGfx1151Machine", "AmdGfx1201Machine"]

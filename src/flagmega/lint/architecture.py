@@ -17,7 +17,10 @@ PLUGIN_ISOLATION = "arch/plugin-isolation"
 RUNTIME_ISOLATION = "arch/runtime-isolation"
 
 _CORE_DIALECTS = {"builtin", "control", "shapes", "tensors", "math", "nn", "distributed", "tir"}
-_HARDWARE = re.compile(r"(?<![a-z0-9])(?:sm89|sm90|sm120|gfx1100|gfx1201|c220|ascend|iluvatar|corex)(?![a-z0-9])", re.I)
+_HARDWARE = re.compile(
+    r"(?<![a-z0-9])(?:sm89|sm90|sm120|gfx942|gfx1100|gfx1201|c220|ascend|iluvatar|corex)(?![a-z0-9])",
+    re.I,
+)
 _STRING_COMPOSITION = re.compile(r"""\\[0-7xuUN]|["']\s*[rRuU]?["']""")
 _OTHER_HAL = re.compile(r"(?<![a-z0-9])(?:ascend|amd|gfx[0-9]*)(?![a-z0-9])", re.I)
 _BRANCHES = (ast.If, ast.IfExp, ast.While, ast.Assert, ast.comprehension, ast.match_case)
