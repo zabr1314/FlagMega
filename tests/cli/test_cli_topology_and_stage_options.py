@@ -183,3 +183,247 @@ def test_stage_rejects_executable_only_options(option, value):
     with pytest.raises(SystemExit) as error:
         _parse("stage propose-tir", option, value)
     assert error.value.code == 2
+
+
+def test_ascend_with_topology_rebuilds_default_selection_policy_and_preserves_explicit():
+    from flagmega.targets.ascend.c220.target import Ascend910Target
+    from flagmega.targets.ascend.machine import AscendSelectionPolicy
+
+    base = Ascend910Target()
+    assert base.selection_policy.vector_cores == 48
+    rebound = base.with_topology("ascend-910b-20aic")
+    assert rebound.capability.vector_core_num == 40
+    assert rebound.selection_policy.vector_cores == 40
+
+    custom_selection = AscendSelectionPolicy(16)
+    explicit = Ascend910Target(selection_policy=custom_selection).with_topology("ascend-910b-20aic")
+    assert explicit.selection_policy is custom_selection
+
+
+@pytest.mark.parametrize(("target_cls", "topology_preset"), [
+    (NvidiaSm90Target, "nvidia-h20-sxm"),
+    (NvidiaSm120Target, "nvidia-rtx5090"),
+    (NvidiaSm89Target, "nvidia-rtx4090"),
+])
+def test_reconfiguration_updates_rdata_chip_sharding_and_preserves_bufferize_opt_level(target_cls, topology_preset):
+    from flagmega.passes.tir.bufferize import FttBufferizationPolicy
+
+    multi_chip = Placement((2, 2, 2), "cyx", "cbb")
+    single_chip = Placement((2, 2), "yx", "bb")
+
+    base = target_cls(bufferize_opt_level="fast")
+    assert base.bufferization_policy.options.rdata_chip_sharding is False
+    assert base.bufferization_policy.options.optimization_level == "fast"
+
+    chained = base.with_topology(topology_preset).with_placement(multi_chip)
+    assert chained.bufferization_policy.options.rdata_chip_sharding is True
+    assert chained.bufferization_policy.options.optimization_level == "fast"
+
+    back_to_single = chained.with_placement(single_chip)
+    assert back_to_single.bufferization_policy.options.rdata_chip_sharding is False
+    assert back_to_single.bufferization_policy.options.optimization_level == "fast"
+
+    via_method = target_cls().with_bufferize_opt_level("fast").with_placement(multi_chip)
+    assert via_method.bufferization_policy.options.rdata_chip_sharding is True
+    assert via_method.bufferization_policy.options.optimization_level == "fast"
+
+    custom_buf = FttBufferizationPolicy(base.machine.bufferization_options())
+    explicit = target_cls(bufferization_policy=custom_buf).with_placement(multi_chip)
+    assert explicit.bufferization_policy is custom_buf
+
+
+def test_reconfiguration_preserves_codegen_backend_overrides_and_custom_policies():
+    from flagmega.dialects.ftt.rules.promote_packing import FttPackingPolicy
+    from flagmega.dialects.ftt.rules.vectorize.policy import FttVectorizationPolicy
+    from flagmega.targets.amd.gfx1100.target import AmdGfx1100Target
+    from flagmega.targets.amd.gfx1201.target import AmdGfx1201Target
+    from flagmega.targets.ascend.c220.target import Ascend910Target
+
+    mesh = Placement((2, 4), "yx", "bb")
+    multi_chip = Placement((2, 2, 2), "cyx", "cbb")
+
+    # SM90: codegen_backend, bufferize_opt_level, custom policies, and PDL override + annotator rebinding.
+    vec = FttVectorizationPolicy(lane_bytes=8, max_axes=1)
+    pack = FttPackingPolicy(vector_bytes=8, k_pack=2)
+    sm90 = NvidiaSm90Target(
+        codegen_backend="cpp",
+        bufferize_opt_level="fast",
+        vectorization_policy=vec,
+        packing_policy=pack,
+        sm90_pdl_ordinary_decode=True,
+    )
+    for reconfigured in (sm90.with_topology("nvidia-h20-sxm"), sm90.with_placement(mesh)):
+        assert reconfigured.codegen_backend == "cpp"
+        assert reconfigured.bufferize_opt_level == "fast"
+        assert reconfigured.bufferization_policy.options.optimization_level == "fast"
+        assert reconfigured.vectorization_policy is vec
+        assert reconfigured.packing_policy is pack
+        assert reconfigured.sm90_pdl_ordinary_decode is True
+        assert reconfigured.tir_selection_policy.workspace_annotator == reconfigured._annotate_pdl_workspaces
+
+    # SM120: codegen_backend, bufferize_opt_level, ordinary_decode, iq4_q8_preparation, explicit catalog.
+    custom_catalog = NvidiaSm120Target().triton_implementation_model
+    sm120 = NvidiaSm120Target(
+        codegen_backend="cpp",
+        bufferize_opt_level="fast",
+        ordinary_decode=True,
+        enable_iq4_q8_preparation=True,
+        triton_implementation_model=custom_catalog,
+    )
+    assert sm120.machine._implementation_model is custom_catalog
+    for reconfigured in (sm120.with_topology("nvidia-rtx5090"), sm120.with_placement(mesh)):
+        assert reconfigured.codegen_backend == "cpp"
+        assert reconfigured.bufferize_opt_level == "fast"
+        assert reconfigured.ordinary_decode is True
+        assert reconfigured.enable_iq4_q8_preparation is True
+        assert reconfigured.triton_implementation_model is custom_catalog
+        assert reconfigured.machine._implementation_model is custom_catalog
+
+    # Ascend: codegen_backend, bufferize_opt_level, and multi-chip rdata_chip_sharding.
+    ascend = Ascend910Target(codegen_backend="cpp", bufferize_opt_level="fast")
+    ascend_mc = ascend.with_topology("ascend-910b-20aic").with_placement(multi_chip)
+    assert ascend_mc.codegen_backend == "cpp"
+    assert ascend_mc.bufferize_opt_level == "fast"
+    assert ascend_mc.bufferization_policy.options.rdata_chip_sharding is True
+    assert ascend_mc.selection_policy.vector_cores == 40
+
+    # AMD RDNA: with_placement preserves policies, codegen_backend, bufferize_opt_level, and updates rdata sharding.
+    for rdna_cls in (AmdGfx1100Target, AmdGfx1201Target):
+        rdna = rdna_cls(codegen_backend="cpp", bufferize_opt_level="fast", vectorization_policy=vec)
+        rdna_mc = rdna.with_placement(multi_chip)
+        assert rdna_mc.codegen_backend == "cpp"
+        assert rdna_mc.bufferize_opt_level == "fast"
+        assert rdna_mc.vectorization_policy is vec
+        assert rdna_mc.bufferization_policy.options.rdata_chip_sharding is True
+        assert rdna_mc.bufferization_policy.options.optimization_level == "fast"
+
+
+def test_for_profile_reconfiguration_keeps_profile_and_annotator_coherent():
+    from dataclasses import replace
+
+    from flagmega import ir as fm
+    from tests.compiler_host import compiler_for_target
+    from flagmega.contracts.target import ModuleProfile
+    from flagmega.targets.ftt.triton_policies import FttExecutionDomainPolicy
+    from flagmega.targets.nvidia.sm90.pdl_policy import Sm90PdlExecutionDomainPolicy
+
+    # P0-2: non-PDL for_profile() -> with_topology("nvidia-h20-sxm") must rebind annotator end-to-end.
+    graph, _ = attention_graph(width=4096)
+    t_after = NvidiaSm90Target().for_profile(ModuleProfile.from_module(graph)).with_topology("nvidia-h20-sxm")
+    assert t_after.tir_selection_policy.workspace_annotator == t_after.machine.annotate_workspaces
+    assert t_after.tir_selection_policy.workspace_annotator.__self__.topology is H20_SXM_78SM
+    compiled = compiler_for_target(t_after).compile(graph).module
+    attention = next(
+        item.dispatch for item in compiled.kernel_definitions
+        if item.dispatch.semantic_op == "nn.dsa_paged_attention_gated"
+    )
+    workspace = next(item for item in attention.workspaces if item.name == "partial_max")
+    assert workspace.type.shape[1].fixed_value == 39
+
+    sm120_after = NvidiaSm120Target().for_profile(ModuleProfile.from_module(graph)).with_topology("nvidia-rtx5090")
+    assert sm120_after.tir_selection_policy.workspace_annotator == sm120_after.machine.annotate_workspaces
+    assert sm120_after.tir_selection_policy.workspace_annotator.__self__.topology is RTX_5090_170SM
+
+    # P0-1 (SM90 PDL): for_profile(pdl_profile) -> with_topology keeps PDL coherent; with_placement disables PDL cleanly.
+    b = fm.IRBuilder(dialect="ftt", stage="graph")
+    x = b.var("x", fm.tensor_type("bfloat16", (1, 128)), id="x")
+    out = b.call("math.silu", [x], fm.tensor_type("bfloat16", (1, 128)), id="out")
+    b.function("main", (x,), (out,))
+    pdl_mod = replace(b.build(entry="main"), metadata={"sm90_pdl_ordinary_decode": True, "tokens_per_call": 1})
+    t_pdl = NvidiaSm90Target().for_profile(ModuleProfile.from_module(pdl_mod))
+    assert t_pdl.sm90_pdl_ordinary_decode is True
+    assert isinstance(t_pdl.execution_domain_policy, Sm90PdlExecutionDomainPolicy)
+
+    t_pdl_h20 = t_pdl.with_topology("nvidia-h20-sxm")
+    assert t_pdl_h20.sm90_pdl_ordinary_decode is True
+    assert isinstance(t_pdl_h20.execution_domain_policy, Sm90PdlExecutionDomainPolicy)
+    assert t_pdl_h20.tir_selection_policy.workspace_annotator == t_pdl_h20._annotate_pdl_workspaces
+    assert t_pdl_h20.tir_selection_policy.workspace_annotator.__self__ is t_pdl_h20
+
+    t_pdl_mc = t_pdl.with_placement(Placement((2, 2, 2), "cyx", "cbb"))
+    assert t_pdl_mc.sm90_pdl_ordinary_decode is False
+    assert type(t_pdl_mc.execution_domain_policy) is FttExecutionDomainPolicy
+    assert t_pdl_mc.tir_selection_policy.workspace_annotator == t_pdl_mc.machine.annotate_workspaces
+    assert t_pdl_mc.tir_selection_policy.registry.provider_for("nn.rms_qkv_proj") is None
+
+    # P0-1 (SM120 decode & prefill): with_topology keeps profile flags; multi-block with_placement drops decode registry.
+    sm120_dec_mod = replace(
+        b.build(entry="main"),
+        metadata={"scope": "text-decoder", "hidden_size": 5120, "tokens_per_call": 1, "fp32_residual_fusions": True},
+    )
+    s0 = NvidiaSm120Target().with_placement(Placement((1,), "x", "b")).for_profile(
+        ModuleProfile.from_module(sm120_dec_mod),
+    )
+    assert s0.ordinary_decode is True
+    assert s0.enable_iq4_q8_preparation is True
+    assert s0.fp32_residual_fusions is True
+    s_topo = s0.with_topology("nvidia-rtx5090")
+    assert s_topo.ordinary_decode is True
+    assert s_topo.enable_iq4_q8_preparation is True
+    assert s_topo.fp32_residual_fusions is True
+    assert s_topo.tir_selection_policy.workspace_annotator == s_topo.machine.annotate_workspaces
+    assert s_topo.tir_selection_policy.workspace_annotator.__self__.topology is RTX_5090_170SM
+
+    s_multi = s0.with_placement(Placement((2, 4), "yx", "bb"))
+    assert s_multi.ordinary_decode is False
+    assert s_multi.enable_iq4_q8_preparation is False
+    assert s_multi.fp32_residual_fusions is False
+    assert s_multi.tir_selection_policy.registry.provider_for("nn.gqa_decode_attn") is None
+
+    sm120_prefill_mod = replace(
+        b.build(entry="main"),
+        metadata={"shape_bucket": {"bucket": "prefill_short"}, "fp32_residual_fusions": True},
+    )
+    sp0 = NvidiaSm120Target().with_placement(Placement((1,), "x", "b")).for_profile(
+        ModuleProfile.from_module(sm120_prefill_mod),
+    )
+    assert sp0.symbolic_prefill is True
+    sp_topo = sp0.with_topology("nvidia-rtx5090")
+    assert sp_topo.symbolic_prefill is True
+    assert sp_topo.tir_selection_policy.workspace_annotator.__self__.topology is RTX_5090_170SM
+
+    # P0-3: PDL target -> with_bufferize_opt_level("fast") -> with_topology("nvidia-h20-sxm") rebinds PDL annotator.
+    p2 = NvidiaSm90Target(sm90_pdl_ordinary_decode=True).with_bufferize_opt_level("fast").with_topology("nvidia-h20-sxm")
+    assert p2.sm90_pdl_ordinary_decode is True
+    assert p2.bufferize_opt_level == "fast"
+    assert p2.tir_selection_policy.workspace_annotator == p2._annotate_pdl_workspaces
+    assert p2.tir_selection_policy.workspace_annotator.__self__ is p2
+    assert p2.tir_selection_policy.workspace_annotator.__self__.machine.topology is H20_SXM_78SM
+
+
+def test_reconfiguration_preserves_post_init_mutations_and_duck_typed_bufferization_policy():
+    from dataclasses import replace
+
+    from flagmega.passes.tir.bufferize import FttBufferizationPolicy
+    from flagmega.targets.amd.gfx1100.target import AmdGfx1100Target
+    from flagmega.targets.ascend.c220.target import Ascend910Target
+    from flagmega.targets.ascend.machine import AscendSelectionPolicy
+
+    # P1-1: post-init mutations must survive with_placement / with_topology.
+    sm90 = NvidiaSm90Target()
+    custom_sm90_cat = replace(sm90.triton_implementation_model, name="mutated-custom")
+    sm90.triton_implementation_model = custom_sm90_cat
+    assert sm90.with_placement(Placement((2, 4), "yx", "bb")).triton_implementation_model is custom_sm90_cat
+
+    rdna = AmdGfx1100Target()
+    custom_rdna_cat = replace(rdna.triton_implementation_model, name="mutated-amd")
+    rdna.triton_implementation_model = custom_rdna_cat
+    assert rdna.with_placement(Placement((8, 24), "yx", "bb")).triton_implementation_model.name == "mutated-amd"
+
+    asc = Ascend910Target()
+    custom_sel = AscendSelectionPolicy(16)
+    asc.selection_policy = custom_sel
+    assert asc.with_topology("ascend-910b-20aic").selection_policy is custom_sel
+
+    sm90_buf = NvidiaSm90Target()
+    custom_buf = FttBufferizationPolicy(sm90_buf.machine.bufferization_options())
+    sm90_buf.bufferization_policy = custom_buf
+    assert sm90_buf.with_placement(Placement((2, 2, 2), "cyx", "cbb")).bufferization_policy is custom_buf
+
+    # P1-2: duck-typed bufferization_policy lacking .options must still work with bufferize_opt_level.
+    class _StubBufferizationPolicy:
+        def with_optimization_level(self, level):
+            return ("rebuilt", level)
+
+    stub_target = NvidiaSm90Target(bufferization_policy=_StubBufferizationPolicy(), bufferize_opt_level="fast")
+    assert stub_target.bufferization_policy == ("rebuilt", "fast")

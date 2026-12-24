@@ -83,8 +83,12 @@ class FttTarget(ABC):
         self.reshard_cost_model = reshard_cost_model
         self.operation_cost_model = operation_cost_model
         self.selection_policy = selection_policy
+        self.bufferize_opt_level = bufferize_opt_level
         self.bufferization_policy = (
-            bufferization_policy if bufferize_opt_level is None
+            bufferization_policy
+            if bufferize_opt_level is None
+            or getattr(getattr(bufferization_policy, "options", None), "optimization_level", None)
+            == bufferize_opt_level
             else bufferization_policy.with_optimization_level(bufferize_opt_level)
         )
         self.packing_policy = packing_policy
@@ -195,9 +199,31 @@ class FttTarget(ABC):
 
     def with_bufferize_opt_level(self, level: str) -> FttTarget:
         """Configure one compiler without mutating the registered target."""
-        state = {**vars(self), "bufferization_policy": self.bufferization_policy.with_optimization_level(level)}
+        new_policy = self.bufferization_policy.with_optimization_level(level)
+        state = {
+            **vars(self),
+            "bufferization_policy": new_policy,
+            "bufferize_opt_level": level,
+        }
+        if getattr(self, "_default_bufferization_policy", None) is self.bufferization_policy:
+            state["_default_bufferization_policy"] = new_policy
         target = type(self).__new__(type(self))
         object.__setattr__(target, "__dict__", state)
+        previous_pdl = getattr(self, "_annotate_pdl_workspaces", None)
+        target_pdl = getattr(target, "_annotate_pdl_workspaces", None)
+        if (
+            previous_pdl is not None
+            and target_pdl is not None
+            and getattr(self.tir_selection_policy, "workspace_annotator", None) == previous_pdl
+        ):
+            from flagmega.contracts.tir_backend import default_tir_backend
+
+            rebound = default_tir_backend().rebind_selection(
+                self.tir_selection_policy, previous_pdl, target_pdl,
+            )
+            target.tir_selection_policy = rebound
+            if getattr(self, "_profile_tir_selection_policy", None) is self.tir_selection_policy:
+                target._profile_tir_selection_policy = rebound
         return target
 
     def propose_vectorization(self, module: IRModule) -> IRModule:

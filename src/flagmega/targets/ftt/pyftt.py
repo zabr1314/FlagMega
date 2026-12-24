@@ -23,6 +23,14 @@ from flagmega.targets.ftt.options import FttTargetOptions, PyFttTargetOptions
 from flagmega.targets.ftt.pyftt_split import PyFttDistributedSplitCandidateProvider
 
 
+def _placements_shard_rdata(placements) -> bool:
+    return any(
+        extent > 1 and level in {"c", "d"}
+        for placement in placements
+        for extent, level in zip(placement.hierarchy, placement.hierarchy_levels, strict=True)
+    )
+
+
 class PyFttTarget(FttTarget):
 
     def pre_post_ops_rules(self):
@@ -78,9 +86,7 @@ class PyFttTarget(FttTarget):
         if split_provider_factory is not None:
             split_candidate_provider = split_provider_factory(options, split_candidate_provider)
         bufferization_options = machine.bufferization_options()
-        chip_sharded_rdata = any(extent > 1 and level in {"c", "d"}
-                                 for placement in options.placements
-                                 for extent, level in zip(placement.hierarchy, placement.hierarchy_levels, strict=True))
+        chip_sharded_rdata = _placements_shard_rdata(options.placements)
         bufferization_options = replace(
             bufferization_options,
             rdata_chip_sharding=chip_sharded_rdata,
@@ -118,20 +124,85 @@ class PyFttTarget(FttTarget):
             codegen_backend=codegen_backend,
             bufferize_opt_level=bufferize_opt_level,
         )
+        self._default_selection_policy = None if selection_policy is not None else self.selection_policy
+        self._default_bufferization_policy = None if bufferization_policy is not None else self.bufferization_policy
+        self._default_triton_implementation_model = (
+            None if triton_implementation_model is not None else self.triton_implementation_model
+        )
+        self._default_tir_selection_policy = None if tir_selection_policy is not None else self.tir_selection_policy
 
     def _configured_policies(self):
+        profile_tir = getattr(self, "_profile_tir_selection_policy", None)
+        tir_policy = (
+            None
+            if profile_tir is not None and self.tir_selection_policy is profile_tir
+            else self.tir_selection_policy
+        )
         return dict(
             codegen_backend=self.codegen_backend,
+            bufferize_opt_level=self.bufferize_opt_level,
             vectorization_policy=self.vectorization_policy,
             distribution_policy=self.distribution_policy,
             selection_policy=self.selection_policy,
             bufferization_policy=self.bufferization_policy,
             packing_policy=self.packing_policy,
-            tir_selection_policy=self.tir_selection_policy,
+            tir_selection_policy=tir_policy,
             tir_lowering_policy=self.tir_lowering_policy,
             microkernel_selection_policy=self.microkernel_selection_policy,
             triton_implementation_model=self.triton_implementation_model,
         )
+
+    def _reconfiguration_policies(self, *, placements):
+        selection_overridden = self.selection_policy is not self._default_selection_policy
+        bufferization_overridden = self.bufferization_policy is not self._default_bufferization_policy
+        catalog_overridden = self.triton_implementation_model is not self._default_triton_implementation_model
+        keep_bufferization = (
+            bufferization_overridden
+            or _placements_shard_rdata(placements) == _placements_shard_rdata(self.options.placements)
+        )
+        return dict(
+            codegen_backend=self.codegen_backend,
+            bufferize_opt_level=self.bufferize_opt_level,
+            vectorization_policy=self.vectorization_policy,
+            selection_policy=self.selection_policy if selection_overridden else None,
+            bufferization_policy=self.bufferization_policy if keep_bufferization else None,
+            packing_policy=self.packing_policy,
+            tir_lowering_policy=self.tir_lowering_policy,
+            microkernel_selection_policy=self.microkernel_selection_policy,
+            triton_implementation_model=self.triton_implementation_model if catalog_overridden else None,
+        )
+
+    def _reconfigure_extra_kwargs(self, *, explicit_placement: bool):
+        del explicit_placement
+        return {}
+
+    def _copy_default_policy_refs(self, configured):
+        if self.selection_policy is self._default_selection_policy:
+            configured._default_selection_policy = configured.selection_policy
+        if self.bufferization_policy is self._default_bufferization_policy:
+            configured._default_bufferization_policy = configured.bufferization_policy
+        if self.triton_implementation_model is self._default_triton_implementation_model:
+            configured._default_triton_implementation_model = configured.triton_implementation_model
+        if (
+            self.tir_selection_policy is self._default_tir_selection_policy
+            and getattr(configured, "_profile_tir_selection_policy", None) is None
+        ):
+            configured._default_tir_selection_policy = configured.tir_selection_policy
+        return configured
+
+    def _reconfigure_with_placement(self, placement):
+        """Rebuild a facade target (accepting ``(capability, *, options=..., **policies)``) for one placement."""
+        from flagmega.targets.core.topology import _rebind_tir_selection_policy
+
+        options = replace(self.options, placements=(placement,))
+        configured = type(self)(
+            self.machine.capability,
+            options=options,
+            **self._reconfiguration_policies(placements=options.placements),
+            **self._reconfigure_extra_kwargs(explicit_placement=True),
+        )
+        configured = _rebind_tir_selection_policy(self, configured)
+        return self._copy_default_policy_refs(configured)
 
     def register_package_planning_passes(self, registry) -> None:
         registry.add("FinalizeTIRPackage", "finalize-tir-package")

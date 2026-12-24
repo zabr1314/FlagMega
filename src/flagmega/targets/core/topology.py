@@ -242,30 +242,48 @@ def _reconfigure_topology_target(
     target, topology: DeviceTopologyProfile | str, *, placement: Placement | None = None,
 ):
     topology = resolve_device_topology(topology, expected_platform=target.codegen_platform)
+    explicit_placement = target._explicit_placement or placement is not None
     options = target.options
     if placement is not None:
         options = replace(options, placements=(placement,))
     elif not target._explicit_placement:
         options = replace(options, placements=(default_cooperative_placement(topology),))
-    # Distribution and its cost models are rebuilt from topology and options.
+    # Distribution, cost models, and non-explicit machine policies are rebuilt
+    # from the new topology and placement while preserving caller overrides.
     configured = type(target)(
         target.machine.capability,
         topology=topology,
         options=options,
-        vectorization_policy=target.vectorization_policy,
-        selection_policy=target.selection_policy,
-        bufferization_policy=target.bufferization_policy,
-        packing_policy=target.packing_policy,
-        tir_lowering_policy=target.tir_lowering_policy,
-        microkernel_selection_policy=target.microkernel_selection_policy,
-        triton_implementation_model=target.triton_implementation_model,
+        **target._reconfiguration_policies(placements=options.placements),
+        **target._reconfigure_extra_kwargs(explicit_placement=explicit_placement),
     )
     # Passing options to rebuild the target also carries implicit placements.
-    configured._explicit_placement = target._explicit_placement or placement is not None
-    return _rebind_tir_selection_policy(target, configured)
+    configured._explicit_placement = explicit_placement
+    configured = _rebind_tir_selection_policy(target, configured)
+    return target._copy_default_policy_refs(configured)
 
 
 def _rebind_tir_selection_policy(target, configured):
+    profile_tir = getattr(target, "_profile_tir_selection_policy", None)
+    if profile_tir is not None and target.tir_selection_policy is profile_tir:
+        return configured
+    if (
+        getattr(target, "_default_tir_selection_policy", None) is target.tir_selection_policy
+        and getattr(configured, "_profile_tir_selection_policy", None) is not None
+    ):
+        return configured
+    previous_pdl = getattr(target, "_annotate_pdl_workspaces", None)
+    configured_pdl = getattr(configured, "_annotate_pdl_workspaces", None)
+    if (
+        previous_pdl is not None
+        and configured_pdl is not None
+        and getattr(configured, "sm90_pdl_ordinary_decode", False)
+        and getattr(target.tir_selection_policy, "workspace_annotator", None) == previous_pdl
+    ):
+        configured.tir_selection_policy = default_tir_backend().rebind_selection(
+            target.tir_selection_policy, previous_pdl, configured_pdl,
+        )
+        return configured
     configured.tir_selection_policy = default_tir_backend().rebind_selection(
         target.tir_selection_policy, target.machine.annotate_workspaces, configured.machine.annotate_workspaces,
     )

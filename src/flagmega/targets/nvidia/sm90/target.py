@@ -62,13 +62,16 @@ class NvidiaSm90Target(PyFttTarget):
             capability=machine.capability, options=active_options, codegen_backend=codegen_backend,
             codegen_architecture=self.codegen_architecture, _explicit_placement=self._explicit_placement,
         )
+        self._module_profile = module_profile
         self._pdl_decode_override = sm90_pdl_ordinary_decode
         self.sm90_pdl_ordinary_decode = (
             module_profile is not None and supports_sm90_pdl_ordinary_decode(module_profile.module, eligibility)
             if sm90_pdl_ordinary_decode is None else sm90_pdl_ordinary_decode
         )
+        self._profile_tir_selection_policy = None
         if self.sm90_pdl_ordinary_decode:
             tir_selection_policy = self._pdl_selection_policy()
+            self._profile_tir_selection_policy = tir_selection_policy
         super().__init__(
             machine,
             target_name=self.name,
@@ -90,12 +93,22 @@ class NvidiaSm90Target(PyFttTarget):
     def _pdl_selection_policy(self):
         return default_tir_backend().selection_policy("nvidia-sm90-pdl", self._annotate_pdl_workspaces)
 
+    def _reconfigure_extra_kwargs(self, *, explicit_placement: bool):
+        return {
+            "module_profile": self._module_profile,
+            "explicit_placement": explicit_placement,
+            "sm90_pdl_ordinary_decode": self._pdl_decode_override,
+        }
+
     def for_profile(self, profile):
-        return type(self)(
+        configured = type(self)(
             self.capability, topology=self.machine.topology, options=self.options,
             module_profile=profile, explicit_placement=self._explicit_placement,
             sm90_pdl_ordinary_decode=self._pdl_decode_override, **self._configured_policies(),
         )
+        if configured._profile_tir_selection_policy is None:
+            configured = _rebind_tir_selection_policy(self, configured)
+        return self._copy_default_policy_refs(configured)
 
     @property
     def execution_domain_policy(self):
@@ -218,14 +231,7 @@ class NvidiaSm90Target(PyFttTarget):
         """
         if not isinstance(placement, Placement):
             raise TypeError("placement must be a Placement")
-        options = replace(self.options, placements=(placement,))
-        configured = type(self)(
-            self.machine.capability,
-            topology=self.machine.topology,
-            options=options,
-            triton_implementation_model=self.triton_implementation_model,
-        )
-        return _rebind_tir_selection_policy(self, configured)
+        return _reconfigure_topology_target(self, self.machine.topology, placement=placement)
 
     def with_topology(self, topology: DeviceTopologyProfile | str) -> NvidiaSm90Target:
         return _reconfigure_topology_target(self, topology)

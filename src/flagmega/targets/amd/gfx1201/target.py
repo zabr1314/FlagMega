@@ -4,8 +4,6 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
-
 from flagmega.ir import Placement
 from flagmega.targets.amd.machine import AmdGfx1201Machine
 from flagmega.targets.ftt.options import FttTargetOptions
@@ -39,8 +37,4 @@ class AmdGfx1201Target(PyFttTarget):
         """
         if not isinstance(placement, Placement):
             raise TypeError("placement must be a Placement")
-        return type(self)(
-            self.machine.capability,
-            options=replace(self.options, placements=(placement,)),
-            triton_implementation_model=self.triton_implementation_model,
-        )
+        return self._reconfigure_with_placement(placement)

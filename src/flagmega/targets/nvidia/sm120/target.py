@@ -12,6 +12,7 @@ from flagmega.ir import Placement
 from flagmega.targets.core.topology import (
     RTX_5060TI_36SM,
     DeviceTopologyProfile,
+    _rebind_tir_selection_policy,
     _reconfigure_topology_target,
     resolve_device_topology,
 )
@@ -73,10 +74,16 @@ class NvidiaSm120Target(PyFttTarget):
         module_profile=None, explicit_placement=None, ordinary_decode=None, enable_iq4_q8_preparation=None, **policies,
     ):
         self._explicit_placement = options is not None if explicit_placement is None else explicit_placement
-        machine = NvidiaSm120Machine(capability, topology=topology)
+        machine = NvidiaSm120Machine(
+            capability,
+            topology=topology,
+            implementation_model=policies.get("triton_implementation_model"),
+        )
         active_options = options or machine.default_ftt_options()
+        self._module_profile = module_profile
         self._ordinary_decode_override = ordinary_decode
         self._iq4_q8_preparation_override = enable_iq4_q8_preparation
+        self._profile_tir_selection_policy = None
         ordinary, preparation = False, False
         if (module_profile is not None
                 and policies.get("codegen_backend") in (None, "triton")
@@ -84,6 +91,7 @@ class NvidiaSm120Target(PyFttTarget):
             ordinary, preparation, selection = self._decode_configuration(module_profile, machine)
             if selection is not None:
                 policies = {**policies, "tir_selection_policy": selection}
+                self._profile_tir_selection_policy = selection
         self.ordinary_decode = ordinary if ordinary_decode is None else ordinary_decode
         sb = module_profile.metadata_flags.get("shape_bucket", {}) if module_profile is not None else {}
         binding = module_profile.metadata_flags.get("shape_bucket_binding", {}) if module_profile is not None else {}
@@ -110,14 +118,25 @@ class NvidiaSm120Target(PyFttTarget):
             **policies,
         )
 
+    def _reconfigure_extra_kwargs(self, *, explicit_placement: bool):
+        return {
+            "module_profile": self._module_profile,
+            "explicit_placement": explicit_placement,
+            "ordinary_decode": self._ordinary_decode_override,
+            "enable_iq4_q8_preparation": self._iq4_q8_preparation_override,
+        }
+
     def for_profile(self, profile):
-        return type(self)(
+        configured = type(self)(
             self.capability, topology=self.machine.topology, options=self.options,
             module_profile=profile, explicit_placement=self._explicit_placement,
             ordinary_decode=self._ordinary_decode_override,
             enable_iq4_q8_preparation=self._iq4_q8_preparation_override,
             **self._configured_policies(),
         )
+        if configured._profile_tir_selection_policy is None:
+            configured = _rebind_tir_selection_policy(self, configured)
+        return self._copy_default_policy_refs(configured)
 
     @staticmethod
     def _decode_configuration(profile, machine):
