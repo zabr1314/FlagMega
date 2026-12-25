@@ -376,6 +376,7 @@ def prepare_kernel_calls(
     owned_pool_origins=None,
     platform=None,
     runtime_dimensions=None,
+    target_capability=None,
 ) -> list[dict[str, object]]:
     """Lower bufferized PrimFunction calls to structured template operands."""
 
@@ -435,6 +436,8 @@ def prepare_kernel_calls(
             encoder_raw = {**encoder_raw, "platform": platform}
         if platform == "ascend":
             encoder_raw = _ascend_encoder_arguments(encoder_raw)
+            if target_capability is not None:
+                encoder_raw = {**encoder_raw, "target_capability": target_capability}
         elif platform is not None:
             encoder_raw = {**encoder_raw, "platform": platform}
         call.update(encoder(encoder_raw))

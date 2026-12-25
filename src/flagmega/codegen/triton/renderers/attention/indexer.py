@@ -123,6 +123,11 @@ def _qsa_indexer_call(raw) -> dict[str, object]:
     width = budget + ratio - 1
     score_tile = int(raw["parameters"]["groups_per_tile"])
     ascend = raw.get("platform") == "ascend"
+    if ascend:
+        if pooled_index:
+            raise CodegenError("Ascend QSA indexer does not support pooled KV cache.")
+        if state[0]["abi"]["scalar_dtype"] == "uint8":
+            raise CodegenError("Ascend QSA indexer does not support int8_g64 KV cache.")
     rotary_half = int(attrs["rotary_dim"]) // 2
     theta = float(attrs["theta"])
     log2_theta = log2(theta)

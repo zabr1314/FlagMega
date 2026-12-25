@@ -4,7 +4,10 @@
 from __future__ import annotations
 
 from flagmega.codegen.triton.candidates.core import _default_proposal, _proposal
-from flagmega.codegen.triton.renderers.residual.hyper_inject import ascend_hyper_inject_tiles
+from flagmega.codegen.triton.renderers.residual.hyper_inject import (
+    ascend_hyper_inject_tiles,
+    resolve_ascend_hyper_inject_cores,
+)
 from flagmega.ir.types.dim_expr import dim_min
 from flagmega.ir.types.distributed_inference import tensor_of
 
@@ -187,10 +190,17 @@ class HyperInjectCandidateProvider:
                 candidates.append(context.configure_implementation(
                     impl, semantic_parameters={"task_mapping": recipe.to_data()},
                 ))
-            elif impl.variant != "ascend_tiles" or (
-                mesh is not None and mesh.fixed_size == 1 and mesh.mapping == "row_major"
-                and ascend_hyper_inject_tiles(operands, impl.parameters["elements_per_program"]) > 1
-            ):
+            elif impl.variant == "ascend_tiles":
+                cap = getattr(getattr(context.target, "capability", None), "vector_core_num", None)
+                cores = resolve_ascend_hyper_inject_cores(impl.parameters, cap)
+                if (
+                    mesh is not None and mesh.fixed_size == 1 and mesh.mapping == "row_major"
+                    and cores > 1
+                    and ascend_hyper_inject_tiles(operands, impl.parameters["elements_per_program"], cores) > 1
+                ):
+                    semantic = {} if "vector_cores" in impl.parameters else {"vector_cores": cores}
+                    candidates.append(context.configure_implementation(impl, semantic_parameters=semantic))
+            else:
                 candidates.append(context.configure_implementation(impl))
         if preferred is not None:
             return _proposal(tuple(candidates), preferred)

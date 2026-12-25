@@ -366,6 +366,12 @@ def _ascend_task_owner_partition(request, descriptor, selected, logical, tasks, 
         if vector_cores is not None and cores != vector_cores:
             raise CodegenError("Ascend greedy tasks must match the target vector core capacity.")
         expected_tasks = greedy_sample_strided_workers(width, tile, cores)
+    elif call["family"] == "hyper_inject" and call["variant"] == "ascend_tiles":
+        from flagmega.codegen.triton.renderers.residual.hyper_inject import resolve_ascend_hyper_inject_cores
+
+        cap = (target_capability or {}).get("vector_core_num")
+        cores = resolve_ascend_hyper_inject_cores(call["parameters"], cap) if cap is not None else 0
+        expected_tasks = min(expected_tasks, cores)
     elif call["family"] == "rms_norm_rope" or call["family"] == "hyper_inject":
         expected_tasks = min(expected_tasks, (target_capability or {}).get("vector_core_num", 0))
     elif call.get("wide_schedule") == "proj":

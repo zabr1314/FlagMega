@@ -72,6 +72,11 @@ def _cache_update_call(raw) -> dict[str, object]:
     cache_dtype = state[0]["abi"]["scalar_dtype"]
     kv_quant = "int8_g64" if cache_dtype == "uint8" else None
     pooled_ratio = 4 if cache_shape[2] == 1 else None
+    if raw.get("platform") == "ascend":
+        if kv_quant == "int8_g64":
+            raise CodegenError("Ascend paged KV cache update does not support int8_g64 KV cache.")
+        if pooled_ratio is not None:
+            raise CodegenError("Ascend paged KV cache update does not support pooled KV cache.")
     storage_rows = cache_shape[3]
     if kv_quant == "int8_g64":
         block_size = storage_rows * 32 // 33

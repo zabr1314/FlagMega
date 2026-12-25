@@ -136,7 +136,7 @@ def ascend_triton_implementation_model(capability, *, weighted_route_cores):
     )
     local = (
         TritonImplementation("tir.hyper_inject.ascend_tiles", "hyper_inject", "ascend_tiles",
-                             {"elements_per_program": 256}),
+                             {"elements_per_program": 256, "vector_cores": capability.vector_core_num}),
         TritonImplementation("tir.hc_pre_collapse.ascend_tiles", "hc_pre_collapse", "local",
                              {"elements_per_program": 128}, contract={"cap_vector_tasks": True},
                              facts={"internal_grid_barriers": 0, "launch_geometry": {"num_warps": (4,)}}),

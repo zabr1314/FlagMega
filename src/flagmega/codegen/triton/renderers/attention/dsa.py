@@ -136,6 +136,11 @@ def _dsa_paged_attention_call(raw) -> dict[str, object]:
     )
     cache_scalar_dtype = state[0]["abi"]["scalar_dtype"]
     kv_quant = "int8_g64" if cache_scalar_dtype == "uint8" else None
+    if raw.get("platform") == "ascend":
+        if kv_quant == "int8_g64":
+            raise CodegenError("Ascend DSA paged attention does not support int8_g64 KV cache.")
+        if cache_shape[2] != 2:
+            raise CodegenError("Ascend DSA paged attention requires a two-plane KV cache.")
     block_size = cache_shape[3] * 32 // 33 if kv_quant == "int8_g64" else cache_shape[3]
     scales_offset = block_size * cache_shape[-2] * cache_dim if kv_quant == "int8_g64" else 0
     if raw["variant"] == "sm120_paged_flash":

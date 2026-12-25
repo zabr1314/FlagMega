@@ -13,7 +13,7 @@ from flagmega.abi.platforms.ascend.geometry import (
 )
 from flagmega.contracts.tir_backend import default_tir_backend
 from flagmega.errors import IRVerificationError
-from flagmega.ir import tensor_type
+from flagmega.ir import CallableType, RefType, TupleType, tensor_type
 from flagmega.ir.types.distributed_inference import tensor_of
 from flagmega.passes.distributed.cost.reshard_cost import DistributedReshardCostModel
 from flagmega.passes.distributed.materialize.realization import SameChipParameterViewReshardRealizationPolicy
@@ -82,6 +82,42 @@ def _ascend_f16_projection_parameters(value_type, result_type, cores):
         "planar_q4_loop_stages": 1,
         "ascend_enable_ubuf_saving": True,
     }
+
+
+def _verify_ascend_state_type(value_type, stage: str) -> None:
+    if isinstance(value_type, TupleType):
+        for field_type in value_type.fields:
+            _verify_ascend_state_type(field_type, stage)
+        return
+    if isinstance(value_type, CallableType):
+        for parameter_type in value_type.parameters:
+            _verify_ascend_state_type(parameter_type, stage)
+        _verify_ascend_state_type(value_type.return_type, stage)
+        return
+    if isinstance(value_type, RefType):
+        if value_type.name == "paged_attention_kv_cache":
+            params = dict(value_type.parameters)
+            if "kv_quant" in params:
+                raise IRVerificationError("Ascend 910 does not support quantized paged KV cache.", stage=stage)
+            if "pooled_ratio" in params:
+                raise IRVerificationError("Ascend 910 does not support pooled paged KV cache.", stage=stage)
+        for _, field_type in value_type.fields:
+            _verify_ascend_state_type(field_type, stage)
+
+
+def _verify_ascend_module_states(module) -> None:
+    for node in module.nodes:
+        _verify_ascend_state_type(node.type, module.stage)
+    for function in (*module.prim_functions, *module.execution_functions, *module.kernel_definitions):
+        for parameter in getattr(function, "parameters", ()):
+            if hasattr(parameter, "type"):
+                _verify_ascend_state_type(parameter.type, module.stage)
+        results = getattr(function, "results", None)
+        if results is not None:
+            items = results if isinstance(results, (tuple, list)) else getattr(results, "values", (results,))
+            for item in items:
+                if hasattr(item, "type"):
+                    _verify_ascend_state_type(item.type, module.stage)
 
 
 def ascend_triton_implementation_model(capability: Ascend910Capability):
@@ -250,6 +286,7 @@ class Ascend910Machine:
         return sm90_codegen_package_plan(module, kernel_nodes, self.capability, options)
 
     def verify(self, module, *, target_name, target_backend, policy_version, target_options, implementation_model):
+        _verify_ascend_module_states(module)
         if module.stage in {
             "selected_tir", "canonicalized_tir", "microkernel_candidates", "selected_microkernels",
             "packaged_tir", "memory_placed_tir", "allocated_tir", "scheduled_tir", "synchronized_tir", "bufferized_tir",

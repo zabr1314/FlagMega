@@ -187,8 +187,12 @@ class RoutedBankGateUpCandidateProvider:
         ids = tensor_of(context.module.node_map[node.inputs[1]].type)
         if ids.shape[0].value != 1:
             return None
+        value = tensor_of(context.module.node_map[node.inputs[0]].type)
+        tokens = int(node.attrs.get("tokens", 1))
+        if (tokens != 1 or value.shape[0].value != 1) and getattr(context.target, "codegen_platform", None) != "amd":
+            return None
         routes, rows = (dim.fixed_value for dim in tensor_of(node.type).shape)
-        width = tensor_of(context.module.node_map[node.inputs[0]].type).shape[1].fixed_value
+        width = value.shape[1].fixed_value
         architecture = context.target.codegen_architecture
         candidates = tuple(
             context.configure_implementation(

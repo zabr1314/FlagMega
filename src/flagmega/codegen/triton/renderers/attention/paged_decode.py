@@ -80,6 +80,10 @@ def _ordinary_paged_attention_call(raw) -> dict[str, object]:
     q_abi, result_abi, cache_abi = query["abi"], result["abi"], state[0]["abi"]
     q_shape = _static_shape(q_abi, "logical_shape")
     cache_shape = _static_shape(cache_abi, "logical_shape")
+    if cache_abi["scalar_dtype"] == "uint8":
+        raise CodegenError("Ordinary split-KV paged attention does not support int8_g64 KV cache.")
+    if cache_shape[2] != 2:
+        raise CodegenError("Ordinary split-KV paged attention requires a two-plane KV cache.")
     head_axis, dim_axis = layout.index("head"), layout.index("dim")
     heads = q_shape[head_axis]
     lanes = q_abi.get("scalar_lane_count", 1)

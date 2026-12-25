@@ -248,6 +248,7 @@ def _rms_norm_rope_call(raw) -> dict[str, object]:
         "rotary_dim": attrs.get("rotary_dim") or dim,
         "tasks": tasks,
         "rope_type": rope_type,
+        "value_type": _triton_dtype(value["abi"]["scalar_dtype"]),
         "result_type": _triton_dtype(result["abi"]["scalar_dtype"]),
         "slice_rotary": (attrs.get("rotary_dim") or dim) // 2
         == _next_power_of_two((attrs.get("rotary_dim") or dim) // 2),

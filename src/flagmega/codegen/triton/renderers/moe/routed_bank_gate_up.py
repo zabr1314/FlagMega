@@ -102,6 +102,19 @@ def routed_bank_gate_up_call(raw):
     names = ("value", "router_expert_ids", "gate_weight", "up_weight", "result")
     buffers = tuple(_buffer(raw, "outputs" if name == "result" else "inputs", name) for name in names)
     shapes = tuple(_static_shape(buffer["abi"], "logical_shape") for buffer in buffers)
+    if shapes[1][0] != 1:
+        raise CodegenError("Routed gate/up requires single-row router_expert_ids.")
+    tokens = int(raw.get("semantic_attrs", {}).get("tokens", 1))
+    if raw.get("platform") != "amd" and (shapes[0][0] != 1 or tokens != 1):
+        raise CodegenError("Routed gate/up requires single-token activations on this target.")
+    if (
+        tokens < 1
+        or shapes[0][0] != tokens
+        or shapes[1][1] % shapes[0][0] != 0
+        or shapes[-1] != (shapes[1][1], shapes[2][1])
+        or shapes[2] != shapes[3]
+    ):
+        raise CodegenError("Routed gate/up operand shapes disagree.")
     parameters = raw["parameters"]
     cooperative = "task_mapping" not in parameters
     for name, shape, buffer in zip(names, shapes, buffers, strict=True):

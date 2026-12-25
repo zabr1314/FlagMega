@@ -50,6 +50,10 @@ def _paged_attention_partial_call(raw) -> dict[str, object]:
     cache_abi = state[0]["abi"]
     query_shape = _static_shape(query_abi, "logical_shape")
     cache_shape = _static_shape(cache_abi, "logical_shape")
+    if cache_abi["scalar_dtype"] == "uint8":
+        raise CodegenError("Paged-attention partial decode does not support int8_g64 KV cache.")
+    if cache_shape[2] != 2:
+        raise CodegenError("Paged-attention partial decode requires a two-plane KV cache.")
     attrs = raw.get("semantic_attrs", {})
     layout = tuple(str(value) for value in attrs["layout"])
     head_axis = layout.index("head")

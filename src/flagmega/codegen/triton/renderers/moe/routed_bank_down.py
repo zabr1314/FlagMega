@@ -21,6 +21,23 @@ def routed_bank_down_call(raw):
     names = ("value", "router_expert_ids", "down_weight", "router_expert_weights", "result")
     buffers = tuple(_buffer(raw, "outputs" if name == "result" else "inputs", name) for name in names)
     shapes = tuple(_static_shape(buffer["abi"], "logical_shape") for buffer in buffers)
+    semantic_attrs = raw.get("semantic_attrs", {})
+    if shapes[1][0] != 1:
+        raise CodegenError("Routed down requires single-row router_expert_ids.")
+    if semantic_attrs.get("per_route", False):
+        raise CodegenError("Routed down per_route output requires the q4_wmma variant.")
+    tokens = int(semantic_attrs.get("tokens", 1))
+    if raw.get("platform") != "amd" and (shapes[-1][0] != 1 or tokens != 1):
+        raise CodegenError("Routed down requires single-token outputs on this target.")
+    if (
+        tokens < 1
+        or shapes[-1][0] != tokens
+        or shapes[1][1] % shapes[-1][0] != 0
+        or shapes[0][0] != shapes[1][1]
+        or shapes[3] != shapes[1]
+        or shapes[-1][1] != shapes[2][1]
+    ):
+        raise CodegenError("Routed down operand shapes disagree.")
     parameters = raw["parameters"]
     cooperative = "task_mapping" not in parameters
     for name, shape, buffer in zip(names, shapes, buffers, strict=True):

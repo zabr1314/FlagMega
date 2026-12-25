@@ -6,16 +6,35 @@ from flagmega.errors import CodegenError
 from flagmega.ir import DistributedType, TensorType, VectorType, local_tensor_type
 
 
-def _ascend_hyper_inject_tile(tokens, gates, width, tile):
+def resolve_ascend_hyper_inject_cores(parameters, capability_cores=None):
+    """Resolve and clamp the Ascend AIV core count for HyperInject."""
+    if capability_cores is not None and (type(capability_cores) is not int or capability_cores <= 0):
+        raise CodegenError("Ascend HyperInject requires a positive integer vector_core_num.")
+    raw_cores = parameters.get("vector_cores")
+    if raw_cores is None:
+        return capability_cores if capability_cores is not None else 48
+    if type(raw_cores) is not int or raw_cores <= 0:
+        raise CodegenError("Ascend HyperInject vector_cores must be a positive integer.")
+    return min(raw_cores, capability_cores) if capability_cores is not None else raw_cores
+
+
+def _ascend_hyper_inject_tile(tokens, gates, width, tile, vector_cores=48):
     # On c220, cover three AIVs with each pair of full tiles when that fills
     # the chip. Preserve the usual tile width for other work sizes.
     full_tiles = tokens * gates * (width // tile)
-    if tile >= 32 and width % (2 * tile) == 0 and 3 * full_tiles == 2 * 48:
+    if (
+        type(vector_cores) is int
+        and vector_cores > 0
+        and vector_cores % 3 == 0
+        and tile >= 32
+        and width % (2 * tile) == 0
+        and 3 * full_tiles == 2 * vector_cores
+    ):
         return tile // 2
     return tile
 
 
-def ascend_hyper_inject_tiles(operands, tile):
+def ascend_hyper_inject_tiles(operands, tile, vector_cores=48):
     tensors = tuple(local_tensor_type(t) if isinstance(t, DistributedType) else t for t in operands)
     if any(not isinstance(t, TensorType) or any(not d.is_fixed for d in t.shape) for t in tensors):
         return 0
@@ -27,7 +46,7 @@ def ascend_hyper_inject_tiles(operands, tile):
     gates = injection.shape[-1].fixed_value
     if width < tile or width % tile or packed != gates * width:
         return 0
-    return tokens * gates * (width // _ascend_hyper_inject_tile(tokens, gates, width, tile))
+    return tokens * gates * (width // _ascend_hyper_inject_tile(tokens, gates, width, tile, vector_cores))
 
 
 def _routed_rows_call(raw):
@@ -87,7 +106,9 @@ def hyper_inject_call(raw):
             or source["capacity"] != output["capacity"] or source["global_scalar"] != output["global_scalar"]):
         raise CodegenError("HyperInject must use one replicated value row and matching stream/output owners.")
     tile = min(_next_power_of_two(output["capacity"]), int(raw["parameters"]["elements_per_program"]))
-    ascend_tile = _ascend_hyper_inject_tile(tokens, gates, width, tile) if ascend else tile
+    cap_cores = (raw.get("target_capability") or {}).get("vector_core_num")
+    vector_cores = resolve_ascend_hyper_inject_cores(raw["parameters"], cap_cores) if ascend else 48
+    ascend_tile = _ascend_hyper_inject_tile(tokens, gates, width, tile, vector_cores) if ascend else tile
     return {
         **{name: _pointer(binding) for name, binding in
            (("streams", streams), ("value", value), ("injection", injection), ("result", result))},

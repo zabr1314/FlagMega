@@ -572,6 +572,7 @@ def _thread_device_context(bindings, encoded_calls, needs_device_dptr):
 def _project_kernel_calls(module, abi, services, bindings, function_names, platform, readonly_layout_policy):
     owned_origins = abi["owned_pool_origins"]
     prepare_kernel_calls = services.prepare_kernel_calls
+    target_capability = module.metadata.get("target_capability")
     encoded_calls = {
         name: prepare_kernel_calls(
             bindings[name]["call_abi"]["kernel_calls"],
@@ -579,6 +580,7 @@ def _project_kernel_calls(module, abi, services, bindings, function_names, platf
             owned_pool_origins=owned_origins.get(name),
             platform=platform,
             runtime_dimensions=runtime_dimension_arguments(bindings[name]),
+            target_capability=target_capability,
         )
         for name in function_names
     }
@@ -595,6 +597,7 @@ def _project_kernel_calls(module, abi, services, bindings, function_names, platf
                 platform=platform,
                 runtime_dimensions=runtime_dimension_arguments(bindings[name]),
                 owned_pool_origins=owned_origins.get(name),
+                target_capability=target_capability,
             )
             for name in function_names
         }

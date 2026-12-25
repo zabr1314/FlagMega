@@ -7,6 +7,7 @@ def {{ call.symbol }}({{ call.signature }}):
     query_dim = tl.arange(0, {{ call.padded_head_dim }})
     dim_active = query_dim < {{ call.head_dim }}
     query_position = tl.load({{ call.slot_mapping }}).to(tl.int32)
+    layer_offset = (tl.full((), 0, tl.int64) + ({{ call.layer_id }})) * {{ call.cache_strides[1] }}
     for head in tl.range(0, {{ call.num_query_heads }}):
 {% if call.head_sharded %}
         query_value = tl.load({{ call.query }} + {{ call.simt_query_offset }}, mask=dim_active & (head < ({{ call.head_active }})), other=0.0).to(tl.float32)
@@ -27,8 +28,8 @@ def {{ call.symbol }}({{ call.signature }}):
             for index in tl.range(tile_start, tile_end):
                 token = tl.load({{ call.topk }} + index * {{ call.topk_stride }}).to(tl.int32)
                 if (token >= 0) & (token <= query_position):
-                    page = tl.load({{ call.block_table }} + token // {{ call.block_size }}).to(tl.int32)
-                    base = (page * {{ call.cache_strides[0] }} + {{ call.layer_id }} * {{ call.cache_strides[1] }}
+                    page = tl.load({{ call.block_table }} + token // {{ call.block_size }}).to(tl.int64)
+                    base = (page * {{ call.cache_strides[0] }} + layer_offset
                             + (token % {{ call.block_size }}) * {{ call.cache_strides[3] }} + kv_head * {{ call.cache_strides[4] }})
                     key = tl.load({{ call.kv_cache }} + base + query_dim, mask=dim_active, other=0.0).to(tl.float32)
                     score = tl.sum(key * query_value, 0) * {{ call.scale }}
@@ -41,8 +42,8 @@ def {{ call.symbol }}({{ call.signature }}):
             for index in tl.range(tile_start, tile_end):
                 token = tl.load({{ call.topk }} + index * {{ call.topk_stride }}).to(tl.int32)
                 if (token >= 0) & (token <= query_position):
-                    page = tl.load({{ call.block_table }} + token // {{ call.block_size }}).to(tl.int32)
-                    base = (page * {{ call.cache_strides[0] }} + {{ call.layer_id }} * {{ call.cache_strides[1] }}
+                    page = tl.load({{ call.block_table }} + token // {{ call.block_size }}).to(tl.int64)
+                    base = (page * {{ call.cache_strides[0] }} + layer_offset
                             + (token % {{ call.block_size }}) * {{ call.cache_strides[3] }} + kv_head * {{ call.cache_strides[4] }})
                     key = tl.load({{ call.kv_cache }} + base + query_dim, mask=dim_active, other=0.0).to(tl.float32)
                     score = tl.sum(key * query_value, 0) * {{ call.scale }}
@@ -60,8 +61,8 @@ def {{ call.symbol }}({{ call.signature }}):
         for index in tl.range(0, {{ call.topk_width }}):
             token = tl.load({{ call.topk }} + index * {{ call.topk_stride }}).to(tl.int32)
             if (token >= 0) & (token <= query_position):
-                page = tl.load({{ call.block_table }} + token // {{ call.block_size }}).to(tl.int32)
-                base = (page * {{ call.cache_strides[0] }} + {{ call.layer_id }} * {{ call.cache_strides[1] }}
+                page = tl.load({{ call.block_table }} + token // {{ call.block_size }}).to(tl.int64)
+                base = (page * {{ call.cache_strides[0] }} + layer_offset
                         + (token % {{ call.block_size }}) * {{ call.cache_strides[3] }} + kv_head * {{ call.cache_strides[4] }})
                 key = tl.load({{ call.kv_cache }} + base + query_dim, mask=dim_active, other=0.0).to(tl.float32)
                 score = tl.sum(key * query_value, 0) * {{ call.scale }}
@@ -82,8 +83,8 @@ def {{ call.symbol }}({{ call.signature }}):
         for index in tl.range(0, {{ call.topk_width }}):
             token = tl.load({{ call.topk }} + index * {{ call.topk_stride }}).to(tl.int32)
             if (token >= 0) & (token <= query_position):
-                page = tl.load({{ call.block_table }} + token // {{ call.block_size }}).to(tl.int32)
-                base = (page * {{ call.cache_strides[0] }} + {{ call.layer_id }} * {{ call.cache_strides[1] }}
+                page = tl.load({{ call.block_table }} + token // {{ call.block_size }}).to(tl.int64)
+                base = (page * {{ call.cache_strides[0] }} + layer_offset
                         + (token % {{ call.block_size }}) * {{ call.cache_strides[3] }} + kv_head * {{ call.cache_strides[4] }})
                 key = tl.load({{ call.kv_cache }} + base + query_dim, mask=dim_active, other=0.0).to(tl.float32)
                 score = tl.sum(key * query_value, 0) * {{ call.scale }}

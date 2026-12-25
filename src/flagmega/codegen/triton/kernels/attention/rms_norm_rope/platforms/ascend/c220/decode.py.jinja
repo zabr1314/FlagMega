@@ -3,6 +3,8 @@
 from triton.language.extra.cann.extension import extract_slice as _flagmega_extract_slice, insert_slice as _flagmega_insert_slice
 
 {% for call in render_calls if call.family == "rms_norm_rope" %}
+{% set input_round_dtype = call.input_round_dtype | default(none) %}
+{% set scale_round_dtype = input_round_dtype or (call.value_type | default(none)) %}
 @triton.jit
 def {{ call.symbol }}({{ call.signature }}):
 {{ entry.mesh_coordinates() }}
@@ -17,6 +19,11 @@ def {{ call.symbol }}({{ call.signature }}):
     for _fm_head in tl.range(_flagmega_task_index, {{ call.num_heads }}, {{ call.tasks }}):
         _fm_value = tl.load({{ call.value }} + _fm_head * {{ call.value_strides[-2] }}
                         + _fm_dim * {{ call.value_strides[-1] }}, _fm_valid, 0).to(tl.float32)
+{% if input_round_dtype in ("tl.bfloat16", "tl.float16") %}
+        _fm_value = _fm_value.to({{ input_round_dtype }}, fp_downcast_rounding="rtne").to(tl.float32)
+{% elif input_round_dtype and input_round_dtype != "tl.float32" %}
+        _fm_value = _fm_value.to({{ input_round_dtype }}).to(tl.float32)
+{% endif %}
         _fm_squares = _fm_value * _fm_value
 {% if call.compute_profile == "ggml_f32_v1" %}
         _fm_variance = (tl.sum(_fm_squares.to(tl.float64)) / {{ call.head_dim }}).to(tl.float32)
@@ -25,14 +32,20 @@ def {{ call.symbol }}({{ call.signature }}):
 {% endif %}
         _fm_norm = _fm_value * tl.rsqrt(_fm_variance + {{ call.epsilon }})
 {% if call.round_before_scale %}
+{% if scale_round_dtype in ("tl.bfloat16", "tl.float16") %}
+        _fm_norm = _fm_norm.to({{ scale_round_dtype }}, fp_downcast_rounding="rtne").to(tl.float32)
+{% elif scale_round_dtype is none %}
         _fm_norm = _fm_norm.to({{ call.value }}.dtype.element_ty).to(tl.float32)
+{% elif scale_round_dtype != "tl.float32" %}
+        _fm_norm = _fm_norm.to({{ scale_round_dtype }}).to(tl.float32)
+{% endif %}
 {% endif %}
         _fm_norm *= _fm_weight + {{ call.weight_bias }}
 {% if call.bias %}
         _fm_norm += _fm_bias
 {% endif %}
-{% if call.rope_type == "tl.bfloat16" %}
-        _fm_norm = _fm_norm.to(tl.bfloat16, fp_downcast_rounding="rtne").to(tl.float32)
+{% if call.rope_type in ("tl.bfloat16", "tl.float16") %}
+        _fm_norm = _fm_norm.to({{ call.rope_type }}, fp_downcast_rounding="rtne").to(tl.float32)
 {% elif call.rope_type != "tl.float32" %}
         _fm_norm = _fm_norm.to({{ call.rope_type }}).to(tl.float32)
 {% endif %}
@@ -50,8 +63,8 @@ def {{ call.symbol }}({{ call.signature }}):
         _fm_cos = tl.load({{ call.cos }} + _fm_head * {{ call.cos_head_stride }} + {{ table_dim }} * {{ call.cos_dim_stride }}, _fm_rotary, 0)
         _fm_sin = tl.load({{ call.sin }} + _fm_head * {{ call.sin_head_stride }} + {{ table_dim }} * {{ call.sin_dim_stride }}, _fm_rotary, 0)
         _fm_res = tl.where(_fm_rotary, _fm_norm * _fm_cos.to(tl.float32) + _fm_paired * _fm_sin.to(tl.float32), _fm_norm)
-{% if call.rope_type != call.result_type and call.rope_type == "tl.bfloat16" %}
-        _fm_res = _fm_res.to(tl.bfloat16, fp_downcast_rounding="rtne").to(tl.float32)
+{% if call.rope_type != call.result_type and call.rope_type in ("tl.bfloat16", "tl.float16") %}
+        _fm_res = _fm_res.to({{ call.rope_type }}, fp_downcast_rounding="rtne").to(tl.float32)
 {% elif call.rope_type != call.result_type and call.rope_type != "tl.float32" %}
         _fm_res = _fm_res.to({{ call.rope_type }}).to(tl.float32)
 {% endif %}

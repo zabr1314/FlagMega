@@ -33,9 +33,15 @@ class RoutedBankDownCandidateProvider:
         ids = tensor_of(context.module.node_map[node.inputs[1]].type)
         if ids.shape[0].value != 1:
             return None
+        if node.attrs.get("per_route", False):
+            return None
+        tokens = int(node.attrs.get("tokens", 1))
+        result = tensor_of(node.type)
+        if (tokens != 1 or result.shape[0].value != 1) and getattr(context.target, "codegen_platform", None) != "amd":
+            return None
         activation = tensor_of(context.module.node_map[node.inputs[0]].type)
         routes, width = (dim.fixed_value for dim in activation.shape)
-        rows = tensor_of(node.type).shape[1].fixed_value
+        rows = result.shape[1].fixed_value
         architecture = context.target.codegen_architecture
         candidates = tuple(
             context.configure_implementation(

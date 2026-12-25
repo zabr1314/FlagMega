@@ -555,9 +555,13 @@ def _plan_ascend_hyper_inject(self, request):
     capability = request.capability
     params = request.params
 
-    from flagmega.codegen.triton.renderers.residual.hyper_inject import ascend_hyper_inject_tiles
+    from flagmega.codegen.triton.renderers.residual.hyper_inject import (
+        ascend_hyper_inject_tiles,
+        resolve_ascend_hyper_inject_cores,
+    )
 
-    tasks = min(ascend_hyper_inject_tiles(input_types, params["elements_per_program"]), capability.vector_core_num)
+    cores = resolve_ascend_hyper_inject_cores(params, capability.vector_core_num)
+    tasks = min(ascend_hyper_inject_tiles(input_types, params["elements_per_program"], cores), cores)
     if tasks < 2:
         return None
     geometry, kind = (tasks, 4), "ascend_rows"
