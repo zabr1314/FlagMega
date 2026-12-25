@@ -8,6 +8,8 @@ call the compiled C launcher directly.
 
 from __future__ import annotations
 
+import sys
+import weakref
 from collections.abc import Sequence
 from contextlib import nullcontext
 from math import prod
@@ -181,19 +183,16 @@ class PreparedKernel:
                     "A prepared kernel with compiler global scratch is bound to its first launch stream; "
                     "prepare another instance for concurrent or different-stream execution.")
         from triton import knobs
-        from triton.runtime._distributed import DistributedRtContext
 
         launch_metadata = compiled.launch_metadata(grid, stream, *arguments)
-        distributed_arguments = []
-        distributed = DistributedRtContext()
-        if distributed.is_lite_mode:
-            distributed_arguments.extend((distributed.comm_ptr, distributed.mem_ptr))
-        from triton.runtime import _allocation
-
+        distributed_arguments = _distributed_launch_arguments()
+        launcher = compiled.run if self._launcher is None else self._launcher
+        allocation_module = None
         token = None
         if self._global_scratch is not None:
-            token = _allocation._allocator.set(self._global_scratch)
-        launcher = compiled.run if self._launcher is None else self._launcher
+            from triton.runtime import _allocation as allocation_module
+
+            token = allocation_module._allocator.set(self._global_scratch)
         try:
             launcher(
                 *grid,
@@ -207,11 +206,79 @@ class PreparedKernel:
                 *arguments,
             )
         finally:
-            if token is not None:
-                _allocation._allocator.reset(token)
+            if token is not None and allocation_module is not None:
+                allocation_module._allocator.reset(token)
 
 
 _BASE_PREPARED_LAUNCH = PreparedKernel.launch
+_MISSING_DISTRIBUTED_STATE: tuple[
+    weakref.ReferenceType[object],
+    tuple[object, ...],
+    tuple[weakref.ReferenceType[object], ...],
+] | None = None
+
+
+def _capture_missing_distributed_state():
+    runtime_mod = sys.modules.get("triton.runtime")
+    if runtime_mod is None:
+        return None
+    raw_path = getattr(runtime_mod, "__path__", ())
+    try:
+        runtime_ref = weakref.ref(runtime_mod)
+        runtime_path = () if raw_path is None else tuple(raw_path)
+        meta_path_refs = tuple(weakref.ref(finder) for finder in tuple(sys.meta_path))
+    except TypeError:
+        return None
+    return (runtime_ref, runtime_path, meta_path_refs)
+
+
+def _matches_missing_distributed_state(
+    state: tuple[
+        weakref.ReferenceType[object],
+        tuple[object, ...],
+        tuple[weakref.ReferenceType[object], ...],
+    ],
+) -> bool:
+    runtime_ref, runtime_path, meta_path_refs = state
+    runtime_mod = sys.modules.get("triton.runtime")
+    if runtime_mod is None or runtime_ref() is not runtime_mod:
+        return False
+    raw_path = getattr(runtime_mod, "__path__", ())
+    try:
+        current_path = () if raw_path is None else tuple(raw_path)
+    except TypeError:
+        return False
+    if current_path != runtime_path:
+        return False
+    meta_path = tuple(sys.meta_path)
+    if len(meta_path) != len(meta_path_refs):
+        return False
+    return all(ref() is finder for ref, finder in zip(meta_path_refs, meta_path, strict=True))
+
+
+def _distributed_launch_arguments() -> tuple[object, ...]:
+    """Return FlagTree lite-distributed launch handles when that optional module is available."""
+    global _MISSING_DISTRIBUTED_STATE
+    cached_state = _MISSING_DISTRIBUTED_STATE
+    if (
+        cached_state is not None
+        and "triton.runtime._distributed" not in sys.modules
+        and _matches_missing_distributed_state(cached_state)
+    ):
+        return ()
+    try:
+        from triton.runtime._distributed import DistributedRtContext
+    except ModuleNotFoundError as exc:
+        if exc.name != "triton.runtime._distributed":
+            raise
+        if "triton.runtime._distributed" not in sys.modules:
+            _MISSING_DISTRIBUTED_STATE = _capture_missing_distributed_state()
+        return ()
+    _MISSING_DISTRIBUTED_STATE = None
+    distributed = DistributedRtContext()
+    if distributed.is_lite_mode:
+        return (distributed.comm_ptr, distributed.mem_ptr)
+    return ()
 
 
 def _compiled_pointer_alignments(compiled, arguments):
