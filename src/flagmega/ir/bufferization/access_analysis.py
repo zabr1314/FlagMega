@@ -18,11 +18,23 @@ from flagmega.ir.core.memory_effect import (
     MemoryOwnerAccess,
     expand_memory_effect,
 )
-from flagmega.ir.core.model import DistributedType, IRModule, RefType, TupleType, logical_type
+from flagmega.ir.core.model import (
+    DistributedType,
+    IRModule,
+    RefType,
+    TensorLayout,
+    TupleType,
+    logical_type,
+)
 from flagmega.ir.tir.execution.execution_kind import KernelExecutionKind, kernel_execution_kind_for_call
 from flagmega.ir.tir.kernels.kernel_dispatch import kernel_dispatch_for_call
 from flagmega.ir.types.distributed_storage import DistributedBufferStorageKind
-from flagmega.ir.types.distributed_type import SBP, ContiguousSplit, SBPSplit, exclusive_transition_axes
+from flagmega.ir.types.distributed_type import (
+    SBP,
+    BlockCyclicSplit,
+    ContiguousSplit,
+    SBPSplit,
+)
 
 
 @dataclass(frozen=True)
@@ -43,6 +55,7 @@ class _Access:
     sharing_scope: MemorySharingScope
     owner_stride_bytes: int = 0
     affine_span: tuple[str, int, int, int, int] | None = None
+    distributed_backing_type: DistributedType | None = None
 
 
 def transfer_source_dependencies(module, plan, function_name, calls):
@@ -116,6 +129,25 @@ def _node_accesses(module, plan, function_name, node, bindings):
         if access_start is None or access_end is None:
             raise IRVerificationError("Synchronization requires bounded memory access spans.")
         access_bytes = access_end - access_start
+        mode = effect.physical_mode
+        owner_type = descriptor.distributed_type
+        canonical_non_exclusive_read = (
+            input_access and bool(mode & MemoryAccessMode.READ)
+            and descriptor.distributed_storage_kind is DistributedBufferStorageKind.CANONICAL_GLOBAL
+            and owner_type is not None and owner_type.exclusive is not None
+            and not _consumer_preserves_exclusive_blocks(owner_type, node.type)
+        )
+        if canonical_non_exclusive_read:
+            # The input's E annotation identifies its writer. Canonical
+            # readers executing for non-E outputs also include other blocks.
+            exclusive = owner_type.exclusive
+            owners = exclusive.owner_coordinates or (0,) * len(exclusive.axes)
+            retained = tuple((axis, owner) for axis, owner in zip(exclusive.axes, owners, strict=True)
+                             if not owner_type.placement.is_physical_block_axis(axis))
+            owner_type = replace(owner_type, exclusive=(
+                SBP.exclusive(tuple(axis for axis, _ in retained), tuple(owner for _, owner in retained))
+                if retained else None))
+        storage_backing = descriptor.distributed_backing_type
         key = (
             descriptor.storage,
             physical_id,
@@ -123,9 +155,11 @@ def _node_accesses(module, plan, function_name, node, bindings):
             access_bytes,
             access_partition,
             descriptor.component_stride_bytes,
+            owner_type,
+            storage_backing,
+            descriptor.distributed_storage_kind,
         )
         previous = result.get(key)
-        mode = effect.physical_mode
         previous_mode = (
             MemoryAccessMode.NONE
             if previous is None
@@ -135,7 +169,7 @@ def _node_accesses(module, plan, function_name, node, bindings):
         merged_effect = MemoryEffect(
             merged_mode,
             _merge_access_scope(
-                effect.scope,
+                MemoryAccessScope.CHIP if canonical_non_exclusive_read else effect.scope,
                 MemoryAccessScope.INFERRED if previous is None else previous.effect.scope,
             ),
             effect.kind if previous is None or effect.kind == previous.effect.kind else "direct",
@@ -149,21 +183,6 @@ def _node_accesses(module, plan, function_name, node, bindings):
             if previous is None or effect.owner_access == previous.effect.owner_access
             else MemoryOwnerAccess.PARTIAL_GROUP,
         )
-        owner_type = descriptor.distributed_type
-        if (input_access and mode & MemoryAccessMode.READ
-                and descriptor.distributed_storage_kind is DistributedBufferStorageKind.CANONICAL_GLOBAL
-                and owner_type is not None and owner_type.exclusive is not None
-                and not _consumer_preserves_exclusive_blocks(owner_type, node.type)):
-            # The input's E annotation identifies its writer. Canonical
-            # readers executing for non-E outputs also include other blocks.
-            exclusive = owner_type.exclusive
-            owners = exclusive.owner_coordinates or (0,) * len(exclusive.axes)
-            retained = tuple((axis, owner) for axis, owner in zip(exclusive.axes, owners, strict=True)
-                             if not owner_type.placement.is_physical_block_axis(axis))
-            owner_type = replace(owner_type, exclusive=(
-                SBP.exclusive(tuple(axis for axis, _ in retained), tuple(owner for _, owner in retained))
-                if retained else None))
-            merged_effect = replace(merged_effect, scope=MemoryAccessScope.CHIP)
         result[key] = _Access(
             node.id,
             buffer_id,
@@ -178,7 +197,8 @@ def _node_accesses(module, plan, function_name, node, bindings):
             access_partition,
             reference_access or bool(previous and previous.is_reference),
             (effect.scope in {MemoryAccessScope.CHIP, MemoryAccessScope.DEVICE}
-             or publishes or bool(previous and previous.requires_full_chip)),
+             or publishes
+             or bool(previous and previous.requires_full_chip)),
             plan.memory_space_map[descriptor.mem_span.buffer.memory_space].sharing_scope,
             descriptor.component_stride_bytes,
             (
@@ -194,6 +214,7 @@ def _node_accesses(module, plan, function_name, node, bindings):
                     descriptor.mem_span.buffer.affine.size_stride,
                 )
             ),
+            storage_backing,
         )
 
     argument_names = (
@@ -389,17 +410,6 @@ def _hazard_requirement(
         # cannot create a cross-block byte hazard, even when the producing op
         # also has collective semantics for another operand or result.
         return "block", (), placement
-    exclusive_axes = None
-    if producer is not None and consumer is not None:
-        exclusive_axes = exclusive_transition_axes(producer, consumer)
-    if exclusive_axes is not None:
-        # A B/E publication or selection only needs to rendezvous owners on
-        # the E axes. This must precede the generic full-chip fallback:
-        # canonical/global storage is chip-visible, but E defines the only
-        # owner group that writes or consumes the value.
-        if exclusive_axes:
-            return "grid", exclusive_axes, placement
-        return "block", (), placement
     if previous.requires_full_chip or current.requires_full_chip:
         return "grid", (), placement
     producer_reads = bool(previous.effect.physical_mode & MemoryAccessMode.READ)
@@ -527,34 +537,26 @@ def _infer_raw_axis_group(
         or producer.partial != consumer.partial
     ):
         return None
-    if producer.exclusive is not None and producer.exclusive == consumer.exclusive:
-        # E->E values remain on one owner and do not cross an owner boundary.
+    block_axes = _block_axes(producer.placement)
+    exclusive_state = _exclusive_axis_state(producer, consumer, block_axes)
+    if exclusive_state is None:
+        return None
+    common_exclusive_fixed, changed_exclusive = exclusive_state
+    if (
+        producer.exclusive is not None
+        and producer.exclusive == consumer.exclusive
+        and set(block_axes).issubset(common_exclusive_fixed)
+    ):
+        # E->E covering every physical block axis stays on one CTA and never
+        # crosses an owner boundary.
         return ()
-    exclusive_axes = exclusive_transition_axes(producer, consumer)
-    if exclusive_axes is not None:
-        return exclusive_axes
     # SBP describes ownership of logical coordinates, not ownership of an
     # arbitrary reused arena address. A shifted allocation can make writer
     # owner 0 alias reader owner 1 despite identical SBP. Likewise a compact
     # owner-major array and canonical cyclic storage have different byte maps.
     # The logical owner-map proof below applies only at a common physical
     # origin and in the same coordinate system/owner stride.
-    if previous.offset != current.offset:
-        return None
-    producer_storage = previous.distributed_storage_kind
-    consumer_storage = current.distributed_storage_kind
-    if producer_storage != consumer_storage and not (
-        producer_storage.exposes_logical_coordinates
-        and consumer_storage.exposes_logical_coordinates
-    ):
-        return None
-    if (
-        producer_storage in {
-            DistributedBufferStorageKind.COMPACT_PER_OWNER,
-            DistributedBufferStorageKind.COMPACT_PER_CHIP,
-        }
-        and (previous.nbytes != current.nbytes or previous.owner_stride_bytes != current.owner_stride_bytes)
-    ):
+    if not _compatible_physical_storage(previous, current, producer, consumer):
         return None
     producer_split = _split_assignments(producer)
     consumer_split = _split_assignments(consumer)
@@ -562,8 +564,9 @@ def _infer_raw_axis_group(
         return None
     producer_assignments, producer_orders = producer_split
     consumer_assignments, consumer_orders = consumer_split
-    _collect_axis_assignments(producer, consumer, producer_orders, consumer_orders)
-    required: list[int] = []
+    if not _collect_axis_assignments(producer, consumer, producer_orders, consumer_orders):
+        return None
+    required: list[int] = list(changed_exclusive)
     for access, distributed in ((previous, producer), (current, consumer)):
         if (
             access.effect.owner_access is MemoryOwnerAccess.PARTIAL_GROUP
@@ -576,23 +579,20 @@ def _infer_raw_axis_group(
     ):
         if (
             access.distributed_storage_kind
-            not in {
-                DistributedBufferStorageKind.COMPACT_PER_OWNER,
-                DistributedBufferStorageKind.COMPACT_PER_CHIP,
-            }
+            is not DistributedBufferStorageKind.COMPACT_PER_OWNER
             and access.sharing_scope is not MemorySharingScope.BLOCK
         ):
-            # The current FlagMega workspace has no nncase-style
-            # BlockLocalData pool stride. A canonical/global component is
-            # physically shared by owners on every unassigned (broadcast)
-            # mesh axis, so those owners must rendezvous before a RAW. Fully
-            # sharded or compact-per-owner components remain block-local.
+            # Only COMPACT_PER_OWNER allocates a disjoint slot per CTA. Both
+            # canonical/global and COMPACT_PER_CHIP share physical bytes across
+            # every unassigned (broadcast) block axis that is not fixed to one
+            # common exclusive owner coordinate on both sides.
             required.extend(
                 axis
-                for axis in _block_axes(producer.placement)
-                if axis not in assignments
+                for axis in block_axes
+                if axis not in assignments and axis not in common_exclusive_fixed
             )
-    _reconcile_axis_assignments(producer_assignments, consumer_assignments, required)
+    if not _reconcile_axis_assignments(producer_assignments, consumer_assignments, required):
+        return None
     for tensor_axis in range(min(len(producer.axis_policies), len(consumer.axis_policies))):
         producer_order = producer_orders.get(tensor_axis, ())
         consumer_order = consumer_orders.get(tensor_axis, ())
@@ -609,25 +609,106 @@ def _infer_raw_axis_group(
         ):
             required.extend(producer_order)
     axes = tuple(sorted(set(required)))
-    block_axes = _block_axes(producer.placement)
     if any(axis not in block_axes for axis in axes):
         return None
     return axes
 
 
-def _collect_axis_assignments(producer, consumer, producer_orders, consumer_orders):
+def _exclusive_owner_map(exclusive) -> dict[int, int]:
+    if exclusive is None:
+        return {}
+    owners = exclusive.owner_coordinates or (0,) * len(exclusive.axes)
+    return dict(zip(exclusive.axes, owners, strict=True))
+
+
+def _exclusive_axis_state(
+    producer: DistributedType,
+    consumer: DistributedType,
+    block_axes: tuple[int, ...],
+) -> tuple[set[int], list[int]] | None:
+    """Return ``(common_fixed_block_axes, changed_exclusive_block_axes)``.
+
+    Returns ``None`` if a non-block (chip/device) exclusive axis differs
+    between producer and consumer, since a chip-local grid barrier cannot
+    order across chips or name non-block axes.
+    """
+    prod_owners = _exclusive_owner_map(producer.exclusive)
+    cons_owners = _exclusive_owner_map(consumer.exclusive)
+    block_axis_set = set(block_axes)
+    common_fixed: set[int] = set()
+    changed: list[int] = []
+    for axis in sorted(set(prod_owners) | set(cons_owners)):
+        if prod_owners.get(axis) == cons_owners.get(axis):
+            if axis in block_axis_set:
+                common_fixed.add(axis)
+        else:
+            if axis not in block_axis_set:
+                return None
+            changed.append(axis)
+    return common_fixed, changed
+
+
+def _compatible_physical_storage(
+    previous: _Access,
+    current: _Access,
+    producer: DistributedType,
+    consumer: DistributedType,
+) -> bool:
+    if previous.offset != current.offset:
+        return False
+    producer_storage = previous.distributed_storage_kind
+    consumer_storage = current.distributed_storage_kind
+    if producer_storage != consumer_storage and not (
+        producer_storage.exposes_logical_coordinates
+        and consumer_storage.exposes_logical_coordinates
+    ):
+        return False
+    if producer_storage in {
+        DistributedBufferStorageKind.COMPACT_LOCAL,
+        DistributedBufferStorageKind.EXCLUSIVE_LOCAL,
+    } and (
+        previous.sharing_scope is not MemorySharingScope.BLOCK
+        or current.sharing_scope is not MemorySharingScope.BLOCK
+    ):
+        return False
+    if producer_storage in {
+        DistributedBufferStorageKind.COMPACT_PER_OWNER,
+        DistributedBufferStorageKind.COMPACT_PER_CHIP,
+    }:
+        if previous.nbytes != current.nbytes or previous.owner_stride_bytes != current.owner_stride_bytes:
+            return False
+        producer_backing = previous.distributed_backing_type or producer
+        consumer_backing = current.distributed_backing_type or consumer
+        if (
+            producer_storage is DistributedBufferStorageKind.COMPACT_PER_CHIP
+            and producer_backing != consumer_backing
+        ):
+            return False
+        if (
+            producer_storage is DistributedBufferStorageKind.COMPACT_PER_OWNER
+            and (
+                previous.distributed_backing_type is not None
+                or current.distributed_backing_type is not None
+            )
+            and producer_backing != consumer_backing
+        ):
+            return False
+    return True
+
+
+def _collect_axis_assignments(producer, consumer, producer_orders, consumer_orders) -> bool:
     for tensor_axis in range(max(len(producer.axis_policies), len(consumer.axis_policies))):
         producer_order = producer_orders.get(tensor_axis, ())
         consumer_order = consumer_orders.get(tensor_axis, ())
         common = tuple(axis for axis in producer_order if axis in consumer_order)
         if common != tuple(axis for axis in consumer_order if axis in producer_order):
-            return None
+            return False
         removes_axis = any(axis not in consumer_order for axis in producer_order)
         if removes_axis and (
             len(consumer_order) > len(producer_order)
             or producer_order[:len(consumer_order)] != consumer_order
         ):
-            return None
+            return False
         if removes_axis and consumer_order and not _is_prefix_coarsening(
             producer.axis_policies[tensor_axis],
             consumer.axis_policies[tensor_axis],
@@ -635,10 +716,25 @@ def _collect_axis_assignments(producer, consumer, producer_orders, consumer_orde
             consumer,
             tensor_axis,
         ):
-            return None
+            return False
+        adds_axis = any(axis not in producer_order for axis in consumer_order)
+        if adds_axis and (
+            len(producer_order) > len(consumer_order)
+            or consumer_order[:len(producer_order)] != producer_order
+        ):
+            return False
+        if adds_axis and producer_order and not _is_prefix_coarsening(
+            consumer.axis_policies[tensor_axis],
+            producer.axis_policies[tensor_axis],
+            consumer,
+            producer,
+            tensor_axis,
+        ):
+            return False
+    return True
 
 
-def _reconcile_axis_assignments(producer_assignments, consumer_assignments, required):
+def _reconcile_axis_assignments(producer_assignments, consumer_assignments, required) -> bool:
     for axis in sorted(set(producer_assignments) | set(consumer_assignments)):
         producer_tensor_axis = producer_assignments.get(axis)
         consumer_tensor_axis = consumer_assignments.get(axis)
@@ -647,9 +743,10 @@ def _reconcile_axis_assignments(producer_assignments, consumer_assignments, requ
             and consumer_tensor_axis is not None
             and producer_tensor_axis != consumer_tensor_axis
         ):
-            return None
-        if producer_tensor_axis is not None and consumer_tensor_axis is None:
+            return False
+        if producer_tensor_axis != consumer_tensor_axis:
             required.append(axis)
+    return True
 
 
 def _split_assignments(distributed_type: DistributedType):
@@ -683,7 +780,11 @@ def _is_prefix_coarsening(
     consumer_type: DistributedType,
     tensor_axis: int,
 ) -> bool:
-    if not isinstance(producer_policy, SBPSplit) or not isinstance(consumer_policy, SBPSplit):
+    if (
+        not isinstance(producer_policy, SBPSplit)
+        or not isinstance(consumer_policy, SBPSplit)
+        or not _same_fixed_axis_byte_extent(producer_type, consumer_type, tensor_axis)
+    ):
         return False
     producer_index = 0
     for consumer_index, consumer_stage in enumerate(consumer_policy.stages):
@@ -691,7 +792,14 @@ def _is_prefix_coarsening(
             return False
         producer_stage = producer_policy.stages[producer_index]
         producer_index += 1
-        if producer_stage == consumer_stage:
+        if _equivalent_split_stage_bytes(
+            producer_stage,
+            consumer_stage,
+            producer_type,
+            consumer_type,
+            tensor_axis,
+            stage_index=consumer_index,
+        ):
             continue
         if (
             consumer_index != len(consumer_policy.stages) - 1
@@ -704,14 +812,8 @@ def _is_prefix_coarsening(
         producer_granularity = producer_stage.distribution.granularity
         consumer_granularity = consumer_stage.distribution.granularity
         if producer_granularity is None or consumer_granularity is None:
-            return producer_granularity is consumer_granularity
-        if (
-            not producer_granularity.is_fixed
-            or not consumer_granularity.is_fixed
-            or not _same_fixed_axis_byte_extent(
-                producer_type, consumer_type, tensor_axis
-            )
-        ):
+            return consumer_index == 0 and producer_granularity is consumer_granularity
+        if not producer_granularity.is_fixed or not consumer_granularity.is_fixed:
             return False
         removed_axes = producer_stage.hierarchy_axes[
             len(consumer_stage.hierarchy_axes):
@@ -719,17 +821,36 @@ def _is_prefix_coarsening(
         removed_owner_count = 1
         for axis in removed_axes:
             removed_owner_count *= producer_type.placement.hierarchy[axis]
+        if producer_type.tensor == consumer_type.tensor:
+            return (
+                producer_granularity.fixed_value * removed_owner_count
+                == consumer_granularity.fixed_value
+            )
+        producer_unit = _axis_unit_bytes(producer_type, tensor_axis)
+        consumer_unit = _axis_unit_bytes(consumer_type, tensor_axis)
+        if producer_unit is None or consumer_unit is None:
+            return False
         producer_bytes = (
             producer_granularity.fixed_value
-            * producer_type.tensor.dtype.itemsize
+            * producer_unit
             * removed_owner_count
         )
-        consumer_bytes = (
-            consumer_granularity.fixed_value
-            * consumer_type.tensor.dtype.itemsize
-        )
+        consumer_bytes = consumer_granularity.fixed_value * consumer_unit
         return producer_bytes == consumer_bytes
     return True
+
+
+def _axis_unit_bytes(value: DistributedType, tensor_axis: int) -> int | None:
+    """Return the byte stride of one step along ``tensor_axis``."""
+
+    if tensor_axis >= len(value.tensor.shape):
+        return None
+    unit = value.tensor.dtype.itemsize
+    for trailing in value.tensor.shape[tensor_axis + 1:]:
+        if not trailing.is_fixed:
+            return None
+        unit *= trailing.fixed_value
+    return unit
 
 
 def _same_fixed_axis_byte_extent(
@@ -737,21 +858,83 @@ def _same_fixed_axis_byte_extent(
     rhs: DistributedType,
     tensor_axis: int,
 ) -> bool:
-    """Compare split-axis units after vector pack/unpack reinterpretation."""
+    """Compare split-axis byte extents and outer indexing across views."""
 
     if (
         tensor_axis >= len(lhs.tensor.shape)
         or tensor_axis >= len(rhs.tensor.shape)
     ):
         return False
+    if lhs.tensor == rhs.tensor:
+        return True
+    if lhs.tensor.layout != TensorLayout() or rhs.tensor.layout != TensorLayout():
+        return False
+    if any(
+        not lhs_dim.equivalent(rhs_dim)
+        for lhs_dim, rhs_dim in zip(
+            lhs.tensor.shape[:tensor_axis],
+            rhs.tensor.shape[:tensor_axis],
+            strict=True,
+        )
+    ):
+        return False
     lhs_extent = lhs.tensor.shape[tensor_axis]
     rhs_extent = rhs.tensor.shape[tensor_axis]
+    lhs_unit = _axis_unit_bytes(lhs, tensor_axis)
+    rhs_unit = _axis_unit_bytes(rhs, tensor_axis)
     return (
         lhs_extent.is_fixed
         and rhs_extent.is_fixed
-        and lhs_extent.fixed_value * lhs.tensor.dtype.itemsize
-        == rhs_extent.fixed_value * rhs.tensor.dtype.itemsize
+        and lhs_unit is not None
+        and rhs_unit is not None
+        and lhs_extent.fixed_value * lhs_unit == rhs_extent.fixed_value * rhs_unit
     )
+
+
+def _equivalent_split_stage_bytes(
+    lhs_stage,
+    rhs_stage,
+    lhs_type: DistributedType,
+    rhs_type: DistributedType,
+    tensor_axis: int,
+    *,
+    stage_index: int = 0,
+) -> bool:
+    if lhs_stage.hierarchy_axes != rhs_stage.hierarchy_axes:
+        return False
+    if lhs_stage == rhs_stage and lhs_type.tensor == rhs_type.tensor:
+        return True
+    lhs_distribution = lhs_stage.distribution
+    rhs_distribution = rhs_stage.distribution
+    if isinstance(lhs_distribution, ContiguousSplit) and isinstance(
+        rhs_distribution, ContiguousSplit
+    ):
+        lhs_granularity = lhs_distribution.granularity
+        rhs_granularity = rhs_distribution.granularity
+        if lhs_granularity is None or rhs_granularity is None:
+            return stage_index == 0 and lhs_granularity is rhs_granularity
+        if not lhs_granularity.is_fixed or not rhs_granularity.is_fixed:
+            return False
+        lhs_unit = _axis_unit_bytes(lhs_type, tensor_axis)
+        rhs_unit = _axis_unit_bytes(rhs_type, tensor_axis)
+        return (
+            lhs_unit is not None
+            and rhs_unit is not None
+            and lhs_granularity.fixed_value * lhs_unit
+            == rhs_granularity.fixed_value * rhs_unit
+        )
+    if isinstance(lhs_distribution, BlockCyclicSplit) and isinstance(
+        rhs_distribution, BlockCyclicSplit
+    ):
+        lhs_unit = _axis_unit_bytes(lhs_type, tensor_axis)
+        rhs_unit = _axis_unit_bytes(rhs_type, tensor_axis)
+        return (
+            lhs_unit is not None
+            and rhs_unit is not None
+            and lhs_distribution.block_size * lhs_unit
+            == rhs_distribution.block_size * rhs_unit
+        )
+    return False
 
 
 def _equivalent_split_byte_units(
@@ -763,7 +946,7 @@ def _equivalent_split_byte_units(
 ) -> bool:
     """Compare an unchanged split owner map in physical byte coordinates."""
 
-    if lhs_policy == rhs_policy:
+    if lhs_policy == rhs_policy and lhs_type.tensor == rhs_type.tensor:
         return True
     if (
         not isinstance(lhs_policy, SBPSplit)
@@ -772,31 +955,19 @@ def _equivalent_split_byte_units(
         or not _same_fixed_axis_byte_extent(lhs_type, rhs_type, tensor_axis)
     ):
         return False
-    for lhs_stage, rhs_stage in zip(
-        lhs_policy.stages, rhs_policy.stages, strict=True
-    ):
-        if lhs_stage.hierarchy_axes != rhs_stage.hierarchy_axes:
-            return False
-        lhs_distribution = lhs_stage.distribution
-        rhs_distribution = rhs_stage.distribution
-        if not isinstance(lhs_distribution, ContiguousSplit) or not isinstance(
-            rhs_distribution, ContiguousSplit
-        ):
-            return False
-        lhs_granularity = lhs_distribution.granularity
-        rhs_granularity = rhs_distribution.granularity
-        if lhs_granularity is None or rhs_granularity is None:
-            if lhs_granularity is not rhs_granularity:
-                return False
-            continue
-        if not lhs_granularity.is_fixed or not rhs_granularity.is_fixed:
-            return False
-        if (
-            lhs_granularity.fixed_value * lhs_type.tensor.dtype.itemsize
-            != rhs_granularity.fixed_value * rhs_type.tensor.dtype.itemsize
-        ):
-            return False
-    return True
+    return all(
+        _equivalent_split_stage_bytes(
+            lhs_stage,
+            rhs_stage,
+            lhs_type,
+            rhs_type,
+            tensor_axis,
+            stage_index=stage_index,
+        )
+        for stage_index, (lhs_stage, rhs_stage) in enumerate(
+            zip(lhs_policy.stages, rhs_policy.stages, strict=True)
+        )
+    )
 
 
 def _block_axes(placement) -> tuple[int, ...]:
